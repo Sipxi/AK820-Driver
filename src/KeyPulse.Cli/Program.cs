@@ -5,6 +5,8 @@ using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Backup;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
+using KeyPulse.Effects;
+using KeyPulse.Effects.Music;
 
 var enumerator = new HidSharpCollectionEnumerator();
 var locator = new ControlCollectionLocator(enumerator);
@@ -16,6 +18,7 @@ var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
+IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect()];
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -36,6 +39,8 @@ const int DefaultChaseStepMilliseconds = 300;
 const int DefaultSweepFramesPerSecond = 30;
 const int MaxSweepFramesPerSecond = 60;
 const int DefaultSweepSeconds = 5;
+const int DefaultMusicFramesPerSecond = 30;
+const int MaxMusicSeconds = 3600;
 string[] deviceOptions = ["--dongle", "--debug"];
 string[] effectSetOptions = ["--dongle", "--debug", "--color", "--brightness", "--speed"];
 
@@ -57,8 +62,44 @@ return arguments switch
         await ChaseAsync(),
     { CommandName: "sweep", Positionals: [] } when arguments.UsesOnly("--fps", "--seconds", "--dongle", "--debug") =>
         await SweepAsync(),
+    { CommandName: "music", Positionals: [] } when arguments.UsesOnly("--effect", "--fps", "--seconds", "--dongle", "--debug") =>
+        await MusicAsync(),
     _ => PrintUsage(Console.Error),
 };
+
+async Task<int> MusicAsync()
+{
+    if (!OperatingSystem.IsWindows())
+    {
+        Console.Out.WriteLine("Audio capture needs Windows.");
+        return 2;
+    }
+
+    if (!arguments.Flags.Contains("--dongle"))
+    {
+        Console.Out.WriteLine("Only the 2.4G stream is implemented: pass --dongle.");
+        return 2;
+    }
+
+    var effectName = arguments.Values.GetValueOrDefault("--effect", musicEffects[0].Name);
+    var effect = musicEffects.FirstOrDefault(candidate => candidate.Name == effectName);
+    if (effect is null)
+    {
+        Console.Out.WriteLine($"Unknown effect '{effectName}'. Available: {string.Join(", ", musicEffects.Select(candidate => candidate.Name))}.");
+        return 2;
+    }
+
+    if (!TryReadNumber("--fps", 1, MaxSweepFramesPerSecond, DefaultMusicFramesPerSecond, out var framesPerSecond)
+        || !TryReadNumber("--seconds", 1, MaxMusicSeconds, 0, out var seconds))
+    {
+        return 2;
+    }
+
+    var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    TimeSpan? duration = seconds > 0 ? TimeSpan.FromSeconds(seconds) : null;
+    return await new MusicCommand(locator).ExecuteAsync(
+        layout, effect, framesPerSecond, duration, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
 
 async Task<int> SweepAsync()
 {
@@ -221,6 +262,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       Light one key at a time, in layout order or the given order.");
     output.WriteLine("  keypulse sweep --dongle [--fps 30] [--seconds 5] [--debug]");
     output.WriteLine("                                       Slide a bar across the board and report the achieved FPS.");
+    output.WriteLine("  keypulse music --dongle [--effect spectrum|bass] [--fps 30] [--seconds N] [--debug]");
+    output.WriteLine("                                       Light the keyboard to what the PC plays. Ctrl+C stops.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");

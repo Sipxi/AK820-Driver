@@ -6,6 +6,8 @@
   <ItemGroup>
     <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
     <ProjectReference Include="..\KeyPulse.Device\KeyPulse.Device.csproj" />
+    <ProjectReference Include="..\KeyPulse.Audio\KeyPulse.Audio.csproj" />
+    <ProjectReference Include="..\KeyPulse.Effects\KeyPulse.Effects.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\layouts\*.json" Link="layouts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
