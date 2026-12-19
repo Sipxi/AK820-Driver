@@ -136,7 +136,7 @@ Conclusions:
 - Sent: `AA 23 10 00 00 00 01 00` + `00 FF 4D 00 FF 00 00 00 00 06 06 00 00 00 AA 55` (the effect already active)
 - Received: `55 23 10 00 00 00 00 00` + the same 16 bytes echoed back, answered in about 5 ms
 - Read back with GET_LED_EFFECT: `00 FF 4D 00 FF 00 00 00 00 06 06 00 00 00 AA 55`
-- Keyboard did: no visible change expected; confirmed by eye: pending
+- Keyboard did: nothing visible (lighting was off: mode 0x00)
 
 Conclusions:
 - The frame layout from the driver is accepted: write length 16 at address 0, last-packet flag set.
@@ -144,3 +144,17 @@ Conclusions:
 - The firmware stores all 16 bytes as sent. Before this write, bytes 4 and 14–15 read as 0, so the
   previous effect was not written by the official driver (factory default or on-board Fn shortcut).
 - Whether SET_LED_EFFECT persists to flash is not known yet. Treat it as persistent: never call it per frame.
+
+## LED effect modes and a visible color change over the 2.4G dongle
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Lighting turned on with an on-board Fn shortcut, then read with GET_LED_EFFECT:
+  `01 FF 4D 00 FF 00 00 00 00 06 06 00 00 00 AA 55`. The shortcut changed only byte 0.
+- `keypulse effect set --color FF0000`: wrote `01 FF 00 00 FF 00 00 00 00 06 06 00 00 00 AA 55`,
+  read back identical. Keyboard did: every key turned solid red.
+- `keypulse effect restore <backup>`: wrote the orange effect back, read back identical.
+
+| Mode byte | Seen as |
+|---|---|
+| 0x00 | lighting off |
+| 0x01 | static, all keys one color |
