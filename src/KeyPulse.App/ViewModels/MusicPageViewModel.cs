@@ -1,3 +1,47 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using KeyPulse.App.Services;
+using KeyPulse.Core.Audio;
+using KeyPulse.Core.Layouts;
+using KeyPulse.Core.Lighting;
+
 namespace KeyPulse.App.ViewModels;
 
-public sealed class MusicPageViewModel() : PageViewModel("Music", "♪");
+public sealed partial class MusicPageViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private EffectOption selectedEffect;
+
+    [ObservableProperty]
+    private IReadOnlyList<RgbColor>? previewFrame;
+
+    [ObservableProperty]
+    private IReadOnlyList<float>? previewBands;
+
+    public MusicPageViewModel(MusicController music, KeyboardService keyboard)
+        : base("Music", "♪")
+    {
+        Music = music;
+        Keyboard = keyboard;
+        EffectOptions = EffectOption.Describe(music.Effects);
+        selectedEffect = EffectOptions[0];
+        music.PreviewUpdated += OnPreviewUpdated;
+    }
+
+    public MusicController Music { get; }
+
+    public KeyboardService Keyboard { get; }
+
+    public IReadOnlyList<EffectOption> EffectOptions { get; }
+
+    public KeyboardLayout Layout => Music.Layout;
+
+    public IReadOnlyList<int> FrameRateOptions { get; } = [30, 60];
+
+    partial void OnSelectedEffectChanged(EffectOption value) => Music.SelectedEffect = value.Effect;
+
+    private void OnPreviewUpdated(RgbColor[]? frame, AudioFeatures audio)
+    {
+        PreviewFrame = frame;
+        PreviewBands = audio.Bands;
+    }
+}

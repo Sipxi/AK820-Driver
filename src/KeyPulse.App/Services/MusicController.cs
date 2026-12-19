@@ -1,0 +1,177 @@
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using KeyPulse.Core.Audio;
+using KeyPulse.Core.Layouts;
+using KeyPulse.Core.Lighting;
+using KeyPulse.Device.Commands;
+using KeyPulse.Device.Streaming;
+using KeyPulse.Effects;
+using KeyPulse.Effects.Rendering;
+
+namespace KeyPulse.App.Services;
+
+/// <summary>
+/// Runs the music session while music mode is on and the keyboard is connected, restarts it after a
+/// reconnect, and passes setting changes to the running session. Lives on the UI thread.
+/// </summary>
+public sealed partial class MusicController : ObservableObject, IDisposable
+{
+    private readonly KeyboardService keyboard;
+    private readonly KeyboardLayout layout;
+    private MusicSession? session;
+    private bool previewUpdatePending;
+    private RgbColor[]? latestFrame;
+    private AudioFeatures latestAudio = AudioFeatures.Silence(MusicSession.BandCount);
+
+    [ObservableProperty]
+    private bool isEnabled;
+
+    [ObservableProperty]
+    private bool isRunning;
+
+    [ObservableProperty]
+    private IFrameEffect selectedEffect;
+
+    [ObservableProperty]
+    private double sensitivity = AnalyzerTuning.Default.Sensitivity;
+
+    [ObservableProperty]
+    private double releaseMilliseconds = AnalyzerTuning.Default.Release.TotalMilliseconds;
+
+    [ObservableProperty]
+    private double brightness = 1;
+
+    [ObservableProperty]
+    private int framesPerSecond = 30;
+
+    [ObservableProperty]
+    private string listeningTo = string.Empty;
+
+    public MusicController(KeyboardService keyboard, KeyboardLayout layout, IReadOnlyList<IFrameEffect> effects)
+    {
+        this.keyboard = keyboard;
+        this.layout = layout;
+        Effects = effects;
+        selectedEffect = effects[0];
+        keyboard.Connected += _ => RestartIfEnabled();
+        keyboard.Disconnected += StopSession;
+    }
+
+    /// <summary>Raised on the UI thread at most once per rendered frame for the preview.</summary>
+    public event Action<RgbColor[]?, AudioFeatures>? PreviewUpdated;
+
+    public IReadOnlyList<IFrameEffect> Effects { get; }
+
+    public KeyboardLayout Layout => layout;
+
+    public void Dispose() => StopSession();
+
+    partial void OnIsEnabledChanged(bool value) => RestartIfEnabled();
+
+    partial void OnSelectedEffectChanged(IFrameEffect value)
+    {
+        if (session is not null)
+        {
+            session.Effect = value;
+        }
+    }
+
+    partial void OnSensitivityChanged(double value) => ApplyTuning();
+
+    partial void OnReleaseMillisecondsChanged(double value) => ApplyTuning();
+
+    partial void OnBrightnessChanged(double value)
+    {
+        if (session is not null)
+        {
+            session.Brightness = value;
+        }
+    }
+
+    partial void OnFramesPerSecondChanged(int value) => RestartIfEnabled();
+
+    private AnalyzerTuning Tuning => new(Sensitivity, TimeSpan.FromMilliseconds(ReleaseMilliseconds));
+
+    private void ApplyTuning()
+    {
+        if (session is not null)
+        {
+            session.Tuning = Tuning;
+        }
+    }
+
+    private async void RestartIfEnabled()
+    {
+        StopSession();
+        if (!IsEnabled || keyboard.Connection is not { } connection)
+        {
+            return;
+        }
+
+        try
+        {
+            var storedEffect = await connection.ReadStoredEffectAsync(CancellationToken.None);
+            if (!IsEnabled || keyboard.Connection != connection || session is not null)
+            {
+                return;
+            }
+
+            StartSession(connection, RestingLighting.FrameFor(storedEffect, layout.Keys.Count));
+        }
+        catch (Exception exception) when (exception is DeviceTimeoutException or IOException)
+        {
+            keyboard.ReportConnectionLost();
+        }
+    }
+
+    private void StartSession(LiveStreamConnection connection, RgbColor[] restingFrame)
+    {
+        session = new MusicSession(layout, new Dongle24GFrameSink(connection.Client), restingFrame, SelectedEffect, FramesPerSecond)
+        {
+            Tuning = Tuning,
+            Brightness = Brightness,
+        };
+        session.DeviceStarted += deviceName => Dispatcher.UIThread.Post(() => ListeningTo = deviceName);
+        session.FrameRendered += OnFrameRendered;
+        session.Failed += _ => Dispatcher.UIThread.Post(() =>
+        {
+            StopSession();
+            keyboard.ReportConnectionLost();
+        });
+        session.Start();
+        IsRunning = true;
+    }
+
+    private void StopSession()
+    {
+        if (session is null)
+        {
+            return;
+        }
+
+        session.FrameRendered -= OnFrameRendered;
+        session.Dispose();
+        session = null;
+        IsRunning = false;
+        ListeningTo = string.Empty;
+        PreviewUpdated?.Invoke(null, AudioFeatures.Silence(MusicSession.BandCount));
+    }
+
+    // Render thread: keep only the newest frame and post one UI update at a time.
+    private void OnFrameRendered(RgbColor[]? frame, AudioFeatures audio)
+    {
+        latestFrame = frame;
+        latestAudio = audio;
+        if (previewUpdatePending)
+        {
+            return;
+        }
+
+        previewUpdatePending = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            previewUpdatePending = false;
+            PreviewUpdated?.Invoke(latestFrame, latestAudio);
+        });
+    }
+}

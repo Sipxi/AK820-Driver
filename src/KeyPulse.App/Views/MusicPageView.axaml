@@ -1,15 +1,94 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KeyPulse.App.ViewModels"
+             xmlns:controls="using:KeyPulse.App.Controls"
              x:Class="KeyPulse.App.Views.MusicPageView"
              x:DataType="vm:MusicPageViewModel">
-  <StackPanel Spacing="20">
-    <StackPanel Spacing="4">
-      <TextBlock Classes="PageTitle" Text="{Binding Title}" />
-      <TextBlock Classes="Muted" Text="Audio-reactive lighting, driven by whatever your PC is playing." />
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <DockPanel>
+        <ToggleSwitch DockPanel.Dock="Right" VerticalAlignment="Center"
+                      IsChecked="{Binding Music.IsEnabled}"
+                      IsEnabled="{Binding Keyboard.IsConnected}"
+                      OnContent="Music on" OffContent="Music off" />
+        <StackPanel Spacing="4">
+          <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+          <TextBlock Classes="Muted" Text="Audio-reactive lighting, driven by whatever your PC is playing." />
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding Music.IsRunning}">
+              <TextBlock Classes="Muted" Text="Listening to" />
+              <TextBlock Text="{Binding Music.ListeningTo}" FontWeight="Medium" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Ellipse Classes="StatusDot" Classes.Connected="{Binding Keyboard.IsConnected}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Keyboard.StatusText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DockPanel>
+          <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding PreviewFrame}"
+                                    KeyBrush="{DynamicResource SelectedNavigationBrush}" MaxWidth="760" />
+          <controls:SpectrumBars Bands="{Binding PreviewBands}" Height="56" MaxWidth="760"
+                                 BarBrush="{DynamicResource AccentBrush}" TrackBrush="{DynamicResource HoverNavigationBrush}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,20,*">
+        <Border Grid.Column="0" Classes="Card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="SectionTitle" Text="Effect" />
+            <ListBox Classes="EffectPicker" ItemsSource="{Binding EffectOptions}" SelectedItem="{Binding SelectedEffect}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:EffectOption">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                    <TextBlock Classes="Muted" FontSize="12" Text="{Binding Description}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="Card">
+          <StackPanel Spacing="14">
+            <TextBlock Classes="SectionTitle" Text="Tuning" />
+
+            <StackPanel Spacing="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Music.Sensitivity, StringFormat='{}{0:0.00}×'}" />
+                <TextBlock Text="Sensitivity" />
+              </DockPanel>
+              <Slider Minimum="0.25" Maximum="4" Value="{Binding Music.Sensitivity}" />
+            </StackPanel>
+
+            <StackPanel Spacing="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Music.ReleaseMilliseconds, StringFormat='{}{0:0} ms'}" />
+                <TextBlock Text="Smoothness" />
+              </DockPanel>
+              <Slider Minimum="40" Maximum="800" Value="{Binding Music.ReleaseMilliseconds}" />
+            </StackPanel>
+
+            <StackPanel Spacing="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Music.Brightness, StringFormat='{}{0:P0}'}" />
+                <TextBlock Text="Brightness" />
+              </DockPanel>
+              <Slider Minimum="0.1" Maximum="1" Value="{Binding Music.Brightness}" />
+            </StackPanel>
+
+            <DockPanel>
+              <ComboBox DockPanel.Dock="Right" MinWidth="90" ItemsSource="{Binding FrameRateOptions}"
+                        SelectedItem="{Binding Music.FramesPerSecond}" />
+              <TextBlock Text="Frames per second" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
     </StackPanel>
-    <Border Classes="Card">
-      <TextBlock Classes="Muted" Text="Coming next." />
-    </Border>
-  </StackPanel>
+  </ScrollViewer>
 </UserControl>

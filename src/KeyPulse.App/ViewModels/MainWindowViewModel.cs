@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
+using KeyPulse.App.Services;
 
 namespace KeyPulse.App.ViewModels;
 
@@ -13,11 +14,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ThemeSwitchGlyph))]
     private bool isLightTheme;
 
-    public MainWindowViewModel()
+    public MainWindowViewModel(KeyboardService keyboard, MusicController music)
     {
-        Pages = [new MusicPageViewModel(), new LightingPageViewModel(), new DevicePageViewModel()];
+        Keyboard = keyboard;
+        Pages = [new MusicPageViewModel(music, keyboard), new LightingPageViewModel(), new DevicePageViewModel(keyboard)];
         selectedPage = Pages[0];
     }
+
+    public KeyboardService Keyboard { get; }
 
     public IReadOnlyList<PageViewModel> Pages { get; }
 
