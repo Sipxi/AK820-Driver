@@ -43,7 +43,7 @@ return arguments switch
         await RestoreEffectAsync(backupPath),
     { CommandName: "effect", Positionals: ["set"] } when arguments.UsesOnly(effectSetOptions) =>
         await SetEffectAsync(),
-    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--dongle", "--debug") =>
+    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
     _ => PrintUsage(Console.Error),
 };
@@ -62,7 +62,7 @@ async Task<int> SendTestFrameAsync()
         return 2;
     }
 
-    return await testFrameCommand.ExecuteAsync(color, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+    return await testFrameCommand.ExecuteAsync(color, waitForEachChunk: !arguments.Flags.Contains("--no-wait"), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
 }
 
 async Task<int> RestoreEffectAsync(string backupPath)
@@ -117,8 +117,9 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       Back up, then change the LED effect and verify it.");
     output.WriteLine("  keypulse effect restore <backup.json> [--dongle] [--debug]");
     output.WriteLine("                                       Back up, then write the LED effect from a backup and verify it.");
-    output.WriteLine("  keypulse frame --color RRGGBB --dongle [--debug]");
+    output.WriteLine("  keypulse frame --color RRGGBB --dongle [--no-wait] [--debug]");
     output.WriteLine("                                       Send one live frame, all keys one color. Writes no settings.");
+    output.WriteLine("                                       --no-wait sends all chunks first, then lists the answers.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");

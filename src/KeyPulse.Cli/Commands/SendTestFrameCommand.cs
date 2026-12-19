@@ -3,6 +3,7 @@ using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Commands;
 using KeyPulse.Device.Logging;
 using KeyPulse.Device.Transport;
+using KeyPulse.Protocol.Commands;
 using KeyPulse.Protocol.Safety;
 
 namespace KeyPulse.Cli.Commands;
@@ -24,7 +25,9 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
     /// <summary>Longer than the driver's 10 ms so a slow first answer is still seen and timed.</summary>
     private static readonly ResponsePolicy ObservingPolicy = new(TimeSpan.FromMilliseconds(200), 0);
 
-    public async Task<int> ExecuteAsync(RgbColor color, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+    private static readonly TimeSpan ResponseWindow = TimeSpan.FromMilliseconds(300);
+
+    public async Task<int> ExecuteAsync(RgbColor color, bool waitForEachChunk, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         var detection = locator.Find(ConnectionTarget.Dongle);
         if (detection?.ControlCollection is not { } controlCollection)
@@ -46,6 +49,11 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
             }
 
             var colors = Enumerable.Repeat(color, Ak820ProAnsiLitLedCount).ToArray();
+            if (!waitForEachChunk)
+            {
+                return await SendWithoutWaitingAsync(client, colors, output, cancellationToken);
+            }
+
             var elapsed = Stopwatch.StartNew();
             var answered = await new LiveFrameSender(client, ObservingPolicy).TrySendAsync(colors, cancellationToken);
             output.WriteLine(answered
@@ -58,5 +66,19 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
             output.WriteLine($"Failed: {exception.Message}");
             return 1;
         }
+    }
+
+    private static async Task<int> SendWithoutWaitingAsync(
+        CommandClient client, RgbColor[] colors, TextWriter output, CancellationToken cancellationToken)
+    {
+        await client.SendWithoutWaitingAsync(MusicFrame24GCommand.Request(colors), cancellationToken);
+        var responses = await client.CollectResponsesAsync(ResponseWindow, cancellationToken);
+        output.WriteLine($"Frame of {colors.Length} LEDs in {colors[0]} sent without waiting; {responses.Count} response(s) within {ResponseWindow.TotalMilliseconds} ms:");
+        foreach (var response in responses)
+        {
+            output.WriteLine($"  opcode 0x{response.Opcode:X2}, length {response.LengthOrType}, address {response.Address}");
+        }
+
+        return 0;
     }
 }
