@@ -1,4 +1,5 @@
 using KeyPulse.Audio.Analysis;
+using KeyPulse.Core.Audio;
 
 namespace KeyPulse.Audio.Tests.Analysis;
 
@@ -72,5 +73,44 @@ public sealed class AudioAnalyzerTests
 
         Assert.True(features.Bands.Skip(12).Max() > 0.8f);
         Assert.True(features.Bands.Take(4).Max() < 0.3f);
+    }
+
+    [Fact]
+    public void Higher_sensitivity_lights_a_quiet_band_brighter()
+    {
+        var neutral = SteadyMidBand(sensitivity: 1);
+        var sensitive = SteadyMidBand(sensitivity: 3);
+
+        Assert.True(sensitive > neutral);
+    }
+
+    [Fact]
+    public void Tuning_is_clamped_to_its_range()
+    {
+        var analyzer = new AudioAnalyzer(Signals.SampleRate, bandCount: 16, UpdatesPerSecond)
+        {
+            Tuning = new AnalyzerTuning(Sensitivity: 100, Release: TimeSpan.FromSeconds(30)),
+        };
+
+        Assert.Equal(AnalyzerTuning.MaximumSensitivity, analyzer.Tuning.Sensitivity);
+        Assert.Equal(TimeSpan.FromSeconds(2), analyzer.Tuning.Release);
+    }
+
+    private static float SteadyMidBand(double sensitivity)
+    {
+        var analyzer = new AudioAnalyzer(Signals.SampleRate, bandCount: 16, UpdatesPerSecond)
+        {
+            Tuning = AnalyzerTuning.Default with { Sensitivity = sensitivity },
+        };
+        var loud = Signals.Sine(1000, WindowLength, amplitude: 0.8);
+        var quiet = Signals.Sine(1000, WindowLength, amplitude: 0.2);
+        analyzer.Analyze(loud, FrameTime);
+        var features = analyzer.Analyze(quiet, FrameTime);
+        for (var frame = 0; frame < 5; frame++)
+        {
+            features = analyzer.Analyze(quiet, FrameTime);
+        }
+
+        return features.Bands.Max();
     }
 }

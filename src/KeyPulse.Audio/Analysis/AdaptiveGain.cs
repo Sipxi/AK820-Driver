@@ -20,12 +20,13 @@ public sealed class AdaptiveGain(float noiseFloor, TimeSpan peakRise, TimeSpan d
     /// <summary>Updates the reference and returns the input scaled to 0..1.</summary>
     /// <param name="input">Raw magnitude.</param>
     /// <param name="elapsed">Time since the previous update.</param>
+    /// <param name="sensitivity">Multiplier on the result before clamping; 1 is neutral.</param>
     /// <returns>Normalized value.</returns>
-    public float Normalize(float input, TimeSpan elapsed)
+    public float Normalize(float input, TimeSpan elapsed, double sensitivity = 1)
     {
         var timeConstant = input > reference ? peakRise : decay;
         reference += (input - reference) * ExponentialSmoother.StepFraction(elapsed, timeConstant);
         reference = Math.Max(reference, minimumReference);
-        return Math.Clamp(input / reference, 0f, 1f);
+        return Math.Clamp((float)(input / reference * sensitivity), 0f, 1f);
     }
 }

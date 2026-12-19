@@ -14,19 +14,19 @@ public sealed class AudioAnalyzer
     private const float LevelNoiseFloor = 0.01f;
     private static readonly TimeSpan SilenceHold = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan Attack = TimeSpan.FromMilliseconds(15);
-    private static readonly TimeSpan Release = TimeSpan.FromMilliseconds(180);
 
     private readonly SpectrumAnalyzer spectrum;
     private readonly float[] rawBands;
     private readonly AdaptiveGain[] bandGains;
     private readonly ExponentialSmoother[] bandSmoothers;
     private readonly AdaptiveGain levelGain = AdaptiveGain.WithDefaults(LevelNoiseFloor);
-    private readonly ExponentialSmoother levelSmoother = new(Attack, Release);
-    private readonly ExponentialSmoother bassSmoother = new(Attack, Release);
+    private readonly ExponentialSmoother levelSmoother = new(Attack, AnalyzerTuning.Default.Release);
+    private readonly ExponentialSmoother bassSmoother = new(Attack, AnalyzerTuning.Default.Release);
     private readonly BeatDetector beatDetector;
     private readonly bool[] isBassBand;
     private readonly int bassBandCount;
     private TimeSpan quietFor = SilenceHold;
+    private AnalyzerTuning tuning = AnalyzerTuning.Default;
 
     /// <param name="sampleRate">Sample rate of the input.</param>
     /// <param name="bandCount">Number of log-spaced bands.</param>
@@ -37,10 +37,17 @@ public sealed class AudioAnalyzer
         spectrum = new SpectrumAnalyzer(windowLength, sampleRate, bandCount);
         rawBands = new float[bandCount];
         bandGains = Enumerable.Range(0, bandCount).Select(_ => AdaptiveGain.WithDefaults(BandNoiseFloor)).ToArray();
-        bandSmoothers = Enumerable.Range(0, bandCount).Select(_ => new ExponentialSmoother(Attack, Release)).ToArray();
+        bandSmoothers = Enumerable.Range(0, bandCount).Select(_ => new ExponentialSmoother(Attack, AnalyzerTuning.Default.Release)).ToArray();
         isBassBand = Enumerable.Range(0, bandCount).Select(band => band == 0 || spectrum.BandCenterFrequency(band) < BassCutoffFrequency).ToArray();
         bassBandCount = isBassBand.Count(isBass => isBass);
         beatDetector = new BeatDetector(historyLength: Math.Max(2, updatesPerSecond), minimumGap: TimeSpan.FromMilliseconds(200));
+    }
+
+    /// <summary>Sensitivity and release; safe to replace from another thread between frames.</summary>
+    public AnalyzerTuning Tuning
+    {
+        get => Volatile.Read(ref tuning);
+        set => Volatile.Write(ref tuning, (value ?? throw new ArgumentNullException(nameof(value))).Clamped());
     }
 
     /// <summary>Samples needed per call.</summary>
@@ -55,6 +62,8 @@ public sealed class AudioAnalyzer
     /// <returns>The features for this moment.</returns>
     public AudioFeatures Analyze(ReadOnlySpan<float> samples, TimeSpan elapsed)
     {
+        var currentTuning = Tuning;
+        ApplyRelease(currentTuning.Release);
         var rms = RootMeanSquare(samples);
         quietFor = rms < SilenceRms ? quietFor + elapsed : TimeSpan.Zero;
 
@@ -63,15 +72,26 @@ public sealed class AudioAnalyzer
         var bassSum = 0f;
         for (var band = 0; band < bands.Length; band++)
         {
-            var normalized = bandGains[band].Normalize(rawBands[band], elapsed);
+            var normalized = bandGains[band].Normalize(rawBands[band], elapsed, currentTuning.Sensitivity);
             bands[band] = bandSmoothers[band].Update(normalized, elapsed);
             bassSum += isBassBand[band] ? normalized : 0;
         }
 
         var bass = bassSum / bassBandCount;
         var isBeat = beatDetector.Update(bass, elapsed);
-        var level = levelSmoother.Update(levelGain.Normalize(rms, elapsed), elapsed);
+        var level = levelSmoother.Update(levelGain.Normalize(rms, elapsed, currentTuning.Sensitivity), elapsed);
         return new AudioFeatures(bands, level, bassSmoother.Update(bass, elapsed), isBeat, quietFor >= SilenceHold);
+    }
+
+    private void ApplyRelease(TimeSpan release)
+    {
+        foreach (var smoother in bandSmoothers)
+        {
+            smoother.Release = release;
+        }
+
+        levelSmoother.Release = release;
+        bassSmoother.Release = release;
     }
 
     private static float RootMeanSquare(ReadOnlySpan<float> samples)

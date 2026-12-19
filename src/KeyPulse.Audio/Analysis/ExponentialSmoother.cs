@@ -8,6 +8,9 @@ namespace KeyPulse.Audio.Analysis;
 /// <param name="release">Time constant while the input falls.</param>
 public sealed class ExponentialSmoother(TimeSpan attack, TimeSpan release)
 {
+    /// <summary>Time constant while the input falls; may be changed between updates.</summary>
+    public TimeSpan Release { get; set; } = release;
+
     /// <summary>The smoothed value.</summary>
     public float Value { get; private set; }
 
@@ -17,7 +20,7 @@ public sealed class ExponentialSmoother(TimeSpan attack, TimeSpan release)
     /// <returns>The new smoothed value.</returns>
     public float Update(float input, TimeSpan elapsed)
     {
-        var timeConstant = input > Value ? attack : release;
+        var timeConstant = input > Value ? attack : Release;
         Value += (input - Value) * StepFraction(elapsed, timeConstant);
         return Value;
     }
