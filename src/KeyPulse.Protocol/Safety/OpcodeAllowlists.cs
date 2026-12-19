@@ -9,6 +9,19 @@ public static class OpcodeAllowlists
     /// <summary>Phase 1, first hardware contact: only <see cref="Opcode.GetDeviceInfo"/>.</summary>
     public static IReadOnlySet<Opcode> DeviceInfoOnly { get; } = new HashSet<Opcode> { Opcode.GetDeviceInfo };
 
+    /// <summary>Queries used to back up the keyboard state, exactly those the official driver sends on connect.</summary>
+    public static IReadOnlySet<Opcode> BackupQueries { get; } = new HashSet<Opcode>
+    {
+        Opcode.GetDeviceInfo,
+        Opcode.GetGameMode,
+        Opcode.GetLedEffect,
+        Opcode.GetCustomLedData,
+        Opcode.GetKey,
+        Opcode.GetFnKey,
+        Opcode.GetDefaultFnKeyMatrix,
+        Opcode.GetMacro,
+    };
+
     /// <summary>
     /// Phase 1: plain queries only. Deliberately excludes <see cref="Opcode.GetLedData"/> (it streams
     /// colors) and the <c>GetAllLightsRgb*</c> family (their request carries LED data; side effects unknown).
