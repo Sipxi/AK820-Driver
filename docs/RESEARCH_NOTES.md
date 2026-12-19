@@ -346,3 +346,5 @@ color (different LED mapping). Not a solution, but confirms per-key protocols di
   old receiver `0xFDFD` = `0xFF60` with 32-byte reports. Our `0xFEFA` (`0xFF60`/`0xFF59`, 64 B) fits none exactly. **[EXT]+[OBS]**
 - §7.4 2.4G V2 path: a timeout on any chunk aborts the rest of that frame (0 retries). **[JS]**
 - Music.exe is an Inno Setup 6.1 installer, not the plugin itself (`MUSIC_EXE.md`). **[OBS]**
+- §3 framing and §5 GET_DEVICE_INFO layout: **VERIFIED** over USB, firmware 1.20 (`PROTOCOL_VERIFIED.md`).
+  Device info reports internal PID 0x8006, manufacturer 1, product 70, frameVersion 0, lightingVersion 1.

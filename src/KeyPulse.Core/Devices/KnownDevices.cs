@@ -41,7 +41,7 @@ public static class KnownDevices
         new(0x8049, "820PRO wired (deText config)", ConnectionKind.Wired, "[JS]"),
         new(0x8099, "AK820 wired, US (fw 1.14?)", ConnectionKind.Wired, "[JS]"),
         new(0x2729, "AK820 family / MAX (unverified)", ConnectionKind.Unknown, "[JS]"),
-        new(0x8006, "AK820 family / MAX (unverified)", ConnectionKind.Unknown, "[JS]"),
+        new(0x8006, "AK820 internal PID (reported by GET_DEVICE_INFO on 0x880D)", ConnectionKind.Unknown, "[OBS]"),
         new(0x800C, "AK820 family / MAX (unverified)", ConnectionKind.Unknown, "[JS]"),
         new(0x800D, "AK820 family / MAX (unverified)", ConnectionKind.Unknown, "[JS]"),
     ];

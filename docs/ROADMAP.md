@@ -21,7 +21,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Transport over HidSharp: open the 0xFF60 collection, write report, read with timeout,
       match responses by `0x55` + cmd, retries, hex debug log.
 - [ ] Opcode denylist in the transport (OTA, flash download, factory reset, calibration).
-- [ ] `GET_DEVICE_INFO` → print all fields. Test on dongle AND wired USB.
+- [ ] `GET_DEVICE_INFO` → print all fields. Test on dongle AND wired USB. (USB done)
 - [ ] Read-only dumps: LED effect, custom LED data, all-lights RGB, key matrix, Fn matrix, macros
       → JSON backups in `%APPDATA%/KeyPulse/backups/`.
 - [ ] Decide the firmware family / music version from real data. Update docs.
