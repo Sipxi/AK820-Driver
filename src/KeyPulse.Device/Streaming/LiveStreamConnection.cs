@@ -1,3 +1,4 @@
+using KeyPulse.Core.Devices;
 using KeyPulse.Device.Commands;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
@@ -22,12 +23,16 @@ public sealed class LiveStreamConnection : IDisposable
 
     private readonly IHidTransport transport;
 
-    private LiveStreamConnection(IHidTransport transport, DeviceInfo info)
+    private LiveStreamConnection(IHidTransport transport, DeviceInfo info, HidCollectionInfo controlCollection)
     {
         this.transport = transport;
         Client = new CommandClient(transport);
         Info = info;
+        ControlCollection = controlCollection;
     }
+
+    /// <summary>The HID collection the connection talks to.</summary>
+    public HidCollectionInfo ControlCollection { get; }
 
     /// <summary>The command client on the guarded transport.</summary>
     public CommandClient Client { get; }
@@ -62,7 +67,7 @@ public sealed class LiveStreamConnection : IDisposable
                 .ConfigureAwait(false)).Info;
             if (info.Product == Ak820ProAnsiProduct && info.LightingVersion == RgbStreamLightingVersion)
             {
-                return LiveStreamOpenResult.Opened(new LiveStreamConnection(transport, info));
+                return LiveStreamOpenResult.Opened(new LiveStreamConnection(transport, info, controlCollection));
             }
 
             transport.Dispose();

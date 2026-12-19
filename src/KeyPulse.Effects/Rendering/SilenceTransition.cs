@@ -12,6 +12,8 @@ namespace KeyPulse.Effects.Rendering;
 /// <param name="fadeOut">Time to blend from the last effect frame back to the resting frame.</param>
 public sealed class SilenceTransition(IReadOnlyList<RgbColor> restingFrame, TimeSpan fadeIn, TimeSpan fadeOut)
 {
+    private IReadOnlyList<RgbColor> currentRestingFrame = restingFrame;
+
     private RgbColor[]? lastEffectFrame;
     private double effectWeight;
 
@@ -20,6 +22,13 @@ public sealed class SilenceTransition(IReadOnlyList<RgbColor> restingFrame, Time
     /// <returns>The transition.</returns>
     public static SilenceTransition WithDefaults(IReadOnlyList<RgbColor> restingFrame) =>
         new(restingFrame, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(800));
+
+    /// <summary>What the keyboard shows by itself; replace it when the stored effect changes.</summary>
+    public IReadOnlyList<RgbColor> RestingFrame
+    {
+        get => Volatile.Read(ref currentRestingFrame);
+        set => Volatile.Write(ref currentRestingFrame, value ?? throw new ArgumentNullException(nameof(value)));
+    }
 
     /// <summary>Decides what to send for this tick.</summary>
     /// <param name="effectFrame">The rendered effect, or null while the audio is silent.</param>
@@ -51,6 +60,7 @@ public sealed class SilenceTransition(IReadOnlyList<RgbColor> restingFrame, Time
 
     private RgbColor[] Blend(RgbColor[] effectFrame, double weight)
     {
+        var restingFrame = RestingFrame;
         var blended = new RgbColor[effectFrame.Length];
         for (var position = 0; position < blended.Length; position++)
         {

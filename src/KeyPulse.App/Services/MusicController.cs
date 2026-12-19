@@ -5,6 +5,7 @@ using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Commands;
 using KeyPulse.Device.Streaming;
+using KeyPulse.Protocol.Commands;
 using KeyPulse.Effects;
 using KeyPulse.Effects.Rendering;
 
@@ -65,6 +66,15 @@ public sealed partial class MusicController : ObservableObject, IDisposable
     public KeyboardLayout Layout => layout;
 
     public void Dispose() => StopSession();
+
+    /// <summary>Tells a running session what the keyboard now shows by itself, so silence fades to it.</summary>
+    public void UpdateRestingLighting(LedEffect storedEffect)
+    {
+        if (session is not null)
+        {
+            session.RestingFrame = RestingLighting.FrameFor(storedEffect, layout.Keys.Count);
+        }
+    }
 
     partial void OnIsEnabledChanged(bool value) => RestartIfEnabled();
 

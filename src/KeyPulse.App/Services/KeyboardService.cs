@@ -5,6 +5,7 @@ using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
 using KeyPulse.Device.Streaming;
 using KeyPulse.Protocol.Commands;
+using KeyPulse.Protocol.Safety;
 
 namespace KeyPulse.App.Services;
 
@@ -87,7 +88,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
 
         try
         {
-            var result = await LiveStreamConnection.TryOpenAsync(locator, NullPacketLog.Instance, cancellationToken);
+            var result = await LiveStreamConnection.TryOpenAsync(locator, NullPacketLog.Instance, cancellationToken, OpcodeAllowlists.DesktopApp);
             if (result.Connection is { } opened)
             {
                 Dispatcher.UIThread.Post(() => OnOpened(opened));

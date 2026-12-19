@@ -22,6 +22,7 @@ public sealed class MusicSession : IDisposable
     private readonly LatestAudioAnalysis analysis;
     private readonly HighResolutionFrameClock clock;
     private readonly MusicRenderLoop loop;
+    private readonly SilenceTransition transition;
     private readonly CancellationTokenSource stop = new();
     private Task<RenderLoopStatistics>? running;
 
@@ -37,7 +38,8 @@ public sealed class MusicSession : IDisposable
         capture.DeviceStarted += deviceName => DeviceStarted?.Invoke(deviceName);
         analysis = new LatestAudioAnalysis(history, BandCount, framesPerSecond);
         clock = new HighResolutionFrameClock(framesPerSecond);
-        loop = new MusicRenderLoop(layout, effect, analysis.Analyze, sink, clock, SilenceTransition.WithDefaults(restingFrame));
+        transition = SilenceTransition.WithDefaults(restingFrame);
+        loop = new MusicRenderLoop(layout, effect, analysis.Analyze, sink, clock, transition);
         loop.FrameRendered += (frame, audio) => FrameRendered?.Invoke(frame, audio);
     }
 
@@ -62,6 +64,13 @@ public sealed class MusicSession : IDisposable
     {
         get => analysis.Tuning;
         set => analysis.Tuning = value;
+    }
+
+    /// <summary>What the keyboard shows by itself; update it after changing the stored effect.</summary>
+    public IReadOnlyList<RgbColor> RestingFrame
+    {
+        get => transition.RestingFrame;
+        set => transition.RestingFrame = value;
     }
 
     /// <summary>Effect brightness, 0..1.</summary>
