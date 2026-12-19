@@ -181,3 +181,14 @@ Conclusions:
   Possibly why music mode does not work through the official software on this board.
 - 20 FPS with writes back to back is accepted without the write call blocking. Higher rates not measured yet.
 - Open: is the LED order the keyList order (needs a per-key test), what does the level byte do.
+
+## LED order of the live stream
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `keypulse chase --dongle` (one white key, all others black, 300 ms per key, 20 FPS frames),
+  then `chase --keys "↑,↓,→,←" --step-ms 1500`
+- Keyboard did: the light went through all 81 keys in order with no gaps or doubles; the arrow
+  keys lit exactly as named.
+
+Conclusion: the 0x3C payload order is the keyList order of config 1-70 with `disabledLight` keys
+removed. `layouts/ak820pro-ansi.json` (generated from that config) is **VERIFIED**.

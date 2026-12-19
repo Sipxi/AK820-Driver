@@ -36,7 +36,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Find the live, RAM-only per-key path (see open question 3). One test frame first,
       all keys red, then a moving column, then measure FPS.
       Found: 2.4G `0x3C` RGB565, verified at 20 FPS. Moving column and max FPS still open.
-- [ ] Layout file for the board (`layouts/ak820pro-<ansi|iso>.json`): key name ↔ LED index ↔ row/col
+- [x] Layout file for the board (`layouts/ak820pro-ansi.json`, LED order verified; x/y positions still to add): key name ↔ LED index ↔ row/col
       ↔ physical position (x, y in key units) for nice spatial effects.
 
 ## Phase 3: Music rhythm (the main goal)
