@@ -10,7 +10,7 @@ namespace KeyPulse.Protocol.Safety;
 public sealed class OpcodeSafetyPolicy
 {
     /// <summary>First byte of every request frame (RESEARCH_NOTES §3). Custom-header frames use it too (§7.4).</summary>
-    public const byte RequestMagic = 0xAA;
+    public const byte RequestMagic = Framing.FrameLayout.RequestMagic;
 
     private const int MagicOffset = 0;
     private const int OpcodeOffset = 1;
