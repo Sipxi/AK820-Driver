@@ -23,6 +23,12 @@ public static class OpcodeAllowlists
     };
 
     /// <summary>
+    /// Phase 2, first write: the backup queries plus <see cref="Opcode.SetLedEffect"/>, which changes only
+    /// the lighting effect and can be restored from a backup.
+    /// </summary>
+    public static IReadOnlySet<Opcode> LedEffectWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect };
+
+    /// <summary>
     /// Phase 1: plain queries only. Deliberately excludes <see cref="Opcode.GetLedData"/> (it streams
     /// colors) and the <c>GetAllLightsRgb*</c> family (their request carries LED data; side effects unknown).
     /// </summary>

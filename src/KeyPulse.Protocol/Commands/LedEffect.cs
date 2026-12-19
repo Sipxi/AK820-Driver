@@ -31,4 +31,12 @@ public sealed record LedEffect(
     byte Direction,
     byte EffectModeType,
     byte CheckCodeLow,
-    byte CheckCodeHigh);
+    byte CheckCodeHigh)
+{
+    /// <summary>
+    /// The effect without the bytes the firmware does not echo back (driver setting and check code),
+    /// so a written effect can be compared with the one read back.
+    /// </summary>
+    public LedEffect WithoutStorageMarkers() =>
+        this with { DriverSetting = 0, CheckCodeLow = 0, CheckCodeHigh = 0 };
+}

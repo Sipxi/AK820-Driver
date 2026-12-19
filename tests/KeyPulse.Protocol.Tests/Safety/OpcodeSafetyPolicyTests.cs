@@ -99,6 +99,21 @@ public sealed class OpcodeSafetyPolicyTests
         Assert.False(ReadOnlyPolicy.Evaluate(report).IsAllowed);
     }
 
+    [Theory]
+    [InlineData(Opcode.SetLedData)]
+    [InlineData(Opcode.SetKey)]
+    [InlineData(Opcode.SetMacro)]
+    [InlineData(Opcode.SetFnKey)]
+    [InlineData(Opcode.SetCustomLedData)]
+    [InlineData(Opcode.GetLedData)]
+    public void Led_effect_write_policy_allows_only_the_effect_write(Opcode opcode)
+    {
+        var policy = new OpcodeSafetyPolicy(OpcodeAllowlists.LedEffectWrite);
+
+        Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetLedEffect)).IsAllowed);
+        Assert.False(policy.Evaluate(RequestFrame((byte)opcode)).IsAllowed);
+    }
+
     [Fact]
     public void EnsureAllowed_throws_for_denied_report()
     {
