@@ -3,9 +3,20 @@
 An open-source Windows driver replacement for the **AJAZZ AK820 Pro** keyboard, built around
 high-quality, audio-reactive lighting.
 
-> **Status: early development (Phase 1: read-only communication).** The app does not change any
-> keyboard setting yet. The current build lists HID devices and reads device information.
+> **Status: early development.** Audio-reactive lighting works over the 2.4 GHz dongle on the
+> ANSI AK820 Pro (firmware 1.20). Key remapping, macros and the TFT screen are not implemented yet.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is planned.
+
+## Features
+
+- **Music mode**: per-key lighting driven by whatever the PC plays (WASAPI loopback), streamed
+  live at 30 or 60 FPS. Five effects: spectrum columns, bass pulse, beat ripple, center VU meter
+  and sparkle. Sensitivity, smoothness and brightness can be changed while music plays.
+- **Smooth hand-off**: when the music stops, the board fades back to its own stored effect.
+- **Desktop app**: live on-screen preview of the board, dark and light themes, tray menu,
+  start with Windows, settings remembered between runs, automatic reconnect.
+- **Diagnostics CLI**: device listing, device info, full read-only backup, LED effect changes
+  with automatic backup, and test patterns for the live stream.
 
 ## Why
 
@@ -45,6 +56,15 @@ enforces this in code, not only in documentation:
 
 The app never updates firmware. Use it at your own risk; see the license.
 
+## Installing
+
+Build `KeyPulse.exe` (see below; prebuilt releases will follow) and put it anywhere,
+for example `%LOCALAPPDATA%\Programs\KeyPulse`. It is a single self-contained executable; no
+.NET installation is needed. Settings, logs and backups live in `%APPDATA%\KeyPulse`.
+
+Close the official web driver before using KeyPulse, so the two do not talk to the keyboard at
+the same time.
+
 ## Building
 
 Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
@@ -52,25 +72,33 @@ Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 ```powershell
 dotnet build
 dotnet test
+
+# Single self-contained executable in artifacts\publish\win-x64
+./scripts/publish.ps1
 ```
 
-## Usage
+## Command-line tools
 
 ```powershell
-# List HID collections of the keyboard / dongle (read-only)
-dotnet run --project src/KeyPulse.Cli -- list
+# List HID collections of the keyboard / dongle (sends nothing)
+dotnet run --project src/KeyPulse.Cli -- list [--all]
 
-# List HID collections of every vendor (read-only)
-dotnet run --project src/KeyPulse.Cli -- list --all
-
-# Read device info: firmware, model, lighting version (sends one read-only query)
-dotnet run --project src/KeyPulse.Cli -- info            # USB cable
-dotnet run --project src/KeyPulse.Cli -- info --dongle   # 2.4 GHz dongle
-dotnet run --project src/KeyPulse.Cli -- info --debug    # also log packets to %APPDATA%\KeyPulse\logs
+# Read device info: firmware, model, lighting version (one read-only query)
+dotnet run --project src/KeyPulse.Cli -- info [--dongle] [--debug]
 
 # Back up every stored setting to %APPDATA%\KeyPulse\backups (read-only)
 dotnet run --project src/KeyPulse.Cli -- backup [--dongle] [--debug]
+
+# Change or restore the keyboard's own LED effect (backs up first, then verifies)
+dotnet run --project src/KeyPulse.Cli -- effect set --color FF4D00 [--brightness 1-6] [--speed 1-6] [--dongle]
+dotnet run --project src/KeyPulse.Cli -- effect restore <backup.json> [--dongle]
+
+# Music mode without the app
+dotnet run --project src/KeyPulse.Cli -- music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4]
 ```
+
+`--debug` logs every packet to `%APPDATA%\KeyPulse\logs\packets.log`. Run the CLI without
+arguments for the full list, including live stream test patterns.
 
 ## Project structure
 
@@ -80,13 +108,15 @@ The code uses the internal name **KeyPulse** for its assemblies and namespaces.
 src/
   KeyPulse.Core/       domain types: devices, colors, layouts, frames
   KeyPulse.Protocol/   pure packet encoding/decoding and the opcode safety policy (no I/O)
-  KeyPulse.Device/     HID transport (HidSharp) and device discovery
+  KeyPulse.Device/     HID transport (HidSharp), device discovery, backups, live stream
   KeyPulse.Audio/      loopback capture and spectrum analysis
-  KeyPulse.Effects/    lighting effect engine
+  KeyPulse.Effects/    music effects, render loop and music session
+  KeyPulse.App/        Avalonia desktop app and tray
   KeyPulse.Cli/        diagnostics CLI
 tests/                 xUnit tests
 docs/                  protocol research, roadmap, verified findings
 layouts/               key layouts extracted from the official driver configs
+scripts/               build helpers
 ```
 
 The protocol layer is pure and fully unit-tested without hardware. The HID transport sits behind
