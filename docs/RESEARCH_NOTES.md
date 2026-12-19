@@ -348,3 +348,5 @@ color (different LED mapping). Not a solution, but confirms per-key protocols di
 - Music.exe is an Inno Setup 6.1 installer, not the plugin itself (`MUSIC_EXE.md`). **[OBS]**
 - §3 framing and §5 GET_DEVICE_INFO layout: **VERIFIED** over USB, firmware 1.20 (`PROTOCOL_VERIFIED.md`).
   Device info reports internal PID 0x8006, manufacturer 1, product 70, frameVersion 0, lightingVersion 1.
+- §7 open question 7 (partly): the 0xFEFA dongle forwards GET_DEVICE_INFO with the same AA/55 framing
+  on 0xFF60 (64-byte reports). workMode 2, battery 100 over 2.4G. **VERIFIED**.

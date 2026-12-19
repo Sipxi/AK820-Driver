@@ -18,13 +18,15 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       detected protocol profile.
 
 ## Phase 1: Safe talking (read-only)
-- [ ] Transport over HidSharp: open the 0xFF60 collection, write report, read with timeout,
+- [x] Transport over HidSharp: open the control collection (0xFF60 dongle, 0xFF68 USB), write report, read with timeout,
       match responses by `0x55` + cmd, retries, hex debug log.
-- [ ] Opcode denylist in the transport (OTA, flash download, factory reset, calibration).
-- [ ] `GET_DEVICE_INFO` → print all fields. Test on dongle AND wired USB. (USB done)
+- [x] Opcode safety in the transport: per-session allowlist plus a hard denylist (OTA, flash
+      download, factory reset, calibration).
+- [x] `GET_DEVICE_INFO` → print all fields. Test on dongle AND wired USB.
 - [ ] Read-only dumps: LED effect, custom LED data, all-lights RGB, key matrix, Fn matrix, macros
       → JSON backups in `%APPDATA%/KeyPulse/backups/`.
-- [ ] Decide the firmware family / music version from real data. Update docs.
+- [x] Decide the firmware family / music version from real data: web protocol, music v2,
+      lightingVersion 1, firmware 1.20.
 
 ## Phase 2: Lighting basics (first writes, reversible)
 - [ ] `SET_LED_EFFECT`: modes, colors, brightness, speed, direction. Map all mode IDs.

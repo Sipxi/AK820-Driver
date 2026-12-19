@@ -81,3 +81,28 @@ Conclusions:
 - AA/55 framing, report ID 0, 64-byte reports and the device info layout are **verified** on this board.
 - The board is the ANSI music-v2 variant. Music V2 per-key streaming is the path to pursue.
 - The keyboard did nothing visible, as expected for a query.
+
+## GET_DEVICE_INFO (0x10) over the 2.4G dongle
+- Date: 2026-12-19
+- Connection: 2.4G dongle `0C45:FEFA`, collection 0xFF60, cable unplugged, keyboard awake
+- Firmware: 1.20
+- Tool: `keypulse info --dongle --debug`, response in ~7 ms on the first attempt
+
+Sent: the same 64-byte frame as over USB (`AA 10 30 00 00 00 01 00`, then zeros).
+
+Received:
+```
+55 10 30 00 00 00 00 00
+40 00 00 0C 45 0C 06 80 20 01 00 00 01 00 46 00 02 64 00 00 00 00 84 00 FF 00 FF 00 00 00 00 01
+00 … 00 AA 55   (bytes 62–63 of the report are AA 55)
+```
+
+Differences from the USB answer: workMode **2** (2.4G), battery **100**, charge status 0.
+Everything else is identical, including manufacturer 1 / product 70 and lightingVersion 1.
+
+Conclusions:
+- The FEFA dongle speaks the **same AA/55 web protocol** on 0xFF60 with 64-byte reports. It is
+  not the old 32-byte checksummed receiver protocol (0xFDFD).
+- The dongle forwards GET_DEVICE_INFO to the keyboard (battery and work mode come from the board).
+- The dongle appends `AA 55` at the end of its response report; USB responses do not. Not
+  needed for parsing; noted in case it matters for longer transfers.
