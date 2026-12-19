@@ -11,7 +11,7 @@ public sealed class MusicRenderLoopTests
     public void Sends_one_frame_per_tick_while_music_plays()
     {
         var sink = new RecordingSink();
-        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new BassPulseEffect(), _ => Playing, sink, new CountingClock(ticks: 5));
+        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new BassPulseEffect(), _ => Playing, sink, new CountingClock(ticks: 5), Instant());
 
         var statistics = loop.Run(CancellationToken.None);
 
@@ -24,13 +24,30 @@ public sealed class MusicRenderLoopTests
     public void Sends_nothing_while_silent_so_the_keyboard_shows_its_own_effect()
     {
         var sink = new RecordingSink();
-        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new BassPulseEffect(), _ => AudioFeatures.Silence(16), sink, new CountingClock(ticks: 4));
+        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new BassPulseEffect(), _ => AudioFeatures.Silence(16), sink, new CountingClock(ticks: 4), Instant());
 
         var statistics = loop.Run(CancellationToken.None);
 
         Assert.Empty(sink.Frames);
         Assert.Equal(4, statistics.SilentFrames);
     }
+
+    [Fact]
+    public void Brightness_dims_every_sent_frame()
+    {
+        var sink = new RecordingSink();
+        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new BassPulseEffect(), _ => Playing, sink, new CountingClock(ticks: 1), Instant())
+        {
+            Brightness = 0,
+        };
+
+        loop.Run(CancellationToken.None);
+
+        Assert.All(sink.Frames.Single(), color => Assert.Equal(RgbColor.Black, color));
+    }
+
+    private static SilenceTransition Instant() =>
+        new(new RgbColor[TestFrames.AnsiLayout.Keys.Count], TimeSpan.Zero, TimeSpan.Zero);
 
     private static AudioFeatures Playing => TestFrames.Audio(Enumerable.Repeat(0.5f, 16).ToArray(), bass: 0.5f);
 

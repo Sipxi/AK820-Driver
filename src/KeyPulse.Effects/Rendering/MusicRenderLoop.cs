@@ -7,21 +7,32 @@ namespace KeyPulse.Effects.Rendering;
 
 /// <summary>
 /// The render loop: on every clock tick it analyzes the latest audio, renders the effect and sends
-/// the frame. While the audio is silent it sends nothing, so the keyboard falls back to its own effect.
-/// Run it on a dedicated thread; it blocks until cancelled.
+/// the frame. When the audio goes silent it fades back to the keyboard's resting lighting and then
+/// sends nothing, so the keyboard shows its own effect. Run it on a dedicated thread; it blocks until cancelled.
 /// </summary>
 /// <param name="layout">The board.</param>
 /// <param name="effect">What to draw.</param>
 /// <param name="analyzeLatestAudio">Returns the features of the newest audio, given the time since the last call.</param>
 /// <param name="sink">Where frames go.</param>
 /// <param name="clock">Frame pacing.</param>
+/// <param name="transition">Fades between music and the keyboard's resting lighting.</param>
 public sealed class MusicRenderLoop(
     KeyboardLayout layout,
     IFrameEffect effect,
     Func<TimeSpan, AudioFeatures> analyzeLatestAudio,
     IFrameSink sink,
-    IFrameClock clock)
+    IFrameClock clock,
+    SilenceTransition transition)
 {
+    private double brightness = 1;
+
+    /// <summary>Overall brightness of the effect, 0..1; safe to change from another thread.</summary>
+    public double Brightness
+    {
+        get => Volatile.Read(ref brightness);
+        set => Volatile.Write(ref brightness, Math.Clamp(value, 0, 1));
+    }
+
     /// <summary>Runs until cancelled.</summary>
     /// <param name="cancellationToken">Stops the loop.</param>
     /// <returns>What the run did.</returns>
@@ -40,18 +51,30 @@ public sealed class MusicRenderLoop(
 
             frameTimer.Restart();
             var audio = analyzeLatestAudio(elapsed);
-            if (audio.IsSilent)
-            {
-                statistics.SilentFrames++;
-                continue;
-            }
+            var effectFrame = audio.IsSilent ? null : Dimmed(effect.Render(new EffectFrameContext(layout, audio, now, elapsed)));
+            statistics.SilentFrames += audio.IsSilent ? 1 : 0;
 
-            sink.Send(effect.Render(new EffectFrameContext(layout, audio, now, elapsed)));
-            statistics.RecordSentFrame(frameTimer.Elapsed);
+            var frame = transition.NextFrame(effectFrame, elapsed);
+            if (frame is not null)
+            {
+                sink.Send(frame);
+                statistics.RecordSentFrame(frameTimer.Elapsed);
+            }
         }
 
         statistics.Duration = sinceStart.Elapsed;
         return statistics;
+    }
+
+    private RgbColor[] Dimmed(RgbColor[] frame)
+    {
+        var factor = Brightness;
+        if (factor >= 1)
+        {
+            return frame;
+        }
+
+        return Array.ConvertAll(frame, color => color.Scale(factor));
     }
 }
 
@@ -61,7 +84,7 @@ public sealed class RenderLoopStatistics
     /// <summary>Frames rendered and sent.</summary>
     public int SentFrames { get; private set; }
 
-    /// <summary>Ticks skipped because the audio was silent.</summary>
+    /// <summary>Ticks on which the audio was silent (frames may still be sent while fading out).</summary>
     public int SilentFrames { get; internal set; }
 
     /// <summary>Longest analyze + render + send time of one frame.</summary>
