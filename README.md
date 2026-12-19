@@ -67,6 +67,9 @@ dotnet run --project src/KeyPulse.Cli -- list --all
 dotnet run --project src/KeyPulse.Cli -- info            # USB cable
 dotnet run --project src/KeyPulse.Cli -- info --dongle   # 2.4 GHz dongle
 dotnet run --project src/KeyPulse.Cli -- info --debug    # also log packets to %APPDATA%\KeyPulse\logs
+
+# Back up every stored setting to %APPDATA%\KeyPulse\backups (read-only)
+dotnet run --project src/KeyPulse.Cli -- backup [--dongle] [--debug]
 ```
 
 ## Project structure

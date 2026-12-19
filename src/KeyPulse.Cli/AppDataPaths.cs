@@ -7,4 +7,6 @@ internal static class AppDataPaths
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse");
 
     public static string PacketLogFile { get; } = Path.Combine(Root, "logs", "packets.log");
+
+    public static string BackupDirectory { get; } = Path.Combine(Root, "backups");
 }

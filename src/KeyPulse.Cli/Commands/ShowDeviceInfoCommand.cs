@@ -8,7 +8,7 @@ namespace KeyPulse.Cli.Commands;
 /// <summary>Implements <c>keypulse info</c>: sends exactly one GET_DEVICE_INFO and prints the answer.</summary>
 internal sealed class ShowDeviceInfoCommand(ControlCollectionLocator locator, DeviceInfoFormatter formatter)
 {
-    public async Task<int> ExecuteAsync(ConnectionTarget target, bool isDebugLogEnabled, TextWriter output, CancellationToken cancellationToken)
+    public async Task<int> ExecuteAsync(ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         var detection = locator.Find(target);
         if (detection?.ControlCollection is not { } controlCollection)
@@ -17,7 +17,6 @@ internal sealed class ShowDeviceInfoCommand(ControlCollectionLocator locator, De
             return 1;
         }
 
-        var packetLog = CreatePacketLog(isDebugLogEnabled, output);
         output.WriteLine($"Reading device info from {controlCollection.VendorId:X4}:{controlCollection.ProductId:X4} ({detection.Profile})...");
 
         try
@@ -33,17 +32,5 @@ internal sealed class ShowDeviceInfoCommand(ControlCollectionLocator locator, De
             output.WriteLine($"Failed: {exception.Message}");
             return 1;
         }
-    }
-
-    private static IPacketLog CreatePacketLog(bool isDebugLogEnabled, TextWriter output)
-    {
-        if (!isDebugLogEnabled)
-        {
-            return NullPacketLog.Instance;
-        }
-
-        var packetLog = new RotatingFilePacketLog(AppDataPaths.PacketLogFile);
-        output.WriteLine($"Packet log: {packetLog.LogFilePath}");
-        return packetLog;
     }
 }
