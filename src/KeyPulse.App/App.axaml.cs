@@ -7,6 +7,7 @@ using KeyPulse.App.ViewModels;
 using KeyPulse.App.Views;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Settings;
+using KeyPulse.Device.Backup;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Effects;
 using KeyPulse.Effects.Music;
@@ -45,7 +46,9 @@ public sealed class App : Application
             }
 
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized);
-            var mainViewModel = new MainWindowViewModel(keyboard, music, settingsPage, isLightTheme: settings.Theme == "Light");
+            var backupDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "backups");
+            var lighting = new LightingController(keyboard, music, new BackupStore(backupDirectory));
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };

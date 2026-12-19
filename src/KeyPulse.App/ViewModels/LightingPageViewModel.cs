@@ -1,3 +1,102 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using KeyPulse.App.Services;
+using KeyPulse.Core.Lighting;
+using KeyPulse.Protocol.Commands;
+
 namespace KeyPulse.App.ViewModels;
 
-public sealed class LightingPageViewModel() : PageViewModel("Lighting", "◐");
+public sealed partial class LightingPageViewModel : PageViewModel
+{
+    [ObservableProperty]
+    private string colorHex = string.Empty;
+
+    public LightingPageViewModel(LightingController lighting, MusicController music, KeyboardService keyboard)
+        : base("Lighting", "◐")
+    {
+        Lighting = lighting;
+        Music = music;
+        Keyboard = keyboard;
+        colorHex = lighting.Color.ToString();
+        lighting.PropertyChanged += OnLightingChanged;
+    }
+
+    public LightingController Lighting { get; }
+
+    public MusicController Music { get; }
+
+    public KeyboardService Keyboard { get; }
+
+    public IReadOnlyList<RgbColor> Swatches { get; } =
+    [
+        new(0xFF, 0x4D, 0x00), new(0xFF, 0x00, 0x00), new(0xFF, 0xB0, 0x00), new(0xFF, 0xE1, 0x4D),
+        new(0x4D, 0xFF, 0x6A), new(0x00, 0xFF, 0xC8), new(0x00, 0xA0, 0xFF), new(0x30, 0x50, 0xFF),
+        new(0x9B, 0x4D, 0xFF), new(0xFF, 0x4D, 0xD2), new(0xFF, 0xC8, 0xA0), new(0xFF, 0xFF, 0xFF),
+    ];
+
+    public bool ShowsColor => Lighting.SelectedMode.UsesColor;
+
+    public bool ShowsSpeed => Lighting.SelectedMode.UsesSpeed;
+
+    public bool ShowsBrightness => Lighting.SelectedMode.Id != LightingModeCatalog.OffModeId;
+
+    public bool ShowsDirection => Lighting.SelectedMode.Axis != DirectionAxis.None;
+
+    public bool IsVertical => Lighting.SelectedMode.Axis == DirectionAxis.Vertical;
+
+    public string FirstDirectionGlyph => IsVertical ? "↑" : "←";
+
+    public string SecondDirectionGlyph => IsVertical ? "↓" : "→";
+
+    public bool IsFirstDirection => Lighting.Direction == (IsVertical ? LightingModeCatalog.DirectionUp : LightingModeCatalog.DirectionLeft);
+
+    public bool IsSecondDirection => Lighting.Direction == (IsVertical ? LightingModeCatalog.DirectionDown : LightingModeCatalog.DirectionRight);
+
+    [RelayCommand]
+    private void PickSwatch(RgbColor swatch) => Lighting.Color = swatch;
+
+    [RelayCommand]
+    private void PickFirstDirection() =>
+        Lighting.Direction = IsVertical ? LightingModeCatalog.DirectionUp : LightingModeCatalog.DirectionLeft;
+
+    [RelayCommand]
+    private void PickSecondDirection() =>
+        Lighting.Direction = IsVertical ? LightingModeCatalog.DirectionDown : LightingModeCatalog.DirectionRight;
+
+    [RelayCommand]
+    private Task RestoreAsync() => Lighting.RestoreAsync();
+
+    partial void OnColorHexChanged(string value)
+    {
+        if (RgbColor.TryParseHex(value, out var parsed) && parsed != Lighting.Color)
+        {
+            Lighting.Color = parsed;
+        }
+    }
+
+    private void OnLightingChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        switch (eventArgs.PropertyName)
+        {
+            case nameof(LightingController.SelectedMode):
+                OnPropertyChanged(nameof(ShowsColor));
+                OnPropertyChanged(nameof(ShowsSpeed));
+                OnPropertyChanged(nameof(ShowsBrightness));
+                OnPropertyChanged(nameof(ShowsDirection));
+                OnPropertyChanged(nameof(IsVertical));
+                OnPropertyChanged(nameof(FirstDirectionGlyph));
+                OnPropertyChanged(nameof(SecondDirectionGlyph));
+                OnPropertyChanged(nameof(IsFirstDirection));
+                OnPropertyChanged(nameof(IsSecondDirection));
+                break;
+            case nameof(LightingController.Direction):
+                OnPropertyChanged(nameof(IsFirstDirection));
+                OnPropertyChanged(nameof(IsSecondDirection));
+                break;
+            case nameof(LightingController.Color):
+                ColorHex = Lighting.Color.ToString();
+                break;
+        }
+    }
+}
