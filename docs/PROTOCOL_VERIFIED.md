@@ -158,3 +158,26 @@ Conclusions:
 |---|---|
 | 0x00 | lighting off |
 | 0x01 | static, all keys one color |
+
+## SET_MUSIC_DATA_24G_64_BYTE (0x3C): live per-key frames over the 2.4G dongle
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20, LED effect static orange (mode 0x01, FF4D00)
+- Frame: 81 lit LEDs in the keyList order of config "3141-65274-2.4G Dongle-1-70", RGB565 big-endian,
+  162 bytes in three chunks: `AA 3C 38 00 00 00 00 00`, `AA 3C 38 38 00 00 00 00`, `AA 3C 32 70 00 00 01 00`
+  (byte 5 = level 0, byte 6 = last-packet flag on the final chunk only). Red = `F8 00` per LED.
+
+| Test | Keyboard answered | Keyboard did |
+|---|---|---|
+| Chunk 0 only, waiting 200 ms for an answer (driver behaviour) | nothing | not observed |
+| All three chunks back to back, then listening 300 ms | nothing | all keys flashed red, then back to orange |
+| `frame --hold 5`: full frame every 50 ms (101 frames) | nothing | solid red for exactly 5 s, then back to orange |
+
+Conclusions:
+- **0x3C is the live per-key path on this board.** Frames are shown immediately and the stored
+  effect comes back as soon as frames stop, so the stream lives in RAM and does not touch the saved
+  effect. Safe for continuous streaming (safety rule 8).
+- **The firmware never answers 0x3C.** The official driver waits 10 ms per chunk with no retries and
+  drops the rest of the frame on a timeout, so it can only ever deliver the first chunk (28 LEDs).
+  Possibly why music mode does not work through the official software on this board.
+- 20 FPS with writes back to back is accepted without the write call blocking. Higher rates not measured yet.
+- Open: is the LED order the keyList order (needs a per-key test), what does the level byte do.
