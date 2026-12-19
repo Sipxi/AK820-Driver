@@ -1,5 +1,6 @@
 using KeyPulse.Cli;
 using KeyPulse.Cli.Commands;
+using KeyPulse.Core.Audio;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Backup;
@@ -62,7 +63,7 @@ return arguments switch
         await ChaseAsync(),
     { CommandName: "sweep", Positionals: [] } when arguments.UsesOnly("--fps", "--seconds", "--dongle", "--debug") =>
         await SweepAsync(),
-    { CommandName: "music", Positionals: [] } when arguments.UsesOnly("--effect", "--fps", "--seconds", "--dongle", "--debug") =>
+    { CommandName: "music", Positionals: [] } when arguments.UsesOnly("--effect", "--fps", "--seconds", "--sensitivity", "--brightness", "--dongle", "--debug") =>
         await MusicAsync(),
     _ => PrintUsage(Console.Error),
 };
@@ -90,15 +91,29 @@ async Task<int> MusicAsync()
     }
 
     if (!TryReadNumber("--fps", 1, MaxSweepFramesPerSecond, DefaultMusicFramesPerSecond, out var framesPerSecond)
-        || !TryReadNumber("--seconds", 1, MaxMusicSeconds, 0, out var seconds))
+        || !TryReadNumber("--seconds", 1, MaxMusicSeconds, 0, out var seconds)
+        || !TryReadNumber("--brightness", 1, 100, 100, out var brightnessPercent))
     {
         return 2;
     }
 
+    var sensitivity = AnalyzerTuning.Default.Sensitivity;
+    if (arguments.Values.TryGetValue("--sensitivity", out var sensitivityText)
+        && (!double.TryParse(sensitivityText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sensitivity)
+            || sensitivity is < AnalyzerTuning.MinimumSensitivity or > AnalyzerTuning.MaximumSensitivity))
+    {
+        Console.Out.WriteLine($"--sensitivity expects {AnalyzerTuning.MinimumSensitivity}-{AnalyzerTuning.MaximumSensitivity}, got '{sensitivityText}'.");
+        return 2;
+    }
+
     var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
-    TimeSpan? duration = seconds > 0 ? TimeSpan.FromSeconds(seconds) : null;
+    var options = new MusicOptions(
+        framesPerSecond,
+        AnalyzerTuning.Default with { Sensitivity = sensitivity },
+        brightnessPercent / 100.0,
+        seconds > 0 ? TimeSpan.FromSeconds(seconds) : null);
     return await new MusicCommand(locator).ExecuteAsync(
-        layout, effect, framesPerSecond, duration, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+        layout, effect, options, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
 }
 
 async Task<int> SweepAsync()
@@ -262,7 +277,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       Light one key at a time, in layout order or the given order.");
     output.WriteLine("  keypulse sweep --dongle [--fps 30] [--seconds 5] [--debug]");
     output.WriteLine("                                       Slide a bar across the board and report the achieved FPS.");
-    output.WriteLine("  keypulse music --dongle [--effect spectrum|bass] [--fps 30] [--seconds N] [--debug]");
+    output.WriteLine("  keypulse music --dongle [--effect spectrum|bass] [--sensitivity 0.25-4] [--brightness 1-100]");
+    output.WriteLine("                 [--fps 30] [--seconds N] [--debug]");
     output.WriteLine("                                       Light the keyboard to what the PC plays. Ctrl+C stops.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");

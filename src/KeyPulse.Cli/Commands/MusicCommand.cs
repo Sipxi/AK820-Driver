@@ -10,6 +10,13 @@ using KeyPulse.Effects.Rendering;
 
 namespace KeyPulse.Cli.Commands;
 
+/// <summary>How <c>keypulse music</c> runs.</summary>
+/// <param name="FramesPerSecond">Render rate.</param>
+/// <param name="Tuning">Analyzer sensitivity and release.</param>
+/// <param name="Brightness">Effect brightness, 0..1.</param>
+/// <param name="Duration">Stop after this long; null runs until Ctrl+C.</param>
+internal sealed record MusicOptions(int FramesPerSecond, AnalyzerTuning Tuning, double Brightness, TimeSpan? Duration);
+
 /// <summary>
 /// Implements <c>keypulse music</c>: captures what the PC plays and streams an audio-reactive effect
 /// to the keyboard over the 2.4G per-key stream until stopped. Writes no settings.
@@ -21,7 +28,12 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
     private const int HistoryCapacity = 1 << 15;
 
     public async Task<int> ExecuteAsync(
-        KeyboardLayout layout, IFrameEffect effect, int framesPerSecond, TimeSpan? duration, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+        KeyboardLayout layout,
+        IFrameEffect effect,
+        MusicOptions options,
+        IPacketLog packetLog,
+        TextWriter output,
+        CancellationToken cancellationToken)
     {
         try
         {
@@ -31,22 +43,30 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
                 return 1;
             }
 
+            var storedEffect = await new LedEffectWriter(connection.Client, new KeyboardQueries(connection.Client))
+                .ReadAsync(ResponsePolicy.Default, cancellationToken);
+            var transition = SilenceTransition.WithDefaults(RestingLighting.FrameFor(storedEffect, layout.Keys.Count));
+
             var history = new SampleHistory(HistoryCapacity);
             using var capture = new LoopbackCapture(history);
             capture.DeviceStarted += deviceName => output.WriteLine($"Listening to: {deviceName}");
             capture.Start();
 
-            var analysis = new LatestAudioAnalysis(history, BandCount, framesPerSecond);
-            using var clock = new HighResolutionFrameClock(framesPerSecond);
-            var loop = new MusicRenderLoop(layout, effect, analysis.Analyze, new Dongle24GFrameSink(connection.Client), clock);
+            var analysis = new LatestAudioAnalysis(history, BandCount, options.FramesPerSecond, options.Tuning);
+            using var clock = new HighResolutionFrameClock(options.FramesPerSecond);
+            var loop = new MusicRenderLoop(layout, effect, analysis.Analyze, new Dongle24GFrameSink(connection.Client), clock, transition)
+            {
+                Brightness = options.Brightness,
+            };
 
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            if (duration is { } runTime)
+            if (options.Duration is { } runTime)
             {
                 stop.CancelAfter(runTime);
             }
 
-            output.WriteLine($"Effect '{effect.Name}' at {framesPerSecond} FPS. {(duration is null ? "Ctrl+C to stop." : $"Running for {duration.Value.TotalSeconds:F0} s.")}");
+            output.WriteLine($"Effect '{effect.Name}' at {options.FramesPerSecond} FPS, sensitivity {options.Tuning.Sensitivity:0.##}, brightness {options.Brightness:P0}. " +
+                (options.Duration is null ? "Ctrl+C to stop." : $"Running for {options.Duration.Value.TotalSeconds:F0} s."));
             var statistics = await Task.Factory.StartNew(() => loop.Run(stop.Token), TaskCreationOptions.LongRunning);
             output.WriteLine($"Stopped: {statistics}.");
             return 0;
@@ -59,7 +79,7 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
     }
 
     /// <summary>Analyzes the newest audio window; rebuilds the analyzer when the capture sample rate changes.</summary>
-    private sealed class LatestAudioAnalysis(SampleHistory history, int bandCount, int updatesPerSecond)
+    private sealed class LatestAudioAnalysis(SampleHistory history, int bandCount, int updatesPerSecond, AnalyzerTuning tuning)
     {
         private AudioAnalyzer? analyzer;
         private int analyzerSampleRate;
@@ -75,7 +95,7 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
 
             if (analyzer is null || sampleRate != analyzerSampleRate)
             {
-                analyzer = new AudioAnalyzer(sampleRate, bandCount, updatesPerSecond);
+                analyzer = new AudioAnalyzer(sampleRate, bandCount, updatesPerSecond) { Tuning = tuning };
                 analyzerSampleRate = sampleRate;
                 window = new float[analyzer.WindowLength];
             }
