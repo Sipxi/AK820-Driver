@@ -6,16 +6,16 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 ---
 
 ## Phase 0: Research & skeleton (no writes to the keyboard)
-- [ ] Read `docs/RESEARCH_NOTES.md` and ak820pro-modder's `docs/PROTOCOL.md`, `PER-KEY-RGB.md`,
+- [x] Read `docs/RESEARCH_NOTES.md` and ak820pro-modder's `docs/PROTOCOL.md`, `PER-KEY-RGB.md`,
       `COMPATIBILITY.md`. Write a short comparison: where they agree, where they conflict.
-- [ ] Download the official driver bundle, pretty-print it, and save the relevant excerpts to
-      `docs/driver-excerpts/` (music V1/V2, device info, LED effect, TFT, key/macro encoders,
-      the `820PRO` keyList).
-- [ ] Download `Music.exe` and figure out what it is (.NET? native? packed?). If .NET, decompile
-      and find how it talks to HID. Write findings to `docs/MUSIC_EXE.md`.
-- [ ] Create the solution skeleton (projects listed in the README), CI-free local build, xUnit set up.
-- [ ] `KeyPulse.Cli list`: enumerate HID devices with VID 0x0C45 and print collections
-      (usagePage/usage/report sizes).
+- [x] Download the official driver bundle, pretty-print it, and index the relevant code in
+      `docs/driver-excerpts/` (music V1/V2, device info, transport, config selection). Key layouts
+      extracted to `layouts/raw-driver-configs/`. LED effect, TFT, key/macro encoders: later phases.
+- [x] Download `Music.exe` and figure out what it is: an Inno Setup installer (`docs/MUSIC_EXE.md`).
+- [ ] Unpack the installer with innoextract and analyse the plugin binary (optional, low priority).
+- [x] Create the solution skeleton (projects listed in the README), CI-free local build, xUnit set up.
+- [x] `KeyPulse.Cli list`: enumerate HID devices with VID 0x0C45, print collections and the
+      detected protocol profile.
 
 ## Phase 1: Safe talking (read-only)
 - [ ] Transport over HidSharp: open the 0xFF60 collection, write report, read with timeout,
