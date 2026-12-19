@@ -10,4 +10,7 @@ public sealed record ResponsePolicy(TimeSpan Timeout, int MaxRetries)
 
     /// <summary>The official driver's timeout for devices reporting frame version 1: 2 s, 3 retries.</summary>
     public static ResponsePolicy Slow { get; } = new(TimeSpan.FromSeconds(2), 3);
+
+    /// <summary>The official driver's policy for live music frames: 10 ms, no retries; a miss drops the frame.</summary>
+    public static ResponsePolicy LiveFrame { get; } = new(TimeSpan.FromMilliseconds(10), 0);
 }
