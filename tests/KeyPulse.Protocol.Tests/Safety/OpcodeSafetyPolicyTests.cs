@@ -128,6 +128,21 @@ public sealed class OpcodeSafetyPolicyTests
         Assert.False(policy.Evaluate(RequestFrame((byte)opcode)).IsAllowed);
     }
 
+    [Theory]
+    [InlineData(Opcode.SetKey)]
+    [InlineData(Opcode.SetMacro)]
+    [InlineData(Opcode.SetFnKey)]
+    [InlineData(Opcode.SetCustomLedData)]
+    [InlineData(Opcode.SetLedData)]
+    public void Desktop_app_policy_cannot_write_keys_macros_or_custom_colors(Opcode opcode)
+    {
+        var policy = new OpcodeSafetyPolicy(OpcodeAllowlists.DesktopApp);
+
+        Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetLedEffect)).IsAllowed);
+        Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetMusicData24G64Byte)).IsAllowed);
+        Assert.False(policy.Evaluate(RequestFrame((byte)opcode)).IsAllowed);
+    }
+
     [Fact]
     public void EnsureAllowed_throws_for_denied_report()
     {
