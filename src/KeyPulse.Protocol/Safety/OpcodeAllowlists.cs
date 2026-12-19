@@ -29,11 +29,13 @@ public static class OpcodeAllowlists
     public static IReadOnlySet<Opcode> LedEffectWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect };
 
     /// <summary>
-    /// Phase 2, live frames: device info plus the 2.4G per-key stream. Nothing that writes settings.
+    /// Live frames: device info, the stored effect (to fade back to it) and the 2.4G per-key stream.
+    /// Nothing that writes settings.
     /// </summary>
     public static IReadOnlySet<Opcode> LiveFrameStream { get; } = new HashSet<Opcode>
     {
         Opcode.GetDeviceInfo,
+        Opcode.GetLedEffect,
         Opcode.SetMusicData24G64Byte,
     };
 
