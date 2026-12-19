@@ -210,3 +210,12 @@ Conclusions:
 - The keyboard shows every rate smoothly with no fallback to the stored effect between frames.
 - 62.5 instead of 60: `PeriodicTimer` follows the default ~15.6 ms Windows timer. The render loop
   needs a high-resolution timer for exact rates.
+
+## Audio-reactive lighting, first run
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `keypulse music --dongle --effect spectrum|bass --seconds 30`, 30 FPS, WASAPI loopback of the
+  default output device (Steinberg UR22mkII line out)
+- Result: 900 frames per 30 s run, no dropped ticks, slowest frame (analyze + render + send) 21 ms.
+- Keyboard did: spectrum columns followed bass and treble separately; bass pulse flashed on the kick.
+  Latency between sound and light not noticeable by eye. Sensitivity could be a little higher.

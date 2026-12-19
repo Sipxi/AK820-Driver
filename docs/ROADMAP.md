@@ -40,16 +40,16 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       ↔ physical position (x, y in key units) for nice spatial effects.
 
 ## Phase 3: Music rhythm (the main goal)
-- [ ] `KeyPulse.Audio`: WASAPI loopback capture of the default output device, follow device changes
+- [x] `KeyPulse.Audio`: WASAPI loopback capture of the default output device, follow device changes
       (headphones ↔ speakers) automatically.
-- [ ] Analyzer: FFT (2048, Hann window), log-spaced bands (configurable, e.g. 16 / 21 / 32),
+- [x] Analyzer: FFT (2048, Hann window), log-spaced bands (configurable, e.g. 16 / 21 / 32),
       per-band attack/decay smoothing, adaptive gain, noise gate, silence detection.
-- [ ] Beat / onset detection (spectral flux on low band + adaptive threshold), optional BPM estimate.
+- [x] Beat / onset detection (spectral flux on low band + adaptive threshold). BPM estimate still open.
 - [ ] Frame sinks for every delivery path we confirmed: V1 21-band packet (`0x35`),
       per-key stream (USB `0x32` / 2.4G `0x3C` RGB565), whatever Phase 2 found.
 - [ ] Music effects (each one is its own `IFrameEffect` class):
-  - **Spectrum columns**: bars across the keyboard columns, gradient by height.
-  - **Bass pulse**: whole board breathes with the kick, color drifts with mids/highs.
+  - [x] **Spectrum columns**: bars across the keyboard columns, gradient by height.
+  - [x] **Bass pulse**: whole board breathes with the kick, color drifts with mids/highs.
   - **Beat ripple**: on each beat a ring expands from the spacebar (or random key).
   - **Center VU**: level meter growing from the middle outwards.
   - **Rain / sparkle**: random keys flash on high-frequency transients.
