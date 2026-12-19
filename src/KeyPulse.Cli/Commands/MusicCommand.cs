@@ -4,6 +4,7 @@ using KeyPulse.Core.Layouts;
 using KeyPulse.Device.Commands;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
+using KeyPulse.Device.Streaming;
 using KeyPulse.Effects;
 using KeyPulse.Effects.Rendering;
 

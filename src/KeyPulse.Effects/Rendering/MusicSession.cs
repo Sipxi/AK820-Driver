@@ -47,6 +47,9 @@ public sealed class MusicSession : IDisposable
     /// <summary>Raised on the render thread after each tick with the sent frame (null when nothing) and the audio.</summary>
     public event Action<RgbColor[]?, AudioFeatures>? FrameRendered;
 
+    /// <summary>Raised from a worker thread when the render loop stops on an error, e.g. the dongle was unplugged.</summary>
+    public event Action<Exception>? Failed;
+
     /// <summary>The effect being drawn.</summary>
     public IFrameEffect Effect
     {
@@ -78,6 +81,11 @@ public sealed class MusicSession : IDisposable
 
         capture.Start();
         running = Task.Factory.StartNew(() => loop.Run(stop.Token), stop.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        running.ContinueWith(
+            task => Failed?.Invoke(task.Exception!.GetBaseException()),
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,
+            TaskScheduler.Default);
     }
 
     /// <summary>Stops the render thread; the keyboard falls back to its own effect.</summary>
