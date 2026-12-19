@@ -15,6 +15,7 @@ var backupCommand = new BackupCommand(locator, backupStore);
 var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
+var sweepCommand = new SweepCommand(locator);
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -32,6 +33,9 @@ if (arguments is null)
 var target = arguments.Flags.Contains("--dongle") ? ConnectionTarget.Dongle : ConnectionTarget.Wired;
 const int MaxHoldSeconds = 10;
 const int DefaultChaseStepMilliseconds = 300;
+const int DefaultSweepFramesPerSecond = 30;
+const int MaxSweepFramesPerSecond = 60;
+const int DefaultSweepSeconds = 5;
 string[] deviceOptions = ["--dongle", "--debug"];
 string[] effectSetOptions = ["--dongle", "--debug", "--color", "--brightness", "--speed"];
 
@@ -51,8 +55,46 @@ return arguments switch
         await SendTestFrameAsync(),
     { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
         await ChaseAsync(),
+    { CommandName: "sweep", Positionals: [] } when arguments.UsesOnly("--fps", "--seconds", "--dongle", "--debug") =>
+        await SweepAsync(),
     _ => PrintUsage(Console.Error),
 };
+
+async Task<int> SweepAsync()
+{
+    if (!arguments.Flags.Contains("--dongle"))
+    {
+        Console.Out.WriteLine("Only the 2.4G stream is implemented: pass --dongle.");
+        return 2;
+    }
+
+    if (!TryReadNumber("--fps", 1, MaxSweepFramesPerSecond, DefaultSweepFramesPerSecond, out var framesPerSecond)
+        || !TryReadNumber("--seconds", 1, MaxHoldSeconds, DefaultSweepSeconds, out var seconds))
+    {
+        return 2;
+    }
+
+    var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    return await sweepCommand.ExecuteAsync(
+        layout, framesPerSecond, TimeSpan.FromSeconds(seconds), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
+
+bool TryReadNumber(string option, int minimum, int maximum, int defaultValue, out int value)
+{
+    value = defaultValue;
+    if (!arguments.Values.TryGetValue(option, out var text))
+    {
+        return true;
+    }
+
+    if (int.TryParse(text, out value) && value >= minimum && value <= maximum)
+    {
+        return true;
+    }
+
+    Console.Out.WriteLine($"{option} expects {minimum}-{maximum}, got '{text}'.");
+    return false;
+}
 
 async Task<int> ChaseAsync()
 {
@@ -177,6 +219,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       Repeat the frame every 50 ms for 1-10 seconds.");
     output.WriteLine("  keypulse chase --dongle [--keys Esc,F1,...] [--step-ms 300] [--debug]");
     output.WriteLine("                                       Light one key at a time, in layout order or the given order.");
+    output.WriteLine("  keypulse sweep --dongle [--fps 30] [--seconds 5] [--debug]");
+    output.WriteLine("                                       Slide a bar across the board and report the achieved FPS.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");

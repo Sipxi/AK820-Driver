@@ -34,8 +34,8 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
             var colors = Enumerable.Repeat(color, Ak820ProAnsiLitLedCount).ToArray();
             if (hold > TimeSpan.Zero)
             {
-                var framesSent = await LiveFrameLoop.HoldAsync(connection.Client, colors, hold, cancellationToken);
-                output.WriteLine($"Held {color} for {hold.TotalSeconds:F0} s: {framesSent} frames.");
+                var statistics = await LiveFrameLoop.HoldAsync(connection.Client, colors, hold, cancellationToken);
+                output.WriteLine($"Held {color}: {statistics}.");
                 return 0;
             }
 
