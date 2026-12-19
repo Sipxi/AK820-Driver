@@ -330,3 +330,19 @@ color (different LED mapping). Not a solution, but confirms per-key protocols di
 5. Max sustainable frame rate on USB vs 2.4G vs BT before the board lags or drops packets.
 6. Are `COMMUNICATION_START/END` needed around writes?
 7. Does the dongle forward everything, or are some commands wired-only?
+
+---
+
+## 10. Phase 0 addendum (2026-12-19), see `COMPARISON_MODDER.md` for details
+
+- §7.1 "AK820 Pro uses musicV1": **PROBABLY WRONG for this board.** All AK820 configs under dongle
+  `0xFEFA` (`…-2.4G Dongle-1-70/98/99/100/101`) and the newer wired PIDs `0x880D–0x8812` are
+  `musicConfig.version: 2`. Only the old wired PIDs (0x8009/0x800A/0x8049/0x8099) are v1. **[JS]**
+- Dongle config is picked by `GET_DEVICE_INFO` manufacturer (bytes 12–13) + product (14–15):
+  `3141-65274-2.4G Dongle-<manufacturer>-<product>`. Product 70 = ANSI 81 keys, same keyList as wired 0x880D. **[JS]**
+- §7.3 V1 params: p1..p3 = `[mode, background, background brightness]`, bands = bar heights 0–6. **[EXT]**
+- §4 `0x34 SET_TEMPORARY_COMMAND_DATA` is used for the TFT clock (`5A 01 5A yy mm dd hh mm ss wd`). **[EXT]**
+- §8 family detection: by HID collections. A = `0xFF68`+`0xFF67`, B = `0xFF13` (no `0xFF67`),
+  old receiver `0xFDFD` = `0xFF60` with 32-byte reports. Our `0xFEFA` (`0xFF60`/`0xFF59`, 64 B) fits none exactly. **[EXT]+[OBS]**
+- §7.4 2.4G V2 path: a timeout on any chunk aborts the rest of that frame (0 retries). **[JS]**
+- Music.exe is an Inno Setup 6.1 installer, not the plugin itself (`MUSIC_EXE.md`). **[OBS]**

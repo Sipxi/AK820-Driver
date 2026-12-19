@@ -1,0 +1,548 @@
+{
+ "vendorId": 3141,
+ "productId": 34830,
+ "name": "AK820",
+ "connectType": "USB",
+ "keyboardImg": "AK820_en.png",
+ "lightingConfig": {
+  "minBrightness": 1,
+  "maxBrightness": 6,
+  "minSpeed": 1,
+  "maxSpeed": 6,
+  "isEnableLightSync": true
+ },
+ "musicConfig": {
+  "version": 2,
+  "maxColOffset": 0,
+  "keyOffset": [
+   {
+    "name": "F1",
+    "value": 1,
+    "offsetX": 1
+   },
+   {
+    "name": "Spacebar",
+    "value": 83,
+    "offsetX": 3
+   },
+   {
+    "name": "R-Alt",
+    "value": 84,
+    "offsetX": 2
+   }
+  ]
+ },
+ "tftConfig": {
+  "name": "AK820",
+  "localforageKey": "w128h128",
+  "width": 128,
+  "height": 128
+ },
+ "keyList": [
+  [
+   {
+    "value": 0,
+    "name": "Esc",
+    "keyCode": 41,
+    "key": "Escape"
+   },
+   {
+    "value": 1,
+    "name": "F1",
+    "keyCode": 58,
+    "key": "F1"
+   },
+   {
+    "value": 2,
+    "name": "F2",
+    "keyCode": 59,
+    "key": "F2"
+   },
+   {
+    "value": 3,
+    "name": "F3",
+    "keyCode": 60,
+    "key": "F3"
+   },
+   {
+    "value": 4,
+    "name": "F4",
+    "keyCode": 61,
+    "key": "F4"
+   },
+   {
+    "value": 5,
+    "name": "F5",
+    "keyCode": 62,
+    "key": "F5"
+   },
+   {
+    "value": 6,
+    "name": "F6",
+    "keyCode": 63,
+    "key": "F6"
+   },
+   {
+    "value": 7,
+    "name": "F7",
+    "keyCode": 64,
+    "key": "F7"
+   },
+   {
+    "value": 8,
+    "name": "F8",
+    "keyCode": 65,
+    "key": "F8"
+   },
+   {
+    "value": 9,
+    "name": "F9",
+    "keyCode": 66,
+    "key": "F9"
+   },
+   {
+    "value": 10,
+    "name": "F10",
+    "keyCode": 67,
+    "key": "F10"
+   },
+   {
+    "value": 11,
+    "name": "F11",
+    "keyCode": 68,
+    "key": "F11"
+   },
+   {
+    "value": 12,
+    "name": "F12",
+    "keyCode": 69,
+    "key": "F12"
+   },
+   {
+    "value": 106,
+    "name": "Del",
+    "keyCode": 76,
+    "key": "Delete"
+   }
+  ],
+  [
+   {
+    "value": 16,
+    "name": "` ~",
+    "keyCode": 53,
+    "key": "Backquote"
+   },
+   {
+    "value": 17,
+    "name": "1 !",
+    "keyCode": 30,
+    "key": "Digit1"
+   },
+   {
+    "value": 18,
+    "name": "2 @",
+    "keyCode": 31,
+    "key": "Digit2"
+   },
+   {
+    "value": 19,
+    "name": "3 #",
+    "keyCode": 32,
+    "key": "Digit3"
+   },
+   {
+    "value": 20,
+    "name": "4 $",
+    "keyCode": 33,
+    "key": "Digit4"
+   },
+   {
+    "value": 21,
+    "name": "5 %",
+    "keyCode": 34,
+    "key": "Digit5"
+   },
+   {
+    "value": 22,
+    "name": "6 ^",
+    "keyCode": 35,
+    "key": "Digit6"
+   },
+   {
+    "value": 23,
+    "name": "7 &",
+    "keyCode": 36,
+    "key": "Digit7"
+   },
+   {
+    "value": 24,
+    "name": "8 *",
+    "keyCode": 37,
+    "key": "Digit8"
+   },
+   {
+    "value": 25,
+    "name": "9 (",
+    "keyCode": 38,
+    "key": "Digit9"
+   },
+   {
+    "value": 26,
+    "name": "0 )",
+    "keyCode": 39,
+    "key": "Digit0"
+   },
+   {
+    "value": 27,
+    "name": "ˉ -",
+    "keyCode": 45,
+    "key": "Minus"
+   },
+   {
+    "value": 28,
+    "name": "= +",
+    "keyCode": 46,
+    "key": "Equal"
+   },
+   {
+    "value": 92,
+    "name": "Back",
+    "keyCode": 42,
+    "key": "Backspace"
+   },
+   {
+    "value": 107,
+    "name": "End",
+    "keyCode": 77,
+    "key": "End"
+   }
+  ],
+  [
+   {
+    "value": 32,
+    "name": "Tab",
+    "keyCode": 43,
+    "key": "Tab"
+   },
+   {
+    "value": 33,
+    "name": "Q",
+    "keyCode": 20,
+    "key": "KeyQ"
+   },
+   {
+    "value": 34,
+    "name": "W",
+    "keyCode": 26,
+    "key": "KeyW"
+   },
+   {
+    "value": 35,
+    "name": "E",
+    "keyCode": 8,
+    "key": "KeyE"
+   },
+   {
+    "value": 36,
+    "name": "R",
+    "keyCode": 21,
+    "key": "KeyR"
+   },
+   {
+    "value": 37,
+    "name": "T",
+    "keyCode": 23,
+    "key": "KeyT"
+   },
+   {
+    "value": 38,
+    "name": "Y",
+    "keyCode": 28,
+    "key": "KeyY"
+   },
+   {
+    "value": 39,
+    "name": "U",
+    "keyCode": 24,
+    "key": "KeyU"
+   },
+   {
+    "value": 40,
+    "name": "I",
+    "keyCode": 12,
+    "key": "KeyI"
+   },
+   {
+    "value": 41,
+    "name": "O",
+    "keyCode": 18,
+    "key": "KeyO"
+   },
+   {
+    "value": 42,
+    "name": "P",
+    "keyCode": 19,
+    "key": "KeyP"
+   },
+   {
+    "value": 43,
+    "name": "[ {",
+    "keyCode": 47,
+    "key": "BracketLeft"
+   },
+   {
+    "value": 44,
+    "name": "] }",
+    "keyCode": 48,
+    "key": "BracketRight"
+   },
+   {
+    "value": 76,
+    "name": "Enter",
+    "keyCode": 40,
+    "key": "Enter"
+   },
+   {
+    "value": 105,
+    "name": "PgUp",
+    "keyCode": 75,
+    "key": "PageUp"
+   }
+  ],
+  [
+   {
+    "value": 48,
+    "name": "Caps",
+    "keyCode": 57,
+    "key": "CapsLock"
+   },
+   {
+    "value": 49,
+    "name": "A",
+    "keyCode": 4,
+    "key": "KeyA"
+   },
+   {
+    "value": 50,
+    "name": "S",
+    "keyCode": 22,
+    "key": "KeyS"
+   },
+   {
+    "value": 51,
+    "name": "D",
+    "keyCode": 7,
+    "key": "KeyD"
+   },
+   {
+    "value": 52,
+    "name": "F",
+    "keyCode": 9,
+    "key": "KeyF"
+   },
+   {
+    "value": 53,
+    "name": "G",
+    "keyCode": 10,
+    "key": "KeyG"
+   },
+   {
+    "value": 54,
+    "name": "H",
+    "keyCode": 11,
+    "key": "KeyH"
+   },
+   {
+    "value": 55,
+    "name": "J",
+    "keyCode": 13,
+    "key": "KeyJ"
+   },
+   {
+    "value": 56,
+    "name": "K",
+    "keyCode": 14,
+    "key": "KeyK"
+   },
+   {
+    "value": 57,
+    "name": "L",
+    "keyCode": 15,
+    "key": "KeyL"
+   },
+   {
+    "value": 58,
+    "name": "; :",
+    "keyCode": 51,
+    "key": "Semicolon"
+   },
+   {
+    "value": 59,
+    "name": "' \"",
+    "keyCode": 52,
+    "key": "Quote"
+   },
+   {
+    "value": 97,
+    "name": "\\\\ ",
+    "keyCode": 50,
+    "key": "Backslash"
+   },
+   {
+    "value": 108,
+    "name": "PgDn",
+    "keyCode": 78,
+    "key": "PageDown"
+   }
+  ],
+  [
+   {
+    "value": 64,
+    "name": "L-Shift",
+    "keyCode": 225,
+    "key": "ShiftLeft"
+   },
+   {
+    "value": 98,
+    "name": "\\\\",
+    "keyCode": 100,
+    "key": ""
+   },
+   {
+    "value": 65,
+    "name": "Z",
+    "keyCode": 29,
+    "key": "KeyZ"
+   },
+   {
+    "value": 66,
+    "name": "X",
+    "keyCode": 27,
+    "key": "KeyX"
+   },
+   {
+    "value": 67,
+    "name": "C",
+    "keyCode": 6,
+    "key": "KeyC"
+   },
+   {
+    "value": 68,
+    "name": "V",
+    "keyCode": 25,
+    "key": "KeyV"
+   },
+   {
+    "value": 69,
+    "name": "B",
+    "keyCode": 5,
+    "key": "KeyB"
+   },
+   {
+    "value": 70,
+    "name": "N",
+    "keyCode": 17,
+    "key": "KeyN"
+   },
+   {
+    "value": 71,
+    "name": "M",
+    "keyCode": 16,
+    "key": "KeyM"
+   },
+   {
+    "value": 72,
+    "name": ", <",
+    "keyCode": 54,
+    "key": "Comma"
+   },
+   {
+    "value": 73,
+    "name": ". >",
+    "keyCode": 55,
+    "key": "Period"
+   },
+   {
+    "value": 74,
+    "name": "/ ?",
+    "keyCode": 56,
+    "key": "Slash"
+   },
+   {
+    "value": 75,
+    "name": "R-Shift",
+    "keyCode": 229,
+    "key": "ShiftRight"
+   },
+   {
+    "value": 90,
+    "name": "↑",
+    "keyCode": 82,
+    "key": "ArrowUp"
+   }
+  ],
+  [
+   {
+    "value": 80,
+    "name": "L-Ctrl",
+    "keyCode": 224,
+    "key": "ControlLeft"
+   },
+   {
+    "value": 81,
+    "name": "L-Win",
+    "keyCode": 227,
+    "key": "MetaLeft"
+   },
+   {
+    "value": 82,
+    "name": "L-Alt",
+    "keyCode": 226,
+    "key": "AltLeft"
+   },
+   {
+    "value": 83,
+    "name": "Spacebar",
+    "keyCode": 44,
+    "key": "Space"
+   },
+   {
+    "value": 84,
+    "name": "R-Alt",
+    "keyCode": 230,
+    "key": "AltRight"
+   },
+   {
+    "value": 85,
+    "name": "Fn",
+    "keyCode": 175,
+    "key": "-1"
+   },
+   {
+    "value": 87,
+    "name": "R-Ctrl",
+    "keyCode": 228,
+    "key": "ControlRight"
+   },
+   {
+    "value": 88,
+    "name": "←",
+    "keyCode": 80,
+    "key": "ArrowLeft"
+   },
+   {
+    "value": 89,
+    "name": "↓",
+    "keyCode": 81,
+    "key": "ArrowDown"
+   },
+   {
+    "value": 91,
+    "name": "→",
+    "keyCode": 79,
+    "key": "ArrowRight"
+   }
+  ]
+ ],
+ "_source": "ajazz.driveall.cn layout-classic-DRD28tSm.js, /src/config/keyboards/ajazz/3141-34830-AK820.ts, fetched 2026-12-19 [JS]"
+}
