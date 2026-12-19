@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="HidSharp" />
+    <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
+    <ProjectReference Include="..\KeyPulse.Protocol\KeyPulse.Protocol.csproj" />
+  </ItemGroup>
+</Project>
