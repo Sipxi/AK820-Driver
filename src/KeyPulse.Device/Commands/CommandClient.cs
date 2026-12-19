@@ -31,6 +31,46 @@ public sealed class CommandClient(IHidTransport transport)
         return responses;
     }
 
+    /// <summary>
+    /// Writes every frame of a transfer back to back without waiting for answers. Use only for
+    /// streaming opcodes; read the answers afterwards with <see cref="CollectResponsesAsync"/>.
+    /// </summary>
+    /// <param name="request">The transfer to send.</param>
+    /// <param name="cancellationToken">Cancels the transfer.</param>
+    public async Task SendWithoutWaitingAsync(TransferRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        foreach (var frame in RequestFrameEncoder.Encode(request, transport.OutputReportLength))
+        {
+            await transport.WriteAsync(frame, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Reads every response frame that arrives within the window.</summary>
+    /// <param name="window">How long to listen.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The responses in arrival order; other input reports are skipped.</returns>
+    public async Task<IReadOnlyList<ResponseFrame>> CollectResponsesAsync(TimeSpan window, CancellationToken cancellationToken)
+    {
+        var responses = new List<ResponseFrame>();
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < window)
+        {
+            var report = await transport.ReadAsync(window - elapsed.Elapsed, cancellationToken).ConfigureAwait(false);
+            if (report is null)
+            {
+                break;
+            }
+
+            if (ResponseFrame.TryParse(report, out var response))
+            {
+                responses.Add(response);
+            }
+        }
+
+        return responses;
+    }
+
     private async Task<ResponseFrame> SendFrameAsync(
         byte[] frame, byte opcode, ResponsePolicy responsePolicy, CancellationToken cancellationToken)
     {
