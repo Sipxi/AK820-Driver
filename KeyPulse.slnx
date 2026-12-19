@@ -3,6 +3,7 @@
     <Project Path="src/KeyPulse.Core/KeyPulse.Core.csproj" />
     <Project Path="src/KeyPulse.Protocol/KeyPulse.Protocol.csproj" />
     <Project Path="src/KeyPulse.Device/KeyPulse.Device.csproj" />
+    <Project Path="src/KeyPulse.Cli/KeyPulse.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeyPulse.Core.Tests/KeyPulse.Core.Tests.csproj" />

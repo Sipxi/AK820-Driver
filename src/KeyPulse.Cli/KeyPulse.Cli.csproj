@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>keypulse</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
+    <ProjectReference Include="..\KeyPulse.Device\KeyPulse.Device.csproj" />
+  </ItemGroup>
+</Project>
