@@ -58,7 +58,8 @@ The app never updates firmware. Use it at your own risk; see the license.
 
 ## Installing
 
-Build `KeyPulse.exe` (see below; prebuilt releases will follow) and put it anywhere,
+Download `KeyPulse.exe` from the [releases page](https://github.com/Sipxi/AK820-Driver/releases)
+(or build it, see below) and put it anywhere,
 for example `%LOCALAPPDATA%\Programs\KeyPulse`. It is a single self-contained executable; no
 .NET installation is needed. Settings, logs and backups live in `%APPDATA%\KeyPulse`.
 
