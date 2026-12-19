@@ -1,0 +1,94 @@
+# Roadmap — KeyPulse
+
+Each phase ends with: working code, tests green, a short demo, a commit, and notes in
+`docs/PROTOCOL_VERIFIED.md`.
+
+---
+
+## Phase 0: Research & skeleton (no writes to the keyboard)
+- [ ] Read `docs/RESEARCH_NOTES.md` and ak820pro-modder's `docs/PROTOCOL.md`, `PER-KEY-RGB.md`,
+      `COMPATIBILITY.md`. Write a short comparison: where they agree, where they conflict.
+- [ ] Download the official driver bundle, pretty-print it, and save the relevant excerpts to
+      `docs/driver-excerpts/` (music V1/V2, device info, LED effect, TFT, key/macro encoders,
+      the `820PRO` keyList).
+- [ ] Download `Music.exe` and figure out what it is (.NET? native? packed?). If .NET, decompile
+      and find how it talks to HID. Write findings to `docs/MUSIC_EXE.md`.
+- [ ] Create the solution skeleton (projects listed in the README), CI-free local build, xUnit set up.
+- [ ] `KeyPulse.Cli list`: enumerate HID devices with VID 0x0C45 and print collections
+      (usagePage/usage/report sizes).
+
+## Phase 1: Safe talking (read-only)
+- [ ] Transport over HidSharp: open the 0xFF60 collection, write report, read with timeout,
+      match responses by `0x55` + cmd, retries, hex debug log.
+- [ ] Opcode denylist in the transport (OTA, flash download, factory reset, calibration).
+- [ ] `GET_DEVICE_INFO` → print all fields. Test on dongle AND wired USB.
+- [ ] Read-only dumps: LED effect, custom LED data, all-lights RGB, key matrix, Fn matrix, macros
+      → JSON backups in `%APPDATA%/KeyPulse/backups/`.
+- [ ] Decide the firmware family / music version from real data. Update docs.
+
+## Phase 2: Lighting basics (first writes, reversible)
+- [ ] `SET_LED_EFFECT`: modes, colors, brightness, speed, direction. Map all mode IDs.
+- [ ] Restore-from-backup command (so any experiment can be undone).
+- [ ] Find the live, RAM-only per-key path (see open question 3). One test frame first,
+      all keys red, then a moving column, then measure FPS.
+- [ ] Layout file for the board (`layouts/ak820pro-<ansi|iso>.json`): key name ↔ LED index ↔ row/col
+      ↔ physical position (x, y in key units) for nice spatial effects.
+
+## Phase 3: Music rhythm (the main goal)
+- [ ] `KeyPulse.Audio`: WASAPI loopback capture of the default output device, follow device changes
+      (headphones ↔ speakers) automatically.
+- [ ] Analyzer: FFT (2048, Hann window), log-spaced bands (configurable, e.g. 16 / 21 / 32),
+      per-band attack/decay smoothing, adaptive gain, noise gate, silence detection.
+- [ ] Beat / onset detection (spectral flux on low band + adaptive threshold), optional BPM estimate.
+- [ ] Frame sinks for every delivery path we confirmed: V1 21-band packet (`0x35`),
+      per-key stream (USB `0x32` / 2.4G `0x3C` RGB565), whatever Phase 2 found.
+- [ ] Music effects (each one is its own `IFrameEffect` class):
+  - **Spectrum columns**: bars across the keyboard columns, gradient by height.
+  - **Bass pulse**: whole board breathes with the kick, color drifts with mids/highs.
+  - **Beat ripple**: on each beat a ring expands from the spacebar (or random key).
+  - **Center VU**: level meter growing from the middle outwards.
+  - **Rain / sparkle**: random keys flash on high-frequency transients.
+  - **Frequency → hue mapping**: dominant frequency decides color, loudness decides brightness.
+  - **Port of the official V1 modes** once we know what they are.
+- [ ] Settings: sensitivity, smoothing, color palettes, FPS cap, which output device to listen to.
+- [ ] Latency check: audio → light under ~50 ms total. Measure and document the numbers.
+
+## Phase 4: The app
+- [ ] Avalonia UI: device status (connection, battery), lighting page, music page with live
+      spectrum preview, on-screen keyboard showing the current frame.
+- [ ] Tray icon: on/off, quick mode switch, quit. Start minimized / autostart option.
+- [ ] Settings persistence (JSON in `%APPDATA%/KeyPulse/`).
+- [ ] Global hotkeys (e.g. toggle music mode).
+- [ ] Auto-reconnect when the dongle sleeps / keyboard wakes (`GET_24G_DISCONNECT_NOTIFY`,
+      `GET_DEVICE_NOTIFY`).
+- [ ] UI vibe: cozy lofi / coffee-pastel palette, rounded, calm. Nothing gamer-neon by default.
+
+## Phase 5: Parity with the official driver
+- [ ] Per-key custom lighting editor (click keys, paint colors, save to board).
+- [ ] Side light / light box if the board has them.
+- [ ] TFT screen: built-in presets, upload image/GIF (≤ frame limit from device info), clock sync,
+      screen page switch.
+- [ ] Profiles (`SET_PROFILE`).
+- [ ] Game mode.
+- [ ] Key remap + Fn layer (backup + explicit confirmation).
+- [ ] Macros (backup + explicit confirmation).
+- [ ] Battery level display.
+- Not planned: firmware update / OTA, factory reset button (unless explicitly needed), calibration.
+
+## Phase 6: New features (beyond the official driver)
+- [ ] **Per-app profiles**: switch lighting when the focused app changes (IDE, game, browser).
+- [ ] **Typing effects**: ripple / heatmap from real keypresses (low-level keyboard hook, local only,
+      never logged to disk).
+- [ ] **TFT Now Playing**: track + cover from Windows media session (GSMTC API).
+- [ ] **System monitors on keys**: CPU/RAM/GPU load as bars on the F-row or number row.
+- [ ] **Pomodoro / timer** shown on the keys and TFT.
+- [ ] **Notifications flash** (optional): pulse a key on new notification.
+- [ ] **Screen ambient**: average screen color → keyboard (like Ambilight).
+- [ ] **CLI** for scripting: `keypulse effect set ...`, `keypulse music on`, etc.
+- [ ] **OpenRGB SDK server** compatibility (expose the board so other RGB apps can drive it).
+- [ ] Effect presets import/export (share JSON).
+
+## Phase 7: Polish
+- [ ] Installer or single-file publish (`dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`).
+- [ ] README with screenshots/GIFs, MIT license, credits (AJAZZ driver research, ak820pro-modder).
+- [ ] Crash-safe: on exit/crash restore the board's previous lighting mode.

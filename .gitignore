@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+TestResults/
+publish/
+artifacts/
+
+## Project
+captures/*.pcapng
+captures/*.pcap
+driver-bundle/
+tools/bin/
+*.log
