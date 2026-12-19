@@ -12,5 +12,6 @@
     <Project Path="tests/KeyPulse.Protocol.Tests/KeyPulse.Protocol.Tests.csproj" />
     <Project Path="tests/KeyPulse.Device.Tests/KeyPulse.Device.Tests.csproj" />
     <Project Path="tests/KeyPulse.Audio.Tests/KeyPulse.Audio.Tests.csproj" />
+    <Project Path="tests/KeyPulse.Effects.Tests/KeyPulse.Effects.Tests.csproj" />
   </Folder>
 </Solution>
