@@ -17,3 +17,7 @@ captures/*.pcap
 driver-bundle/
 tools/bin/
 *.log
+
+## AI assistant files
+CLAUDE.md
+.claude/
