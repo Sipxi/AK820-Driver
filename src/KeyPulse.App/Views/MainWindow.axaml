@@ -17,6 +17,7 @@
     <DataTemplate DataType="vm:MusicPageViewModel"><views:MusicPageView /></DataTemplate>
     <DataTemplate DataType="vm:LightingPageViewModel"><views:LightingPageView /></DataTemplate>
     <DataTemplate DataType="vm:DevicePageViewModel"><views:DevicePageView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsPageViewModel"><views:SettingsPageView /></DataTemplate>
   </Window.DataTemplates>
 
   <Grid ColumnDefinitions="220,*" RowDefinitions="40,*">

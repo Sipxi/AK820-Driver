@@ -1,13 +1,15 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using KeyPulse.App.Services;
 using KeyPulse.App.ViewModels;
+using KeyPulse.App.Views;
 using KeyPulse.Core.Layouts;
+using KeyPulse.Core.Settings;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Effects;
 using KeyPulse.Effects.Music;
-using KeyPulse.App.Views;
 
 namespace KeyPulse.App;
 
@@ -16,6 +18,10 @@ public sealed class App : Application
     private MainWindow? mainWindow;
     private KeyboardService? keyboard;
     private MusicController? music;
+    private SettingsCoordinator? settingsCoordinator;
+
+    private static string SettingsPath { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "settings.json");
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -23,13 +29,30 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var store = new SettingsStore(SettingsPath);
+            var settings = store.Load();
             var layout = KeyboardLayout.Load(Path.Combine(AppContext.BaseDirectory, "layouts", "ak820pro-ansi.json"));
             keyboard = new KeyboardService(new ControlCollectionLocator(new HidSharpCollectionEnumerator()));
             IFrameEffect[] effects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
             music = new MusicController(keyboard, layout, effects);
+            SettingsCoordinator.ApplyMusic(settings.Music, music);
 
-            mainWindow = new MainWindow { DataContext = new MainWindowViewModel(keyboard, music) };
-            desktop.MainWindow = mainWindow;
+            var settingsPage = new SettingsPageViewModel(AutostartRegistration.IsEnabled(), settings.StartMinimized);
+            var mainViewModel = new MainWindowViewModel(keyboard, music, settingsPage, isLightTheme: settings.Theme == "Light");
+            settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
+
+            mainWindow = new MainWindow { DataContext = mainViewModel };
+            if (TrayIcon.GetIcons(this) is [var trayIcon, ..])
+            {
+                trayIcon.Menu = TrayMenuBuilder.Build(music, mainViewModel.MusicPage.EffectOptions, ShowMainWindow, Quit);
+            }
+
+            var startHidden = settings.StartMinimized || desktop.Args?.Contains(AutostartRegistration.MinimizedArgument) == true;
+            if (!startHidden)
+            {
+                mainWindow.Show();
+            }
+
             desktop.Exit += (_, _) => ShutDownServices();
         }
 
@@ -38,15 +61,14 @@ public sealed class App : Application
 
     private void ShutDownServices()
     {
+        settingsCoordinator?.Flush();
         music?.Dispose();
         keyboard?.Dispose();
     }
 
     private void OnTrayIconClicked(object? sender, EventArgs eventArgs) => ShowMainWindow();
 
-    private void OnShowWindowClicked(object? sender, EventArgs eventArgs) => ShowMainWindow();
-
-    private void OnQuitClicked(object? sender, EventArgs eventArgs)
+    private void Quit()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -63,7 +85,7 @@ public sealed class App : Application
         }
 
         mainWindow.Show();
-        mainWindow.WindowState = Avalonia.Controls.WindowState.Normal;
+        mainWindow.WindowState = WindowState.Normal;
         mainWindow.Activate();
     }
 }

@@ -23,8 +23,15 @@ public sealed partial class MusicPageViewModel : PageViewModel
         Music = music;
         Keyboard = keyboard;
         EffectOptions = EffectOption.Describe(music.Effects);
-        selectedEffect = EffectOptions[0];
+        selectedEffect = EffectOptions.First(option => option.Effect == music.SelectedEffect);
         music.PreviewUpdated += OnPreviewUpdated;
+        music.PropertyChanged += (_, eventArgs) =>
+        {
+            if (eventArgs.PropertyName == nameof(MusicController.SelectedEffect))
+            {
+                SelectedEffect = EffectOptions.First(option => option.Effect == music.SelectedEffect);
+            }
+        };
     }
 
     public MusicController Music { get; }
