@@ -219,3 +219,12 @@ Conclusions:
 - Result: 900 frames per 30 s run, no dropped ticks, slowest frame (analyze + render + send) 21 ms.
 - Keyboard did: spectrum columns followed bass and treble separately; bass pulse flashed on the kick.
   Latency between sound and light not noticeable by eye. Sensitivity could be a little higher.
+
+## Audio-reactive lighting, second run
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `keypulse music --dongle --effect ripple|vu|sparkle --sensitivity 1.5 --seconds 20`
+- Result: 600 frames per run, slowest frame 20 ms.
+- Keyboard did: ripple rings followed the beat; the VU meter reached the edges often at sensitivity 1.5;
+  sparkle was too sparse (spark rate doubled afterwards). On a pause in the music the board faded
+  to the stored orange effect and back into the music effect when it resumed.

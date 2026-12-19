@@ -50,9 +50,9 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Music effects (each one is its own `IFrameEffect` class):
   - [x] **Spectrum columns**: bars across the keyboard columns, gradient by height.
   - [x] **Bass pulse**: whole board breathes with the kick, color drifts with mids/highs.
-  - **Beat ripple**: on each beat a ring expands from the spacebar (or random key).
-  - **Center VU**: level meter growing from the middle outwards.
-  - **Rain / sparkle**: random keys flash on high-frequency transients.
+  - [x] **Beat ripple**: on each beat a ring expands from the spacebar (or random key).
+  - [x] **Center VU**: level meter growing from the middle outwards.
+  - [x] **Rain / sparkle**: random keys flash on high-frequency transients.
   - **Frequency → hue mapping**: dominant frequency decides color, loudness decides brightness.
   - **Port of the official V1 modes** once we know what they are.
 - [ ] Settings: sensitivity, smoothing, color palettes, FPS cap, which output device to listen to.
