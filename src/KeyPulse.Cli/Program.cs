@@ -19,7 +19,7 @@ var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
-IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect()];
+IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -277,7 +277,7 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       Light one key at a time, in layout order or the given order.");
     output.WriteLine("  keypulse sweep --dongle [--fps 30] [--seconds 5] [--debug]");
     output.WriteLine("                                       Slide a bar across the board and report the achieved FPS.");
-    output.WriteLine("  keypulse music --dongle [--effect spectrum|bass] [--sensitivity 0.25-4] [--brightness 1-100]");
+    output.WriteLine("  keypulse music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4] [--brightness 1-100]");
     output.WriteLine("                 [--fps 30] [--seconds N] [--debug]");
     output.WriteLine("                                       Light the keyboard to what the PC plays. Ctrl+C stops.");
     output.WriteLine();
