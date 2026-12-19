@@ -1,0 +1,31 @@
+namespace KeyPulse.Protocol.Safety;
+
+/// <summary>Opcode allowlists per development phase. Grow these only after a command is understood.</summary>
+public static class OpcodeAllowlists
+{
+    /// <summary>Phase 0: nothing may be sent.</summary>
+    public static IReadOnlySet<Opcode> Nothing { get; } = new HashSet<Opcode>();
+
+    /// <summary>
+    /// Phase 1: plain queries only. Deliberately excludes <see cref="Opcode.GetLedData"/> (it streams
+    /// colors) and the <c>GetAllLightsRgb*</c> family (their request carries LED data; side effects unknown).
+    /// </summary>
+    public static IReadOnlySet<Opcode> ReadOnlyQueries { get; } = new HashSet<Opcode>
+    {
+        Opcode.GetDeviceInfo,
+        Opcode.GetGameMode,
+        Opcode.GetKey,
+        Opcode.GetLedEffect,
+        Opcode.GetCustomLedData,
+        Opcode.GetMacro,
+        Opcode.GetFnKey,
+        Opcode.GetLightBox,
+        Opcode.GetDefaultFnKeyMatrix,
+        Opcode.GetSideLight,
+        Opcode.GetTriggerKey,
+        Opcode.GetDefaultKeyMatrix,
+        Opcode.GetDotMatrixConfig,
+        Opcode.GetMaterialList,
+        Opcode.GetMaterialInfo,
+    };
+}

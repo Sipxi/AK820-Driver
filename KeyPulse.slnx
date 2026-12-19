@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/KeyPulse.Core/KeyPulse.Core.csproj" />
+    <Project Path="src/KeyPulse.Protocol/KeyPulse.Protocol.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeyPulse.Core.Tests/KeyPulse.Core.Tests.csproj" />
+    <Project Path="tests/KeyPulse.Protocol.Tests/KeyPulse.Protocol.Tests.csproj" />
   </Folder>
 </Solution>
