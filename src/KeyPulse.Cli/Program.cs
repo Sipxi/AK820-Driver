@@ -1,12 +1,30 @@
 using KeyPulse.Cli.Commands;
 using KeyPulse.Device.Discovery;
 
-var listCommand = new ListDevicesCommand(new HidSharpCollectionEnumerator(), new HidDeviceFormatter());
+var enumerator = new HidSharpCollectionEnumerator();
+var listCommand = new ListDevicesCommand(enumerator, new HidDeviceFormatter());
+var infoCommand = new ShowDeviceInfoCommand(new ControlCollectionLocator(enumerator), new DeviceInfoFormatter());
 
-return args switch
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, eventArgs) =>
 {
-    ["list"] => listCommand.Execute(includeAllVendors: false, Console.Out),
-    ["list", "--all"] => listCommand.Execute(includeAllVendors: true, Console.Out),
+    eventArgs.Cancel = true;
+    cancellation.Cancel();
+};
+
+var commandName = args.Length > 0 ? args[0] : string.Empty;
+var options = args.Skip(1).ToHashSet(StringComparer.Ordinal);
+
+return commandName switch
+{
+    "list" when options.IsSubsetOf(["--all"]) =>
+        listCommand.Execute(includeAllVendors: options.Contains("--all"), Console.Out),
+    "info" when options.IsSubsetOf(["--dongle", "--debug"]) =>
+        await infoCommand.ExecuteAsync(
+            options.Contains("--dongle") ? ConnectionTarget.Dongle : ConnectionTarget.Wired,
+            isDebugLogEnabled: options.Contains("--debug"),
+            Console.Out,
+            cancellation.Token),
     _ => PrintUsage(Console.Error),
 };
 
@@ -15,7 +33,9 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("KeyPulse diagnostics CLI");
     output.WriteLine();
     output.WriteLine("Usage:");
-    output.WriteLine("  keypulse list          List vendor 0x0C45 (Sonix) devices and their HID collections. Read-only.");
-    output.WriteLine("  keypulse list --all    List HID devices of every vendor. Read-only.");
+    output.WriteLine("  keypulse list [--all]            List devices and HID collections. Sends nothing.");
+    output.WriteLine("  keypulse info [--dongle] [--debug]");
+    output.WriteLine("                                   Read GET_DEVICE_INFO (cable by default). Read-only.");
+    output.WriteLine("                                   --debug writes every packet to %APPDATA%\\KeyPulse\\logs.");
     return 2;
 }

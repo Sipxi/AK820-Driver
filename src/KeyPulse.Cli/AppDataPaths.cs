@@ -1,0 +1,10 @@
+namespace KeyPulse.Cli;
+
+/// <summary>Locations under %APPDATA%\KeyPulse.</summary>
+internal static class AppDataPaths
+{
+    public static string Root { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse");
+
+    public static string PacketLogFile { get; } = Path.Combine(Root, "logs", "packets.log");
+}

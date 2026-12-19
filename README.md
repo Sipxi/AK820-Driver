@@ -3,8 +3,8 @@
 An open-source Windows driver replacement for the **AJAZZ AK820 Pro** keyboard, built around
 high-quality, audio-reactive lighting.
 
-> **Status: early development (Phase 0: research & skeleton).** The app does not control the
-> keyboard yet. The current build only enumerates HID devices and never writes to them.
+> **Status: early development (Phase 1: read-only communication).** The app does not change any
+> keyboard setting yet. The current build lists HID devices and reads device information.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is planned.
 
 ## Why
@@ -62,6 +62,11 @@ dotnet run --project src/KeyPulse.Cli -- list
 
 # List HID collections of every vendor (read-only)
 dotnet run --project src/KeyPulse.Cli -- list --all
+
+# Read device info: firmware, model, lighting version (sends one read-only query)
+dotnet run --project src/KeyPulse.Cli -- info            # USB cable
+dotnet run --project src/KeyPulse.Cli -- info --dongle   # 2.4 GHz dongle
+dotnet run --project src/KeyPulse.Cli -- info --debug    # also log packets to %APPDATA%\KeyPulse\logs
 ```
 
 ## Project structure
