@@ -27,7 +27,10 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
 
     private static readonly TimeSpan ResponseWindow = TimeSpan.FromMilliseconds(300);
 
-    public async Task<int> ExecuteAsync(RgbColor color, bool waitForEachChunk, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+    /// <summary>The official driver's music frame interval (50 ms timer, latest frame wins).</summary>
+    private static readonly TimeSpan HoldFrameInterval = TimeSpan.FromMilliseconds(50);
+
+    public async Task<int> ExecuteAsync(RgbColor color, bool waitForEachChunk, TimeSpan hold, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         var detection = locator.Find(ConnectionTarget.Dongle);
         if (detection?.ControlCollection is not { } controlCollection)
@@ -49,6 +52,11 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
             }
 
             var colors = Enumerable.Repeat(color, Ak820ProAnsiLitLedCount).ToArray();
+            if (hold > TimeSpan.Zero)
+            {
+                return await HoldAsync(client, colors, hold, output, cancellationToken);
+            }
+
             if (!waitForEachChunk)
             {
                 return await SendWithoutWaitingAsync(client, colors, output, cancellationToken);
@@ -79,6 +87,24 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
             output.WriteLine($"  opcode 0x{response.Opcode:X2}, length {response.LengthOrType}, address {response.Address}");
         }
 
+        return 0;
+    }
+
+    private static async Task<int> HoldAsync(
+        CommandClient client, RgbColor[] colors, TimeSpan hold, TextWriter output, CancellationToken cancellationToken)
+    {
+        var request = MusicFrame24GCommand.Request(colors);
+        using var timer = new PeriodicTimer(HoldFrameInterval);
+        var elapsed = Stopwatch.StartNew();
+        var framesSent = 0;
+        do
+        {
+            await client.SendWithoutWaitingAsync(request, cancellationToken);
+            framesSent++;
+        }
+        while (elapsed.Elapsed < hold && await timer.WaitForNextTickAsync(cancellationToken));
+
+        output.WriteLine($"Held {colors[0]} for {elapsed.Elapsed.TotalSeconds:F1} s: {framesSent} frames.");
         return 0;
     }
 }

@@ -5,7 +5,7 @@ internal sealed class CommandLineArguments
 {
     private static readonly HashSet<string> ValuedOptions = new(StringComparer.Ordinal)
     {
-        "--color", "--brightness", "--speed",
+        "--color", "--brightness", "--speed", "--hold",
     };
 
     private CommandLineArguments(string commandName, string[] positionals, HashSet<string> flags, Dictionary<string, string> values)

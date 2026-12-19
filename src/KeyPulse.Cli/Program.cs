@@ -28,6 +28,7 @@ if (arguments is null)
 }
 
 var target = arguments.Flags.Contains("--dongle") ? ConnectionTarget.Dongle : ConnectionTarget.Wired;
+const int MaxHoldSeconds = 10;
 string[] deviceOptions = ["--dongle", "--debug"];
 string[] effectSetOptions = ["--dongle", "--debug", "--color", "--brightness", "--speed"];
 
@@ -43,7 +44,7 @@ return arguments switch
         await RestoreEffectAsync(backupPath),
     { CommandName: "effect", Positionals: ["set"] } when arguments.UsesOnly(effectSetOptions) =>
         await SetEffectAsync(),
-    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--dongle", "--debug") =>
+    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
     _ => PrintUsage(Console.Error),
 };
@@ -62,7 +63,19 @@ async Task<int> SendTestFrameAsync()
         return 2;
     }
 
-    return await testFrameCommand.ExecuteAsync(color, waitForEachChunk: !arguments.Flags.Contains("--no-wait"), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+    var hold = TimeSpan.Zero;
+    if (arguments.Values.TryGetValue("--hold", out var holdText))
+    {
+        if (!int.TryParse(holdText, out var holdSeconds) || holdSeconds is < 1 or > MaxHoldSeconds)
+        {
+            Console.Out.WriteLine($"--hold expects 1-{MaxHoldSeconds} seconds, got '{holdText}'.");
+            return 2;
+        }
+
+        hold = TimeSpan.FromSeconds(holdSeconds);
+    }
+
+    return await testFrameCommand.ExecuteAsync(color, waitForEachChunk: !arguments.Flags.Contains("--no-wait"), hold, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
 }
 
 async Task<int> RestoreEffectAsync(string backupPath)
@@ -120,6 +133,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("  keypulse frame --color RRGGBB --dongle [--no-wait] [--debug]");
     output.WriteLine("                                       Send one live frame, all keys one color. Writes no settings.");
     output.WriteLine("                                       --no-wait sends all chunks first, then lists the answers.");
+    output.WriteLine("  keypulse frame --color RRGGBB --dongle --hold SECONDS [--debug]");
+    output.WriteLine("                                       Repeat the frame every 50 ms for 1-10 seconds.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");
