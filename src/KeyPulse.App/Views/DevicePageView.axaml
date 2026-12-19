@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KeyPulse.App.ViewModels"
+             x:Class="KeyPulse.App.Views.DevicePageView"
+             x:DataType="vm:DevicePageViewModel">
+  <StackPanel Spacing="20">
+    <StackPanel Spacing="4">
+      <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+      <TextBlock Classes="Muted" Text="Connection, battery, firmware and backups." />
+    </StackPanel>
+    <Border Classes="Card">
+      <TextBlock Classes="Muted" Text="Coming next." />
+    </Border>
+  </StackPanel>
+</UserControl>

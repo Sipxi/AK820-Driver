@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:KeyPulse.App.ViewModels"
+        xmlns:views="using:KeyPulse.App.Views"
+        x:Class="KeyPulse.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="KeyPulse"
+        Icon="avares://KeyPulse/Assets/keypulse.ico"
+        Width="1040" Height="680" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:MusicPageViewModel"><views:MusicPageView /></DataTemplate>
+    <DataTemplate DataType="vm:LightingPageViewModel"><views:LightingPageView /></DataTemplate>
+    <DataTemplate DataType="vm:DevicePageViewModel"><views:DevicePageView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="220,*">
+    <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" Padding="16,24">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,24">
+          <Image Source="avares://KeyPulse/Assets/keypulse.ico" Width="32" Height="32" />
+          <TextBlock Text="KeyPulse" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Classes="Muted" FontSize="12" Margin="8,0" Text="AJAZZ AK820 Pro" />
+        <ListBox Classes="Navigation" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PageViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="{Binding Glyph}" Width="18" TextAlignment="Center" />
+                <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <ContentControl Grid.Column="1" Margin="32,28" Content="{Binding SelectedPage}" />
+  </Grid>
+</Window>

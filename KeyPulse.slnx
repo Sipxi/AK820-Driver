@@ -6,6 +6,7 @@
     <Project Path="src/KeyPulse.Audio/KeyPulse.Audio.csproj" />
     <Project Path="src/KeyPulse.Effects/KeyPulse.Effects.csproj" />
     <Project Path="src/KeyPulse.Cli/KeyPulse.Cli.csproj" />
+    <Project Path="src/KeyPulse.App/KeyPulse.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeyPulse.Core.Tests/KeyPulse.Core.Tests.csproj" />

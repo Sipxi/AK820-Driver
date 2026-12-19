@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Cozy coffee and pastel palette: calm, warm, nothing neon. -->
+  <Color x:Key="CreamColor">#F6EFE6</Color>
+  <Color x:Key="PaperColor">#FFFAF4</Color>
+  <Color x:Key="LatteColor">#EADBC8</Color>
+  <Color x:Key="MochaColor">#6B4F3F</Color>
+  <Color x:Key="EspressoColor">#3E2F27</Color>
+  <Color x:Key="TerracottaColor">#C98B6B</Color>
+  <Color x:Key="SageColor">#9DB59A</Color>
+  <Color x:Key="LavenderColor">#B9A7D6</Color>
+  <Color x:Key="MutedTextColor">#8A7768</Color>
+
+  <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource CreamColor}" />
+  <SolidColorBrush x:Key="CardBrush" Color="{StaticResource PaperColor}" />
+  <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource LatteColor}" />
+  <SolidColorBrush x:Key="TextBrush" Color="{StaticResource EspressoColor}" />
+  <SolidColorBrush x:Key="MutedTextBrush" Color="{StaticResource MutedTextColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource TerracottaColor}" />
+  <SolidColorBrush x:Key="ConnectedBrush" Color="{StaticResource SageColor}" />
+  <SolidColorBrush x:Key="HighlightBrush" Color="{StaticResource LavenderColor}" />
+  <SolidColorBrush x:Key="DividerBrush" Color="#E2D3C1" />
+
+  <CornerRadius x:Key="CardCornerRadius">16</CornerRadius>
+</ResourceDictionary>
