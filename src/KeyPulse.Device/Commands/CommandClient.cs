@@ -6,10 +6,13 @@ namespace KeyPulse.Device.Commands;
 
 /// <summary>
 /// Sends a transfer frame by frame and waits for the matching 0x55 response after each one,
-/// like the official driver's <c>tj</c>. Unrelated input reports are skipped.
+/// like the official driver's <c>tj</c>. Unrelated input reports are skipped. Transfers from different
+/// threads (live frames and setting changes) run one at a time, never interleaved.
 /// </summary>
 public sealed class CommandClient(IHidTransport transport)
 {
+    private readonly SemaphoreSlim transferGate = new(1, 1);
+
     /// <summary>Executes a transfer.</summary>
     /// <param name="request">The transfer to send.</param>
     /// <param name="responsePolicy">Timeout and retries per frame.</param>
@@ -22,13 +25,21 @@ public sealed class CommandClient(IHidTransport transport)
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(responsePolicy);
 
-        var responses = new List<ResponseFrame>();
-        foreach (var frame in RequestFrameEncoder.Encode(request, transport.OutputReportLength))
+        await transferGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            responses.Add(await SendFrameAsync(frame, (byte)request.Opcode, responsePolicy, cancellationToken).ConfigureAwait(false));
-        }
+            var responses = new List<ResponseFrame>();
+            foreach (var frame in RequestFrameEncoder.Encode(request, transport.OutputReportLength))
+            {
+                responses.Add(await SendFrameAsync(frame, (byte)request.Opcode, responsePolicy, cancellationToken).ConfigureAwait(false));
+            }
 
-        return responses;
+            return responses;
+        }
+        finally
+        {
+            transferGate.Release();
+        }
     }
 
     /// <summary>
@@ -40,9 +51,17 @@ public sealed class CommandClient(IHidTransport transport)
     public async Task SendWithoutWaitingAsync(TransferRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        foreach (var frame in RequestFrameEncoder.Encode(request, transport.OutputReportLength))
+        await transferGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            await transport.WriteAsync(frame, cancellationToken).ConfigureAwait(false);
+            foreach (var frame in RequestFrameEncoder.Encode(request, transport.OutputReportLength))
+            {
+                await transport.WriteAsync(frame, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            transferGate.Release();
         }
     }
 

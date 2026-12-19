@@ -2,6 +2,7 @@ using KeyPulse.Device.Commands;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
 using KeyPulse.Device.Transport;
+using KeyPulse.Protocol;
 using KeyPulse.Protocol.Commands;
 using KeyPulse.Protocol.Safety;
 
@@ -38,10 +39,14 @@ public sealed class LiveStreamConnection : IDisposable
     /// <param name="locator">Finds the dongle.</param>
     /// <param name="packetLog">Packet log.</param>
     /// <param name="cancellationToken">Cancels opening.</param>
+    /// <param name="allowedOpcodes">
+    /// What the connection may send; <see cref="OpcodeAllowlists.LiveFrameStream"/> when null.
+    /// It must include device info, the LED effect read and the stream.
+    /// </param>
     /// <returns>The connection, or the reason it cannot stream.</returns>
     /// <exception cref="DeviceTimeoutException">The keyboard did not answer device info.</exception>
     public static async Task<LiveStreamOpenResult> TryOpenAsync(
-        ControlCollectionLocator locator, IPacketLog packetLog, CancellationToken cancellationToken)
+        ControlCollectionLocator locator, IPacketLog packetLog, CancellationToken cancellationToken, IReadOnlySet<Opcode>? allowedOpcodes = null)
     {
         ArgumentNullException.ThrowIfNull(locator);
         var detection = locator.Find(ConnectionTarget.Dongle);
@@ -50,7 +55,7 @@ public sealed class LiveStreamConnection : IDisposable
             return LiveStreamOpenResult.Failed("No AK820 dongle found.");
         }
 
-        var transport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.LiveFrameStream), packetLog);
+        var transport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(allowedOpcodes ?? OpcodeAllowlists.LiveFrameStream), packetLog);
         try
         {
             var info = (await new KeyboardQueries(new CommandClient(transport)).GetDeviceInfoAsync(ResponsePolicy.Default, cancellationToken)
