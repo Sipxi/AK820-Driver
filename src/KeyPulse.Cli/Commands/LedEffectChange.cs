@@ -1,4 +1,5 @@
 using System.Globalization;
+using KeyPulse.Core.Lighting;
 using KeyPulse.Protocol.Commands;
 
 namespace KeyPulse.Cli.Commands;
@@ -28,13 +29,13 @@ internal sealed record LedEffectChange(byte? Red, byte? Green, byte? Blue, byte?
         change = new LedEffectChange(null, null, null, null, null);
         if (values.TryGetValue("--color", out var colorText))
         {
-            if (!TryParseColor(colorText, out var red, out var green, out var blue))
+            if (!RgbColor.TryParseHex(colorText, out var color))
             {
                 output.WriteLine($"--color expects RRGGBB, got '{colorText}'.");
                 return false;
             }
 
-            change = change with { Red = red, Green = green, Blue = blue };
+            change = change with { Red = color.Red, Green = color.Green, Blue = color.Blue };
         }
 
         if (!TryParseLevel(values, "--brightness", output, out var brightness) || !TryParseLevel(values, "--speed", output, out var speed))
@@ -43,19 +44,6 @@ internal sealed record LedEffectChange(byte? Red, byte? Green, byte? Blue, byte?
         }
 
         change = change with { Brightness = brightness, Speed = speed };
-        return true;
-    }
-
-    private static bool TryParseColor(string text, out byte red, out byte green, out byte blue)
-    {
-        red = green = blue = 0;
-        var hex = text.TrimStart('#');
-        if (hex.Length != 6 || !int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
-        {
-            return false;
-        }
-
-        (red, green, blue) = ((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
         return true;
     }
 

@@ -1,5 +1,6 @@
 using KeyPulse.Cli;
 using KeyPulse.Cli.Commands;
+using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Backup;
 using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
@@ -11,6 +12,7 @@ var listCommand = new ListDevicesCommand(enumerator, new HidDeviceFormatter());
 var infoCommand = new ShowDeviceInfoCommand(locator, new DeviceInfoFormatter());
 var backupCommand = new BackupCommand(locator, backupStore);
 var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
+var testFrameCommand = new SendTestFrameCommand(locator);
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -41,8 +43,27 @@ return arguments switch
         await RestoreEffectAsync(backupPath),
     { CommandName: "effect", Positionals: ["set"] } when arguments.UsesOnly(effectSetOptions) =>
         await SetEffectAsync(),
+    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--dongle", "--debug") =>
+        await SendTestFrameAsync(),
     _ => PrintUsage(Console.Error),
 };
+
+async Task<int> SendTestFrameAsync()
+{
+    if (!arguments.Flags.Contains("--dongle"))
+    {
+        Console.Out.WriteLine("Only the 2.4G stream is implemented: pass --dongle.");
+        return 2;
+    }
+
+    if (!arguments.Values.TryGetValue("--color", out var colorText) || !RgbColor.TryParseHex(colorText, out var color))
+    {
+        Console.Out.WriteLine("--color RRGGBB is required.");
+        return 2;
+    }
+
+    return await testFrameCommand.ExecuteAsync(color, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
 
 async Task<int> RestoreEffectAsync(string backupPath)
 {
@@ -96,6 +117,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       Back up, then change the LED effect and verify it.");
     output.WriteLine("  keypulse effect restore <backup.json> [--dongle] [--debug]");
     output.WriteLine("                                       Back up, then write the LED effect from a backup and verify it.");
+    output.WriteLine("  keypulse frame --color RRGGBB --dongle [--debug]");
+    output.WriteLine("                                       Send one live frame, all keys one color. Writes no settings.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");
