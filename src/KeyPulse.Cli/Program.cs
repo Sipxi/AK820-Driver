@@ -106,7 +106,7 @@ async Task<int> MusicAsync()
         return 2;
     }
 
-    var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    var layout = KnownLayouts.Ak820ProAnsi;
     var options = new MusicOptions(
         framesPerSecond,
         AnalyzerTuning.Default with { Sensitivity = sensitivity },
@@ -130,7 +130,7 @@ async Task<int> SweepAsync()
         return 2;
     }
 
-    var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    var layout = KnownLayouts.Ak820ProAnsi;
     return await sweepCommand.ExecuteAsync(
         layout, framesPerSecond, TimeSpan.FromSeconds(seconds), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
 }
@@ -168,7 +168,7 @@ async Task<int> ChaseAsync()
         return 2;
     }
 
-    var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    var layout = KnownLayouts.Ak820ProAnsi;
     IReadOnlyList<int> positions = Enumerable.Range(0, layout.Keys.Count).ToArray();
     if (arguments.Values.TryGetValue("--keys", out var keyNames))
     {

@@ -31,7 +31,7 @@ public sealed class App : Application
         {
             var store = new SettingsStore(SettingsPath);
             var settings = store.Load();
-            var layout = KeyboardLayout.Load(Path.Combine(AppContext.BaseDirectory, "layouts", "ak820pro-ansi.json"));
+            var layout = KnownLayouts.Ak820ProAnsi;
             keyboard = new KeyboardService(new ControlCollectionLocator(new HidSharpCollectionEnumerator()));
             IFrameEffect[] effects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
             music = new MusicController(keyboard, layout, effects);

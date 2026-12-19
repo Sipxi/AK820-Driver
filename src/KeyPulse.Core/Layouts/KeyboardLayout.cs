@@ -32,10 +32,20 @@ public sealed record KeyboardLayout(string Name, IReadOnlyList<LayoutKey> Keys)
     public static KeyboardLayout Load(string path)
     {
         using var file = File.OpenRead(path);
-        var layout = JsonSerializer.Deserialize<KeyboardLayout>(file, SerializerOptions);
+        return Load(file, path);
+    }
+
+    /// <summary>Reads a layout from JSON.</summary>
+    /// <param name="json">The layout JSON.</param>
+    /// <param name="sourceName">Where it came from, for error messages.</param>
+    /// <returns>The layout.</returns>
+    /// <exception cref="InvalidDataException">The JSON has no keys.</exception>
+    public static KeyboardLayout Load(Stream json, string sourceName)
+    {
+        var layout = JsonSerializer.Deserialize<KeyboardLayout>(json, SerializerOptions);
         if (layout?.Keys is not { Count: > 0 })
         {
-            throw new InvalidDataException($"Layout has no keys: {path}");
+            throw new InvalidDataException($"Layout has no keys: {sourceName}");
         }
 
         return layout;

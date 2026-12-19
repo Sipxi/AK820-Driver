@@ -8,8 +8,7 @@ internal static class TestFrames
 {
     public static readonly TimeSpan FrameTime = TimeSpan.FromMilliseconds(33);
 
-    public static KeyboardLayout AnsiLayout { get; } =
-        KeyboardLayout.Load(Path.Combine(AppContext.BaseDirectory, "layouts", "ak820pro-ansi.json"));
+    public static KeyboardLayout AnsiLayout => KnownLayouts.Ak820ProAnsi;
 
     public static AudioFeatures Audio(float[] bands, float bass = 0, bool isBeat = false, bool isSilent = false) =>
         new(bands, Level: bands.DefaultIfEmpty(0).Max(), bass, isBeat, isSilent);
