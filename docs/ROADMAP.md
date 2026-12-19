@@ -59,14 +59,14 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Latency check: audio → light under ~50 ms total. Measure and document the numbers.
 
 ## Phase 4: The app
-- [ ] Avalonia UI: device status (connection, battery), lighting page, music page with live
-      spectrum preview, on-screen keyboard showing the current frame.
-- [ ] Tray icon: on/off, quick mode switch, quit. Start minimized / autostart option.
-- [ ] Settings persistence (JSON in `%APPDATA%/KeyPulse/`).
+- [x] Avalonia UI: device status (connection, battery), music page with live spectrum preview,
+      on-screen keyboard showing the current frame. Lighting page still open (Phase 5).
+- [x] Tray icon: on/off, quick mode switch, quit. Start minimized / autostart option.
+- [x] Settings persistence (JSON in `%APPDATA%/KeyPulse/`).
 - [ ] Global hotkeys (e.g. toggle music mode).
-- [ ] Auto-reconnect when the dongle sleeps / keyboard wakes (`GET_24G_DISCONNECT_NOTIFY`,
+- [x] Auto-reconnect when the dongle sleeps / keyboard wakes (polling; the notify opcodes are not used yet) (`GET_24G_DISCONNECT_NOTIFY`,
       `GET_DEVICE_NOTIFY`).
-- [ ] UI vibe: cozy lofi / coffee-pastel palette, rounded, calm. Nothing gamer-neon by default.
+- [x] UI vibe: cozy lofi / coffee-pastel palette, rounded, calm. Dark roast by default, latte light theme.
 
 ## Phase 5: Parity with the official driver
 - [ ] Per-key custom lighting editor (click keys, paint colors, save to board).
