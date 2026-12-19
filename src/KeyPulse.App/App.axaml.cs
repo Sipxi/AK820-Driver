@@ -37,7 +37,14 @@ public sealed class App : Application
             music = new MusicController(keyboard, layout, effects);
             SettingsCoordinator.ApplyMusic(settings.Music, music);
 
-            var settingsPage = new SettingsPageViewModel(AutostartRegistration.IsEnabled(), settings.StartMinimized);
+            var startsWithWindows = AutostartRegistration.IsEnabled();
+            if (startsWithWindows)
+            {
+                // Points the startup entry at this executable in case KeyPulse was moved or updated.
+                AutostartRegistration.Set(true);
+            }
+
+            var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized);
             var mainViewModel = new MainWindowViewModel(keyboard, music, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
