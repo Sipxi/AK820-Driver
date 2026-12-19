@@ -1,3 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -40,6 +40,7 @@ public static class RequestFrameEncoder
         frame[FrameLayout.LengthOffset] = (byte)chunkLength;
         frame[FrameLayout.AddressLowOffset] = (byte)address;
         frame[FrameLayout.AddressHighOffset] = (byte)(address >> 8);
+        frame[FrameLayout.HeaderParameterOffset] = request.HeaderParameter;
         frame[FrameLayout.LastPacketFlagOffset] = request.MarksLastPacket && isLastChunk ? (byte)1 : (byte)0;
         CopyPayloadSlice(request.Payload.Span, contentOffset, chunkCapacity, frame);
         return frame;

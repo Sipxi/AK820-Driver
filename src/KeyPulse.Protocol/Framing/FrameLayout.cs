@@ -17,5 +17,6 @@ public static class FrameLayout
     internal const int LengthOffset = 2;
     internal const int AddressLowOffset = 3;
     internal const int AddressHighOffset = 4;
+    internal const int HeaderParameterOffset = 5;
     internal const int LastPacketFlagOffset = 6;
 }

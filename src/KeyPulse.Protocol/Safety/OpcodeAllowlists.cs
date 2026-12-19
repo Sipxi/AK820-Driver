@@ -29,6 +29,15 @@ public static class OpcodeAllowlists
     public static IReadOnlySet<Opcode> LedEffectWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect };
 
     /// <summary>
+    /// Phase 2, live frames: device info plus the 2.4G per-key stream. Nothing that writes settings.
+    /// </summary>
+    public static IReadOnlySet<Opcode> LiveFrameStream { get; } = new HashSet<Opcode>
+    {
+        Opcode.GetDeviceInfo,
+        Opcode.SetMusicData24G64Byte,
+    };
+
+    /// <summary>
     /// Phase 1: plain queries only. Deliberately excludes <see cref="Opcode.GetLedData"/> (it streams
     /// colors) and the <c>GetAllLightsRgb*</c> family (their request carries LED data; side effects unknown).
     /// </summary>

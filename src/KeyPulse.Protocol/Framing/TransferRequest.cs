@@ -13,6 +13,12 @@ public sealed record TransferRequest(Opcode Opcode, int ContentSize)
     /// <summary>Bytes to send. Shorter than <see cref="ContentSize"/> for read requests (usually empty).</summary>
     public ReadOnlyMemory<byte> Payload { get; init; }
 
+    /// <summary>
+    /// Byte 5 of every frame, the driver's one-byte <c>otherHeader</c> (the music level for streams).
+    /// Zero when not set.
+    /// </summary>
+    public byte HeaderParameter { get; init; }
+
     /// <summary>Whether byte 6 of the final frame is set to 1, as the official driver does by default.</summary>
     public bool MarksLastPacket { get; init; } = true;
 }

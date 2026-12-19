@@ -114,6 +114,20 @@ public sealed class OpcodeSafetyPolicyTests
         Assert.False(policy.Evaluate(RequestFrame((byte)opcode)).IsAllowed);
     }
 
+    [Theory]
+    [InlineData(Opcode.SetLedEffect)]
+    [InlineData(Opcode.SetCustomLedData)]
+    [InlineData(Opcode.SetLedData)]
+    [InlineData(Opcode.GetLedData)]
+    [InlineData(Opcode.SetMusicData)]
+    public void Live_frame_policy_allows_only_the_2_4g_stream(Opcode opcode)
+    {
+        var policy = new OpcodeSafetyPolicy(OpcodeAllowlists.LiveFrameStream);
+
+        Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetMusicData24G64Byte)).IsAllowed);
+        Assert.False(policy.Evaluate(RequestFrame((byte)opcode)).IsAllowed);
+    }
+
     [Fact]
     public void EnsureAllowed_throws_for_denied_report()
     {
