@@ -25,6 +25,17 @@ public sealed class MusicRenderLoop(
     SilenceTransition transition)
 {
     private double brightness = 1;
+    private IFrameEffect currentEffect = effect;
+
+    /// <summary>Raised on the render thread after each tick with what was sent (null when nothing) and the audio.</summary>
+    public event Action<RgbColor[]?, AudioFeatures>? FrameRendered;
+
+    /// <summary>The effect being drawn; safe to replace from another thread.</summary>
+    public IFrameEffect Effect
+    {
+        get => Volatile.Read(ref currentEffect);
+        set => Volatile.Write(ref currentEffect, value ?? throw new ArgumentNullException(nameof(value)));
+    }
 
     /// <summary>Overall brightness of the effect, 0..1; safe to change from another thread.</summary>
     public double Brightness
@@ -51,7 +62,7 @@ public sealed class MusicRenderLoop(
 
             frameTimer.Restart();
             var audio = analyzeLatestAudio(elapsed);
-            var effectFrame = audio.IsSilent ? null : Dimmed(effect.Render(new EffectFrameContext(layout, audio, now, elapsed)));
+            var effectFrame = audio.IsSilent ? null : Dimmed(Effect.Render(new EffectFrameContext(layout, audio, now, elapsed)));
             statistics.SilentFrames += audio.IsSilent ? 1 : 0;
 
             var frame = transition.NextFrame(effectFrame, elapsed);
@@ -60,6 +71,8 @@ public sealed class MusicRenderLoop(
                 sink.Send(frame);
                 statistics.RecordSentFrame(frameTimer.Elapsed);
             }
+
+            FrameRendered?.Invoke(frame, audio);
         }
 
         statistics.Duration = sinceStart.Elapsed;
