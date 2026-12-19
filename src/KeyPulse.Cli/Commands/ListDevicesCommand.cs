@@ -8,7 +8,7 @@ internal sealed class ListDevicesCommand(IHidCollectionEnumerator enumerator, Hi
     public int Execute(bool includeAllVendors, TextWriter output)
     {
         ushort? vendorIdFilter = includeAllVendors ? null : KnownDevices.SonixVendorId;
-        var devices = GroupByDevice(enumerator.EnumerateCollections(vendorIdFilter));
+        var devices = HidDeviceGrouping.ByProduct(enumerator.EnumerateCollections(vendorIdFilter));
 
         if (devices.Count == 0)
         {
@@ -26,14 +26,4 @@ internal sealed class ListDevicesCommand(IHidCollectionEnumerator enumerator, Hi
         output.WriteLine($"{devices.Count} device(s). Nothing was sent to any device.");
         return 0;
     }
-
-    private static List<IReadOnlyList<HidCollectionInfo>> GroupByDevice(IEnumerable<HidCollectionInfo> collections) =>
-        collections
-            .GroupBy(collection => (collection.VendorId, collection.ProductId))
-            .OrderBy(device => device.Key.VendorId)
-            .ThenBy(device => device.Key.ProductId)
-            .Select(device => (IReadOnlyList<HidCollectionInfo>)device
-                .OrderBy(collection => collection.DevicePath, StringComparer.Ordinal)
-                .ToList())
-            .ToList();
 }
