@@ -24,4 +24,13 @@ public sealed class KeyboardLayoutTests
         Assert.Equal(new LayoutKey("Esc", 0, 0, 0, 0x29), layout.Keys[0]);
         Assert.Equal("Del", layout.Keys[13].Name);
     }
+
+    [Fact]
+    public void IndexOf_finds_keys_by_name_ignoring_case()
+    {
+        var layout = KeyboardLayout.Load(AnsiLayoutPath);
+
+        Assert.Equal(13, layout.IndexOf("del"));
+        Assert.Equal(-1, layout.IndexOf("NoSuchKey"));
+    }
 }

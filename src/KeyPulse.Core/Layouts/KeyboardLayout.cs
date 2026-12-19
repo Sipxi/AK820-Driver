@@ -9,6 +9,22 @@ public sealed record KeyboardLayout(string Name, IReadOnlyList<LayoutKey> Keys)
 {
     private static readonly JsonSerializerOptions SerializerOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
+    /// <summary>Position of a key in stream order, matched by name ignoring case.</summary>
+    /// <param name="keyName">Key label, e.g. "Esc" or "↑".</param>
+    /// <returns>The position, or -1 when the layout has no such key.</returns>
+    public int IndexOf(string keyName)
+    {
+        for (var position = 0; position < Keys.Count; position++)
+        {
+            if (string.Equals(Keys[position].Name, keyName, StringComparison.OrdinalIgnoreCase))
+            {
+                return position;
+            }
+        }
+
+        return -1;
+    }
+
     /// <summary>Loads a layout file such as <c>layouts/ak820pro-ansi.json</c>.</summary>
     /// <param name="path">The layout file.</param>
     /// <returns>The layout.</returns>

@@ -6,15 +6,15 @@ using KeyPulse.Device.Logging;
 namespace KeyPulse.Cli.Commands;
 
 /// <summary>
-/// Implements <c>keypulse chase</c>: lights one key at a time, in layout order, over the 2.4G stream,
-/// so the LED order can be checked by eye. Writes no settings.
+/// Implements <c>keypulse chase</c>: lights one key at a time over the 2.4G stream, in layout order
+/// or in a chosen order, so the LED order can be checked by eye. Writes no settings.
 /// </summary>
 internal sealed class LedChaseCommand(ControlCollectionLocator locator)
 {
     private static readonly RgbColor LitColor = new(0xFF, 0xFF, 0xFF);
 
     public async Task<int> ExecuteAsync(
-        KeyboardLayout layout, TimeSpan stepDuration, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+        KeyboardLayout layout, IReadOnlyList<int> positions, TimeSpan stepDuration, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         try
         {
@@ -24,10 +24,10 @@ internal sealed class LedChaseCommand(ControlCollectionLocator locator)
                 return 1;
             }
 
-            for (var position = 0; position < layout.Keys.Count; position++)
+            for (var step = 0; step < positions.Count; step++)
             {
-                var key = layout.Keys[position];
-                output.WriteLine($"{position + 1,2}/{layout.Keys.Count}  {key.Name}");
+                var position = positions[step];
+                output.WriteLine($"{step + 1,2}/{positions.Count}  {layout.Keys[position].Name}");
                 await LiveFrameLoop.HoldAsync(connection.Client, FrameWithOneKeyLit(layout.Keys.Count, position), stepDuration, cancellationToken);
             }
 

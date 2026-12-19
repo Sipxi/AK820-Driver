@@ -49,7 +49,7 @@ return arguments switch
         await SetEffectAsync(),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
-    { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--dongle", "--debug") =>
+    { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
         await ChaseAsync(),
     _ => PrintUsage(Console.Error),
 };
@@ -71,8 +71,22 @@ async Task<int> ChaseAsync()
     }
 
     var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    IReadOnlyList<int> positions = Enumerable.Range(0, layout.Keys.Count).ToArray();
+    if (arguments.Values.TryGetValue("--keys", out var keyNames))
+    {
+        var requested = keyNames.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var unknown = requested.Where(name => layout.IndexOf(name) < 0).ToArray();
+        if (unknown.Length > 0)
+        {
+            Console.Out.WriteLine($"Unknown key(s): {string.Join(", ", unknown)}. Names are listed in layouts/ak820pro-ansi.json.");
+            return 2;
+        }
+
+        positions = requested.Select(layout.IndexOf).ToArray();
+    }
+
     return await chaseCommand.ExecuteAsync(
-        layout, TimeSpan.FromMilliseconds(stepMilliseconds), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+        layout, positions, TimeSpan.FromMilliseconds(stepMilliseconds), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
 }
 
 async Task<int> SendTestFrameAsync()
@@ -161,8 +175,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       --no-wait sends all chunks first, then lists the answers.");
     output.WriteLine("  keypulse frame --color RRGGBB --dongle --hold SECONDS [--debug]");
     output.WriteLine("                                       Repeat the frame every 50 ms for 1-10 seconds.");
-    output.WriteLine("  keypulse chase --dongle [--step-ms 300] [--debug]");
-    output.WriteLine("                                       Light one key at a time in layout order. Writes no settings.");
+    output.WriteLine("  keypulse chase --dongle [--keys Esc,F1,...] [--step-ms 300] [--debug]");
+    output.WriteLine("                                       Light one key at a time, in layout order or the given order.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");
