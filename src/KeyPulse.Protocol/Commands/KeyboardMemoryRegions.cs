@@ -26,8 +26,4 @@ public static class KeyboardMemoryRegions
 
     /// <summary>Macro index: 100 little-endian u32 offsets into macro storage, 0 = empty slot.</summary>
     public static MemoryRegion MacroIndex { get; } = new("macro-index", Opcode.GetMacro, MacroStorage.IndexLength);
-
-    /// <summary>Regions every backup must contain.</summary>
-    public static IReadOnlyList<MemoryRegion> Required { get; } =
-        [GameMode, LedEffect, CustomLedData, KeyMatrix, FnKeyMatrix, MacroIndex];
 }
