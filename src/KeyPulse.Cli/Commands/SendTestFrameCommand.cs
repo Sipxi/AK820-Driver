@@ -2,78 +2,63 @@ using System.Diagnostics;
 using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Commands;
 using KeyPulse.Device.Logging;
-using KeyPulse.Device.Transport;
 using KeyPulse.Protocol.Commands;
-using KeyPulse.Protocol.Safety;
 
 namespace KeyPulse.Cli.Commands;
 
 /// <summary>
-/// Implements <c>keypulse frame</c>: sends exactly one live frame with every key in one color over the
-/// 2.4G per-key stream. Only for boards whose device info matches the music v2 ANSI config.
+/// Implements <c>keypulse frame</c>: sends a live frame with every key in one color over the 2.4G
+/// per-key stream, once or repeatedly. Writes no settings.
 /// </summary>
 internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
 {
-    /// <summary>Product number of config "3141-65274-2.4G Dongle-1-70" (ANSI, music v2).</summary>
-    private const ushort Ak820ProAnsiProduct = 70;
-
-    /// <summary>Lit keys in that config's keyList (layouts/raw-driver-configs).</summary>
+    /// <summary>Lit keys in the ANSI layout (layouts/ak820pro-ansi.json).</summary>
     private const int Ak820ProAnsiLitLedCount = 81;
-
-    private const byte RgbStreamLightingVersion = 1;
 
     /// <summary>Longer than the driver's 10 ms so a slow first answer is still seen and timed.</summary>
     private static readonly ResponsePolicy ObservingPolicy = new(TimeSpan.FromMilliseconds(200), 0);
 
     private static readonly TimeSpan ResponseWindow = TimeSpan.FromMilliseconds(300);
 
-    /// <summary>The official driver's music frame interval (50 ms timer, latest frame wins).</summary>
-    private static readonly TimeSpan HoldFrameInterval = TimeSpan.FromMilliseconds(50);
-
-    public async Task<int> ExecuteAsync(RgbColor color, bool waitForEachChunk, TimeSpan hold, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+    public async Task<int> ExecuteAsync(
+        RgbColor color, bool waitForEachChunk, TimeSpan hold, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
-        var detection = locator.Find(ConnectionTarget.Dongle);
-        if (detection?.ControlCollection is not { } controlCollection)
-        {
-            output.WriteLine("No AK820 dongle found. Run 'keypulse list' to see what is attached.");
-            return 1;
-        }
-
         try
         {
-            using var transport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.LiveFrameStream), packetLog);
-            var client = new CommandClient(transport);
-
-            var info = (await new KeyboardQueries(client).GetDeviceInfoAsync(ResponsePolicy.Default, cancellationToken)).Info;
-            if (info.Product != Ak820ProAnsiProduct || info.LightingVersion != RgbStreamLightingVersion)
+            using var connection = await LiveStreamConnection.TryOpenAsync(locator, packetLog, output, cancellationToken);
+            if (connection is null)
             {
-                output.WriteLine($"Refusing: product {info.Product}, lighting version {info.LightingVersion}; only product {Ak820ProAnsiProduct} with lighting version {RgbStreamLightingVersion} is known.");
                 return 1;
             }
 
             var colors = Enumerable.Repeat(color, Ak820ProAnsiLitLedCount).ToArray();
             if (hold > TimeSpan.Zero)
             {
-                return await HoldAsync(client, colors, hold, output, cancellationToken);
+                var framesSent = await LiveFrameLoop.HoldAsync(connection.Client, colors, hold, cancellationToken);
+                output.WriteLine($"Held {color} for {hold.TotalSeconds:F0} s: {framesSent} frames.");
+                return 0;
             }
 
-            if (!waitForEachChunk)
-            {
-                return await SendWithoutWaitingAsync(client, colors, output, cancellationToken);
-            }
-
-            var elapsed = Stopwatch.StartNew();
-            var answered = await new LiveFrameSender(client, ObservingPolicy).TrySendAsync(colors, cancellationToken);
-            output.WriteLine(answered
-                ? $"Frame of {colors.Length} LEDs in {color} sent and answered in {elapsed.ElapsedMilliseconds} ms."
-                : "Frame dropped: a chunk got no answer within 200 ms.");
-            return answered ? 0 : 1;
+            return waitForEachChunk
+                ? await SendWaitingForEachChunkAsync(connection.Client, colors, output, cancellationToken)
+                : await SendWithoutWaitingAsync(connection.Client, colors, output, cancellationToken);
         }
         catch (Exception exception) when (exception is DeviceTimeoutException or IOException or InvalidDataException)
         {
             output.WriteLine($"Failed: {exception.Message}");
             return 1;
         }
+    }
+
+    private static async Task<int> SendWaitingForEachChunkAsync(
+        CommandClient client, RgbColor[] colors, TextWriter output, CancellationToken cancellationToken)
+    {
+        var elapsed = Stopwatch.StartNew();
+        var answered = await new LiveFrameSender(client, ObservingPolicy).TrySendAsync(colors, cancellationToken);
+        output.WriteLine(answered
+            ? $"Frame of {colors.Length} LEDs in {colors[0]} sent and answered in {elapsed.ElapsedMilliseconds} ms."
+            : "Frame dropped: a chunk got no answer within 200 ms.");
+        return answered ? 0 : 1;
     }
 
     private static async Task<int> SendWithoutWaitingAsync(
@@ -87,24 +72,6 @@ internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)
             output.WriteLine($"  opcode 0x{response.Opcode:X2}, length {response.LengthOrType}, address {response.Address}");
         }
 
-        return 0;
-    }
-
-    private static async Task<int> HoldAsync(
-        CommandClient client, RgbColor[] colors, TimeSpan hold, TextWriter output, CancellationToken cancellationToken)
-    {
-        var request = MusicFrame24GCommand.Request(colors);
-        using var timer = new PeriodicTimer(HoldFrameInterval);
-        var elapsed = Stopwatch.StartNew();
-        var framesSent = 0;
-        do
-        {
-            await client.SendWithoutWaitingAsync(request, cancellationToken);
-            framesSent++;
-        }
-        while (elapsed.Elapsed < hold && await timer.WaitForNextTickAsync(cancellationToken));
-
-        output.WriteLine($"Held {colors[0]} for {elapsed.Elapsed.TotalSeconds:F1} s: {framesSent} frames.");
         return 0;
     }
 }

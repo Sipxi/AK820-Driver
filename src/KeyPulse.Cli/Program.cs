@@ -1,5 +1,6 @@
 using KeyPulse.Cli;
 using KeyPulse.Cli.Commands;
+using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Backup;
 using KeyPulse.Device.Discovery;
@@ -13,6 +14,7 @@ var infoCommand = new ShowDeviceInfoCommand(locator, new DeviceInfoFormatter());
 var backupCommand = new BackupCommand(locator, backupStore);
 var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 var testFrameCommand = new SendTestFrameCommand(locator);
+var chaseCommand = new LedChaseCommand(locator);
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -29,6 +31,7 @@ if (arguments is null)
 
 var target = arguments.Flags.Contains("--dongle") ? ConnectionTarget.Dongle : ConnectionTarget.Wired;
 const int MaxHoldSeconds = 10;
+const int DefaultChaseStepMilliseconds = 300;
 string[] deviceOptions = ["--dongle", "--debug"];
 string[] effectSetOptions = ["--dongle", "--debug", "--color", "--brightness", "--speed"];
 
@@ -46,8 +49,31 @@ return arguments switch
         await SetEffectAsync(),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
+    { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--dongle", "--debug") =>
+        await ChaseAsync(),
     _ => PrintUsage(Console.Error),
 };
+
+async Task<int> ChaseAsync()
+{
+    if (!arguments.Flags.Contains("--dongle"))
+    {
+        Console.Out.WriteLine("Only the 2.4G stream is implemented: pass --dongle.");
+        return 2;
+    }
+
+    var stepMilliseconds = DefaultChaseStepMilliseconds;
+    if (arguments.Values.TryGetValue("--step-ms", out var stepText)
+        && (!int.TryParse(stepText, out stepMilliseconds) || stepMilliseconds is < 50 or > 5000))
+    {
+        Console.Out.WriteLine($"--step-ms expects 50-5000, got '{stepText}'.");
+        return 2;
+    }
+
+    var layout = KeyboardLayout.Load(BundledFiles.AnsiLayoutFile);
+    return await chaseCommand.ExecuteAsync(
+        layout, TimeSpan.FromMilliseconds(stepMilliseconds), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
 
 async Task<int> SendTestFrameAsync()
 {
@@ -135,6 +161,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                       --no-wait sends all chunks first, then lists the answers.");
     output.WriteLine("  keypulse frame --color RRGGBB --dongle --hold SECONDS [--debug]");
     output.WriteLine("                                       Repeat the frame every 50 ms for 1-10 seconds.");
+    output.WriteLine("  keypulse chase --dongle [--step-ms 300] [--debug]");
+    output.WriteLine("                                       Light one key at a time in layout order. Writes no settings.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");

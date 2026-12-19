@@ -7,4 +7,7 @@
     <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
     <ProjectReference Include="..\KeyPulse.Device\KeyPulse.Device.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\layouts\*.json" Link="layouts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
