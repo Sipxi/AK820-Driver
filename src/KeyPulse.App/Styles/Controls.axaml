@@ -1,25 +1,25 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Style Selector="Window">
-    <Setter Property="Background" Value="{StaticResource WindowBackgroundBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <Style Selector="TextBlock.PageTitle">
     <Setter Property="FontSize" Value="26" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <Style Selector="TextBlock.Muted">
-    <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
   </Style>
 
   <Style Selector="Border.Card">
-    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
     <Setter Property="Padding" Value="20" />
-    <Setter Property="BoxShadow" Value="0 2 10 0 #1A6B4F3F" />
+    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
   </Style>
 
   <Style Selector="ListBox.Navigation">
@@ -29,12 +29,33 @@
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="Padding" Value="14,10" />
     <Setter Property="Margin" Value="0,2" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="ListBox.Navigation ListBoxItem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#33FFFFFF" />
+    <Setter Property="Background" Value="{DynamicResource HoverNavigationBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
   <Style Selector="ListBox.Navigation ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SelectedNavigationBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ListBox.Navigation ListBoxItem:selected:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SelectedNavigationBrush}" />
+  </Style>
+
+  <Style Selector="ToggleButton.ThemeSwitch">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.ThemeSwitch:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverNavigationBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.ThemeSwitch:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
   </Style>
 </Styles>

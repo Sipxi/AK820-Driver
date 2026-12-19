@@ -16,13 +16,19 @@
   </Window.DataTemplates>
 
   <Grid ColumnDefinitions="220,*">
-    <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" Padding="16,24">
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" Padding="16,24">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,24">
-          <Image Source="avares://KeyPulse/Assets/keypulse.ico" Width="32" Height="32" />
+          <Image Source="avares://KeyPulse/Assets/keypulse-256.png" Width="34" Height="34" />
           <TextBlock Text="KeyPulse" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
-        <TextBlock DockPanel.Dock="Bottom" Classes="Muted" FontSize="12" Margin="8,0" Text="AJAZZ AK820 Pro" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="8,0,0,0">
+          <ToggleButton DockPanel.Dock="Right" Classes="ThemeSwitch"
+                        IsChecked="{Binding IsLightTheme}"
+                        ToolTip.Tip="Switch between dark and light theme"
+                        Content="{Binding ThemeSwitchGlyph}" />
+          <TextBlock Classes="Muted" FontSize="12" VerticalAlignment="Center" Text="AJAZZ AK820 Pro" />
+        </DockPanel>
         <ListBox Classes="Navigation" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:PageViewModel">
