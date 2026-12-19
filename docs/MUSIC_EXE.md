@@ -27,6 +27,6 @@ archives statically). Then triage the real plugin binary the same way:
 Less than we thought. `docs/COMPARISON_MODDER.md` §2: our board is probably a **music V2** board,
 and V2 is streamed by the browser itself. For amplitude the browser uses its own
 `getDisplayMedia` audio capture when active, otherwise the plugin's `GET /api/audio/amplitude`
-(`driver-excerpts/music-v2-frame-builder.js`, bundle lines 155823–155835). So for V2 the plugin is
+(`driver-excerpts/README.md`, bundle lines 155823–155835). So for V2 the plugin is
 only an optional amplitude source. The V1 packet meaning is already documented by gha-projects.
 Unpacking stays useful as a cross-check, but it is no longer on the critical path.

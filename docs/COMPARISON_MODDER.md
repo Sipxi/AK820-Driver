@@ -30,7 +30,7 @@ PID alone.** PIDs are shared between families and with unrelated Sonix devices (
 ## 2. Our board is probably a NEWER revision with music V2 (big finding)
 
 The web driver picks a config for dongles by **`<vid>-<pid>-<name>-<manufacturer>-<product>`**, where
-manufacturer/product come from `GET_DEVICE_INFO` bytes 12–15 (`driver-excerpts/config-selection.js`).
+manufacturer/product come from `GET_DEVICE_INFO` bytes 12–15 (see `driver-excerpts/README.md`).
 
 AK820 configs under `0xFEFA` (all have a TFT config):
 
@@ -52,6 +52,9 @@ best case for KeyPulse. First `GET_DEVICE_INFO` (Phase 1) settles it: we need `m
 `product`, `lightingVersion`, `frameVersion`.
 
 Raw layouts are in `layouts/raw-driver-configs/` ([JS]).
+
+**Update 2026-12-19 [OBS]:** the test board enumerates as wired `0x880D` (ANSI) with `0xFF68` +
+`0xFF67` and no `0xFF13`, so it is a web-protocol board from the music-v2 group. See `PROTOCOL_VERIFIED.md`.
 
 ## 3. Where the sources agree with RESEARCH_NOTES
 
