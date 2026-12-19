@@ -33,9 +33,9 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] `SET_LED_EFFECT`: modes, colors, brightness, speed, direction. Map all mode IDs.
       Color, brightness and speed done (`effect set`); modes 0x00 off and 0x01 static mapped.
 - [x] Restore-from-backup command for the LED effect (`effect restore`); keys and macros later.
-- [ ] Find the live, RAM-only per-key path (see open question 3). One test frame first,
+- [x] Find the live, RAM-only per-key path (see open question 3). One test frame first,
       all keys red, then a moving column, then measure FPS.
-      Found: 2.4G `0x3C` RGB565, verified at 20 FPS. Moving column and max FPS still open.
+      Found: 2.4G `0x3C` RGB565. LED order verified, smooth at 20/30/60 FPS. USB `0x32` not tested yet.
 - [x] Layout file for the board (`layouts/ak820pro-ansi.json`, LED order verified; x/y positions still to add): key name ↔ LED index ↔ row/col
       ↔ physical position (x, y in key units) for nice spatial effects.
 

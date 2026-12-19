@@ -192,3 +192,21 @@ Conclusions:
 
 Conclusion: the 0x3C payload order is the keyList order of config 1-70 with `disabledLight` keys
 removed. `layouts/ak820pro-ansi.json` (generated from that config) is **VERIFIED**.
+
+## Live stream frame rate
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `keypulse sweep --dongle --fps N --seconds 5` (a soft bar sliding across the columns, full
+  81-LED frame each tick, chunks written back to back)
+
+| Target | Achieved (host) | Slowest frame write | Keyboard did |
+|---|---|---|---|
+| 20 FPS | 20.0 FPS | 3.5 ms | smooth, no flicker |
+| 30 FPS | 30.3 FPS | 4.2 ms | smooth, no flicker |
+| 60 FPS | 62.5 FPS | 3.6 ms | smooth, no flicker |
+
+Conclusions:
+- The dongle takes a full frame in about 3–4 ms and does not slow down at 60 FPS.
+- The keyboard shows every rate smoothly with no fallback to the stored effect between frames.
+- 62.5 instead of 60: `PeriodicTimer` follows the default ~15.6 ms Windows timer. The render loop
+  needs a high-resolution timer for exact rates.
