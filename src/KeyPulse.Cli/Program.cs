@@ -6,11 +6,11 @@ using KeyPulse.Device.Logging;
 
 var enumerator = new HidSharpCollectionEnumerator();
 var locator = new ControlCollectionLocator(enumerator);
+var backupStore = new BackupStore(AppDataPaths.BackupDirectory);
 var listCommand = new ListDevicesCommand(enumerator, new HidDeviceFormatter());
 var infoCommand = new ShowDeviceInfoCommand(locator, new DeviceInfoFormatter());
-var backupStore = new BackupStore(AppDataPaths.BackupDirectory);
 var backupCommand = new BackupCommand(locator, backupStore);
-var restoreEffectCommand = new RestoreLedEffectCommand(locator, backupStore);
+var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -19,28 +19,62 @@ Console.CancelKeyPress += (_, eventArgs) =>
     cancellation.Cancel();
 };
 
-var commandName = args.Length > 0 ? args[0] : string.Empty;
-var arguments = args.Skip(1).Where(argument => !argument.StartsWith("--", StringComparison.Ordinal)).ToArray();
-var options = args.Skip(1).Where(argument => argument.StartsWith("--", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
-var target = options.Contains("--dongle") ? ConnectionTarget.Dongle : ConnectionTarget.Wired;
-string[] deviceOptions = ["--dongle", "--debug"];
-
-return commandName switch
+var arguments = CommandLineArguments.Parse(args);
+if (arguments is null)
 {
-    "list" when arguments.Length == 0 && options.IsSubsetOf(["--all"]) =>
-        listCommand.Execute(includeAllVendors: options.Contains("--all"), Console.Out),
-    "info" when arguments.Length == 0 && options.IsSubsetOf(deviceOptions) =>
-        await infoCommand.ExecuteAsync(target, CreatePacketLog(options, Console.Out), Console.Out, cancellation.Token),
-    "backup" when arguments.Length == 0 && options.IsSubsetOf(deviceOptions) =>
-        await backupCommand.ExecuteAsync(target, CreatePacketLog(options, Console.Out), Console.Out, cancellation.Token),
-    "effect" when arguments is ["restore", var backupPath] && options.IsSubsetOf(deviceOptions) =>
-        await restoreEffectCommand.ExecuteAsync(backupPath, target, CreatePacketLog(options, Console.Out), Console.Out, cancellation.Token),
+    return PrintUsage(Console.Error);
+}
+
+var target = arguments.Flags.Contains("--dongle") ? ConnectionTarget.Dongle : ConnectionTarget.Wired;
+string[] deviceOptions = ["--dongle", "--debug"];
+string[] effectSetOptions = ["--dongle", "--debug", "--color", "--brightness", "--speed"];
+
+return arguments switch
+{
+    { CommandName: "list", Positionals: [] } when arguments.UsesOnly("--all") =>
+        listCommand.Execute(includeAllVendors: arguments.Flags.Contains("--all"), Console.Out),
+    { CommandName: "info", Positionals: [] } when arguments.UsesOnly(deviceOptions) =>
+        await infoCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "backup", Positionals: [] } when arguments.UsesOnly(deviceOptions) =>
+        await backupCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "effect", Positionals: ["restore", var backupPath] } when arguments.UsesOnly(deviceOptions) =>
+        await RestoreEffectAsync(backupPath),
+    { CommandName: "effect", Positionals: ["set"] } when arguments.UsesOnly(effectSetOptions) =>
+        await SetEffectAsync(),
     _ => PrintUsage(Console.Error),
 };
 
-static IPacketLog CreatePacketLog(IReadOnlySet<string> options, TextWriter output)
+async Task<int> RestoreEffectAsync(string backupPath)
 {
-    if (!options.Contains("--debug"))
+    if (!LedEffectBackupLoader.TryLoad(backupPath, Console.Out, out var savedEffect))
+    {
+        return 1;
+    }
+
+    return await applyEffectCommand.ExecuteAsync(
+        _ => savedEffect, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
+
+async Task<int> SetEffectAsync()
+{
+    if (!LedEffectChange.TryParse(arguments.Values, Console.Out, out var change))
+    {
+        return 2;
+    }
+
+    if (change.IsEmpty)
+    {
+        Console.Out.WriteLine("Nothing to change: pass --color, --brightness or --speed.");
+        return 2;
+    }
+
+    return await applyEffectCommand.ExecuteAsync(
+        change.ApplyTo, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
+
+static IPacketLog CreatePacketLog(CommandLineArguments arguments, TextWriter output)
+{
+    if (!arguments.Flags.Contains("--debug"))
     {
         return NullPacketLog.Instance;
     }
@@ -58,6 +92,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("  keypulse list [--all]                List devices and HID collections. Sends nothing.");
     output.WriteLine("  keypulse info [--dongle] [--debug]   Read device info. Read-only.");
     output.WriteLine("  keypulse backup [--dongle] [--debug] Save all stored settings to %APPDATA%\\KeyPulse\\backups. Read-only.");
+    output.WriteLine("  keypulse effect set [--color RRGGBB] [--brightness 1-6] [--speed 1-6] [--dongle] [--debug]");
+    output.WriteLine("                                       Back up, then change the LED effect and verify it.");
     output.WriteLine("  keypulse effect restore <backup.json> [--dongle] [--debug]");
     output.WriteLine("                                       Back up, then write the LED effect from a backup and verify it.");
     output.WriteLine();
