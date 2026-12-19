@@ -1,0 +1,574 @@
+{
+  "name": "AJAZZ AK820 Pro ANSI",
+  "source": "official driver config 3141-65274-2.4G Dongle-1-70 (keyList, musicConfig.keyOffset)",
+  "streamOrder": "keys are listed in the order the live 0x3C stream expects them",
+  "keys": [
+    {
+      "name": "Esc",
+      "ledIndex": 0,
+      "row": 0,
+      "column": 0,
+      "hidUsage": 41
+    },
+    {
+      "name": "F1",
+      "ledIndex": 1,
+      "row": 0,
+      "column": 1,
+      "hidUsage": 58
+    },
+    {
+      "name": "F2",
+      "ledIndex": 2,
+      "row": 0,
+      "column": 2,
+      "hidUsage": 59
+    },
+    {
+      "name": "F3",
+      "ledIndex": 3,
+      "row": 0,
+      "column": 3,
+      "hidUsage": 60
+    },
+    {
+      "name": "F4",
+      "ledIndex": 4,
+      "row": 0,
+      "column": 4,
+      "hidUsage": 61
+    },
+    {
+      "name": "F5",
+      "ledIndex": 5,
+      "row": 0,
+      "column": 5,
+      "hidUsage": 62
+    },
+    {
+      "name": "F6",
+      "ledIndex": 6,
+      "row": 0,
+      "column": 6,
+      "hidUsage": 63
+    },
+    {
+      "name": "F7",
+      "ledIndex": 7,
+      "row": 0,
+      "column": 7,
+      "hidUsage": 64
+    },
+    {
+      "name": "F8",
+      "ledIndex": 8,
+      "row": 0,
+      "column": 8,
+      "hidUsage": 65
+    },
+    {
+      "name": "F9",
+      "ledIndex": 9,
+      "row": 0,
+      "column": 9,
+      "hidUsage": 66
+    },
+    {
+      "name": "F10",
+      "ledIndex": 10,
+      "row": 0,
+      "column": 10,
+      "hidUsage": 67
+    },
+    {
+      "name": "F11",
+      "ledIndex": 11,
+      "row": 0,
+      "column": 11,
+      "hidUsage": 68
+    },
+    {
+      "name": "F12",
+      "ledIndex": 12,
+      "row": 0,
+      "column": 12,
+      "hidUsage": 69
+    },
+    {
+      "name": "Del",
+      "ledIndex": 106,
+      "row": 0,
+      "column": 13,
+      "hidUsage": 76
+    },
+    {
+      "name": "` ~",
+      "ledIndex": 16,
+      "row": 1,
+      "column": 0,
+      "hidUsage": 53
+    },
+    {
+      "name": "1 !",
+      "ledIndex": 17,
+      "row": 1,
+      "column": 1,
+      "hidUsage": 30
+    },
+    {
+      "name": "2 @",
+      "ledIndex": 18,
+      "row": 1,
+      "column": 2,
+      "hidUsage": 31
+    },
+    {
+      "name": "3 #",
+      "ledIndex": 19,
+      "row": 1,
+      "column": 3,
+      "hidUsage": 32
+    },
+    {
+      "name": "4 $",
+      "ledIndex": 20,
+      "row": 1,
+      "column": 4,
+      "hidUsage": 33
+    },
+    {
+      "name": "5 %",
+      "ledIndex": 21,
+      "row": 1,
+      "column": 5,
+      "hidUsage": 34
+    },
+    {
+      "name": "6 ^",
+      "ledIndex": 22,
+      "row": 1,
+      "column": 6,
+      "hidUsage": 35
+    },
+    {
+      "name": "7 &",
+      "ledIndex": 23,
+      "row": 1,
+      "column": 7,
+      "hidUsage": 36
+    },
+    {
+      "name": "8 *",
+      "ledIndex": 24,
+      "row": 1,
+      "column": 8,
+      "hidUsage": 37
+    },
+    {
+      "name": "9 (",
+      "ledIndex": 25,
+      "row": 1,
+      "column": 9,
+      "hidUsage": 38
+    },
+    {
+      "name": "0 )",
+      "ledIndex": 26,
+      "row": 1,
+      "column": 10,
+      "hidUsage": 39
+    },
+    {
+      "name": "- _",
+      "ledIndex": 27,
+      "row": 1,
+      "column": 11,
+      "hidUsage": 45
+    },
+    {
+      "name": "= +",
+      "ledIndex": 28,
+      "row": 1,
+      "column": 12,
+      "hidUsage": 46
+    },
+    {
+      "name": "Back",
+      "ledIndex": 92,
+      "row": 1,
+      "column": 13,
+      "hidUsage": 42
+    },
+    {
+      "name": "Home",
+      "ledIndex": 104,
+      "row": 1,
+      "column": 14,
+      "hidUsage": 74
+    },
+    {
+      "name": "Tab",
+      "ledIndex": 32,
+      "row": 2,
+      "column": 0,
+      "hidUsage": 43
+    },
+    {
+      "name": "Q",
+      "ledIndex": 33,
+      "row": 2,
+      "column": 1,
+      "hidUsage": 20
+    },
+    {
+      "name": "W",
+      "ledIndex": 34,
+      "row": 2,
+      "column": 2,
+      "hidUsage": 26
+    },
+    {
+      "name": "E",
+      "ledIndex": 35,
+      "row": 2,
+      "column": 3,
+      "hidUsage": 8
+    },
+    {
+      "name": "R",
+      "ledIndex": 36,
+      "row": 2,
+      "column": 4,
+      "hidUsage": 21
+    },
+    {
+      "name": "T",
+      "ledIndex": 37,
+      "row": 2,
+      "column": 5,
+      "hidUsage": 23
+    },
+    {
+      "name": "Y",
+      "ledIndex": 38,
+      "row": 2,
+      "column": 6,
+      "hidUsage": 28
+    },
+    {
+      "name": "U",
+      "ledIndex": 39,
+      "row": 2,
+      "column": 7,
+      "hidUsage": 24
+    },
+    {
+      "name": "I",
+      "ledIndex": 40,
+      "row": 2,
+      "column": 8,
+      "hidUsage": 12
+    },
+    {
+      "name": "O",
+      "ledIndex": 41,
+      "row": 2,
+      "column": 9,
+      "hidUsage": 18
+    },
+    {
+      "name": "P",
+      "ledIndex": 42,
+      "row": 2,
+      "column": 10,
+      "hidUsage": 19
+    },
+    {
+      "name": "[ {",
+      "ledIndex": 43,
+      "row": 2,
+      "column": 11,
+      "hidUsage": 47
+    },
+    {
+      "name": "] }",
+      "ledIndex": 44,
+      "row": 2,
+      "column": 12,
+      "hidUsage": 48
+    },
+    {
+      "name": "\\ |",
+      "ledIndex": 60,
+      "row": 2,
+      "column": 13,
+      "hidUsage": 49
+    },
+    {
+      "name": "PgUp",
+      "ledIndex": 105,
+      "row": 2,
+      "column": 14,
+      "hidUsage": 75
+    },
+    {
+      "name": "Caps",
+      "ledIndex": 48,
+      "row": 3,
+      "column": 0,
+      "hidUsage": 57
+    },
+    {
+      "name": "A",
+      "ledIndex": 49,
+      "row": 3,
+      "column": 1,
+      "hidUsage": 4
+    },
+    {
+      "name": "S",
+      "ledIndex": 50,
+      "row": 3,
+      "column": 2,
+      "hidUsage": 22
+    },
+    {
+      "name": "D",
+      "ledIndex": 51,
+      "row": 3,
+      "column": 3,
+      "hidUsage": 7
+    },
+    {
+      "name": "F",
+      "ledIndex": 52,
+      "row": 3,
+      "column": 4,
+      "hidUsage": 9
+    },
+    {
+      "name": "G",
+      "ledIndex": 53,
+      "row": 3,
+      "column": 5,
+      "hidUsage": 10
+    },
+    {
+      "name": "H",
+      "ledIndex": 54,
+      "row": 3,
+      "column": 6,
+      "hidUsage": 11
+    },
+    {
+      "name": "J",
+      "ledIndex": 55,
+      "row": 3,
+      "column": 7,
+      "hidUsage": 13
+    },
+    {
+      "name": "K",
+      "ledIndex": 56,
+      "row": 3,
+      "column": 8,
+      "hidUsage": 14
+    },
+    {
+      "name": "L",
+      "ledIndex": 57,
+      "row": 3,
+      "column": 9,
+      "hidUsage": 15
+    },
+    {
+      "name": "; :",
+      "ledIndex": 58,
+      "row": 3,
+      "column": 10,
+      "hidUsage": 51
+    },
+    {
+      "name": "' \"",
+      "ledIndex": 59,
+      "row": 3,
+      "column": 11,
+      "hidUsage": 52
+    },
+    {
+      "name": "Enter",
+      "ledIndex": 76,
+      "row": 3,
+      "column": 12,
+      "hidUsage": 40
+    },
+    {
+      "name": "PgDn",
+      "ledIndex": 108,
+      "row": 3,
+      "column": 13,
+      "hidUsage": 78
+    },
+    {
+      "name": "L-Shift",
+      "ledIndex": 64,
+      "row": 4,
+      "column": 0,
+      "hidUsage": 225
+    },
+    {
+      "name": "Z",
+      "ledIndex": 65,
+      "row": 4,
+      "column": 2,
+      "hidUsage": 29
+    },
+    {
+      "name": "X",
+      "ledIndex": 66,
+      "row": 4,
+      "column": 3,
+      "hidUsage": 27
+    },
+    {
+      "name": "C",
+      "ledIndex": 67,
+      "row": 4,
+      "column": 4,
+      "hidUsage": 6
+    },
+    {
+      "name": "V",
+      "ledIndex": 68,
+      "row": 4,
+      "column": 5,
+      "hidUsage": 25
+    },
+    {
+      "name": "B",
+      "ledIndex": 69,
+      "row": 4,
+      "column": 6,
+      "hidUsage": 5
+    },
+    {
+      "name": "N",
+      "ledIndex": 70,
+      "row": 4,
+      "column": 7,
+      "hidUsage": 17
+    },
+    {
+      "name": "M",
+      "ledIndex": 71,
+      "row": 4,
+      "column": 8,
+      "hidUsage": 16
+    },
+    {
+      "name": ", <",
+      "ledIndex": 72,
+      "row": 4,
+      "column": 9,
+      "hidUsage": 54
+    },
+    {
+      "name": ". >",
+      "ledIndex": 73,
+      "row": 4,
+      "column": 10,
+      "hidUsage": 55
+    },
+    {
+      "name": "/ ?",
+      "ledIndex": 74,
+      "row": 4,
+      "column": 11,
+      "hidUsage": 56
+    },
+    {
+      "name": "R-Shift",
+      "ledIndex": 75,
+      "row": 4,
+      "column": 12,
+      "hidUsage": 229
+    },
+    {
+      "name": "↑",
+      "ledIndex": 90,
+      "row": 4,
+      "column": 13,
+      "hidUsage": 82
+    },
+    {
+      "name": "L-Ctrl",
+      "ledIndex": 80,
+      "row": 5,
+      "column": 0,
+      "hidUsage": 224
+    },
+    {
+      "name": "L-Win",
+      "ledIndex": 81,
+      "row": 5,
+      "column": 1,
+      "hidUsage": 227
+    },
+    {
+      "name": "L-Alt",
+      "ledIndex": 82,
+      "row": 5,
+      "column": 2,
+      "hidUsage": 226
+    },
+    {
+      "name": "Spacebar",
+      "ledIndex": 83,
+      "row": 5,
+      "column": 6,
+      "hidUsage": 44
+    },
+    {
+      "name": "R-Alt",
+      "ledIndex": 84,
+      "row": 5,
+      "column": 9,
+      "hidUsage": 230
+    },
+    {
+      "name": "Fn",
+      "ledIndex": 85,
+      "row": 5,
+      "column": 10,
+      "hidUsage": 175
+    },
+    {
+      "name": "R-Ctrl",
+      "ledIndex": 87,
+      "row": 5,
+      "column": 11,
+      "hidUsage": 228
+    },
+    {
+      "name": "←",
+      "ledIndex": 88,
+      "row": 5,
+      "column": 12,
+      "hidUsage": 80
+    },
+    {
+      "name": "↓",
+      "ledIndex": 89,
+      "row": 5,
+      "column": 13,
+      "hidUsage": 81
+    },
+    {
+      "name": "→",
+      "ledIndex": 91,
+      "row": 5,
+      "column": 14,
+      "hidUsage": 79
+    }
+  ]
+}
