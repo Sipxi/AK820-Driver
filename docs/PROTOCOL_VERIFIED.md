@@ -128,3 +128,19 @@ Conclusions:
 - Full 56-byte response chunks over the dongle carry data to the end. The `AA 55` trailer seen in
   the device info response only fills unused bytes.
 - Backup file: `%APPDATA%\KeyPulse\backups\backup-20261219-170642-FEFA.json` (local, not committed).
+
+## SET_LED_EFFECT (0x23): no-op write over the 2.4G dongle
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `keypulse effect restore <fresh backup> --dongle --debug` (full backup first, then one write, then one read)
+- Sent: `AA 23 10 00 00 00 01 00` + `00 FF 4D 00 FF 00 00 00 00 06 06 00 00 00 AA 55` (the effect already active)
+- Received: `55 23 10 00 00 00 00 00` + the same 16 bytes echoed back, answered in about 5 ms
+- Read back with GET_LED_EFFECT: `00 FF 4D 00 FF 00 00 00 00 06 06 00 00 00 AA 55`
+- Keyboard did: no visible change expected; confirmed by eye: pending
+
+Conclusions:
+- The frame layout from the driver is accepted: write length 16 at address 0, last-packet flag set.
+- The response echoes the written payload.
+- The firmware stores all 16 bytes as sent. Before this write, bytes 4 and 14–15 read as 0, so the
+  previous effect was not written by the official driver (factory default or on-board Fn shortcut).
+- Whether SET_LED_EFFECT persists to flash is not known yet. Treat it as persistent: never call it per frame.

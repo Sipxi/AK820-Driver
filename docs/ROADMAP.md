@@ -31,7 +31,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 
 ## Phase 2: Lighting basics (first writes, reversible)
 - [ ] `SET_LED_EFFECT`: modes, colors, brightness, speed, direction. Map all mode IDs.
-- [ ] Restore-from-backup command (so any experiment can be undone).
+- [ ] Restore-from-backup command (so any experiment can be undone). LED effect done (`effect restore`).
 - [ ] Find the live, RAM-only per-key path (see open question 3). One test frame first,
       all keys red, then a moving column, then measure FPS.
 - [ ] Layout file for the board (`layouts/ak820pro-<ansi|iso>.json`): key name ↔ LED index ↔ row/col
