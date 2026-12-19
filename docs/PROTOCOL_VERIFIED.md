@@ -106,3 +106,25 @@ Conclusions:
 - The dongle forwards GET_DEVICE_INFO to the keyboard (battery and work mode come from the board).
 - The dongle appends `AA 55` at the end of its response report; USB responses do not. Not
   needed for parsing; noted in case it matters for longer transfers.
+
+## Read-only backup over the 2.4G dongle
+- Date: 2026-12-19
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `keypulse backup --dongle --debug`, 65 GET frames, every one answered on the first attempt
+- Sent: GET_DEVICE_INFO, GET_GAME_MODE (56 B), GET_LED_EFFECT (16 B), GET_CUSTOM_LED_DATA (512 B),
+  GET_KEY (512 B), GET_FN_KEY (512 B), GET_DEFAULT_FN_KEY_MATRIX (512 B), GET_MACRO (index 400 B + blocks)
+- Keyboard did: nothing visible
+
+| Region | What came back | Conclusion |
+|---|---|---|
+| led-effect | `00 FF 4D 00 00 00 00 00 00 06 06 00 00 00 00 00` | mode 0, color FF4D00, brightness **6**, speed **6** on the wire. Range is 1–6 here, not 0–5 as ak820pro-modder says. Check bytes 14–15 read back as 0, not AA 55. |
+| key-matrix | `02 00 29 00`, `02 00 3A 00`, … | slot = [pageType, param1, param2, param3]; page 2 = KEYBOARD, param2 = HID usage (0x29 Esc, 0x3A F1) |
+| fn-key-matrix | starts `0D 00 00 4B` | page 13 = FUNC for Fn+Esc |
+| default-fn-key-matrix | answered | supported on this board |
+| custom-led-data | `[id, 0, 0, 0]` × 128 | all stored per-key colors are black |
+| game-mode | `00 00 00 05 02 06 …` | sleepTime 5, keyDelay 2, reportRate 6 |
+| macro-index | slot 0 at offset 400 | header `0C 00 00 00` = 6 actions (stored doubled); actions use flags 0xB0/0x30 (keyboard press/release) |
+
+- Full 56-byte response chunks over the dongle carry data to the end. The `AA 55` trailer seen in
+  the device info response only fills unused bytes.
+- Backup file: `%APPDATA%\KeyPulse\backups\backup-20261219-170642-FEFA.json` (local, not committed).

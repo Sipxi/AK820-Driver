@@ -350,3 +350,5 @@ color (different LED mapping). Not a solution, but confirms per-key protocols di
   Device info reports internal PID 0x8006, manufacturer 1, product 70, frameVersion 0, lightingVersion 1.
 - §7 open question 7 (partly): the 0xFEFA dongle forwards GET_DEVICE_INFO with the same AA/55 framing
   on 0xFF60 (64-byte reports). workMode 2, battery 100 over 2.4G. **VERIFIED**.
+- §6 SET_LED_EFFECT: GET_LED_EFFECT reads brightness 6 / speed 6, so the wire range on this board is
+  1–6 like the UI config. Read-back check bytes are 0. **[OBS]**
