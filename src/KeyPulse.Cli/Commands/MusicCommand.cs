@@ -1,13 +1,11 @@
 using System.Runtime.Versioning;
-using KeyPulse.Audio.Analysis;
-using KeyPulse.Audio.Capture;
 using KeyPulse.Core.Audio;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Device.Commands;
+using KeyPulse.Device.Discovery;
 using KeyPulse.Device.Logging;
 using KeyPulse.Effects;
 using KeyPulse.Effects.Rendering;
-using KeyPulse.Device.Discovery;
 
 namespace KeyPulse.Cli.Commands;
 
@@ -25,9 +23,6 @@ internal sealed record MusicOptions(int FramesPerSecond, AnalyzerTuning Tuning, 
 [SupportedOSPlatform("windows")]
 internal sealed class MusicCommand(ControlCollectionLocator locator)
 {
-    private const int BandCount = 16;
-    private const int HistoryCapacity = 1 << 15;
-
     public async Task<int> ExecuteAsync(
         KeyboardLayout layout,
         IFrameEffect effect,
@@ -45,19 +40,13 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
             }
 
             var storedEffect = await connection.ReadStoredEffectAsync(cancellationToken);
-            var transition = SilenceTransition.WithDefaults(RestingLighting.FrameFor(storedEffect, layout.Keys.Count));
-
-            var history = new SampleHistory(HistoryCapacity);
-            using var capture = new LoopbackCapture(history);
-            capture.DeviceStarted += deviceName => output.WriteLine($"Listening to: {deviceName}");
-            capture.Start();
-
-            var analysis = new LatestAudioAnalysis(history, BandCount, options.FramesPerSecond, options.Tuning);
-            using var clock = new HighResolutionFrameClock(options.FramesPerSecond);
-            var loop = new MusicRenderLoop(layout, effect, analysis.Analyze, new Dongle24GFrameSink(connection.Client), clock, transition)
+            using var session = new MusicSession(
+                layout, new Dongle24GFrameSink(connection.Client), RestingLighting.FrameFor(storedEffect, layout.Keys.Count), effect, options.FramesPerSecond)
             {
+                Tuning = options.Tuning,
                 Brightness = options.Brightness,
             };
+            session.DeviceStarted += deviceName => output.WriteLine($"Listening to: {deviceName}");
 
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             if (options.Duration is { } runTime)
@@ -67,7 +56,7 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
 
             output.WriteLine($"Effect '{effect.Name}' at {options.FramesPerSecond} FPS, sensitivity {options.Tuning.Sensitivity:0.##}, brightness {options.Brightness:P0}. " +
                 (options.Duration is null ? "Ctrl+C to stop." : $"Running for {options.Duration.Value.TotalSeconds:F0} s."));
-            var statistics = await Task.Factory.StartNew(() => loop.Run(stop.Token), TaskCreationOptions.LongRunning);
+            var statistics = await session.RunUntilCancelledAsync(stop.Token);
             output.WriteLine($"Stopped: {statistics}.");
             return 0;
         }
@@ -75,33 +64,6 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
         {
             output.WriteLine($"Failed: {exception.Message}");
             return 1;
-        }
-    }
-
-    /// <summary>Analyzes the newest audio window; rebuilds the analyzer when the capture sample rate changes.</summary>
-    private sealed class LatestAudioAnalysis(SampleHistory history, int bandCount, int updatesPerSecond, AnalyzerTuning tuning)
-    {
-        private AudioAnalyzer? analyzer;
-        private int analyzerSampleRate;
-        private float[] window = [];
-
-        public AudioFeatures Analyze(TimeSpan elapsed)
-        {
-            var sampleRate = history.SampleRate;
-            if (sampleRate == 0)
-            {
-                return AudioFeatures.Silence(bandCount);
-            }
-
-            if (analyzer is null || sampleRate != analyzerSampleRate)
-            {
-                analyzer = new AudioAnalyzer(sampleRate, bandCount, updatesPerSecond) { Tuning = tuning };
-                analyzerSampleRate = sampleRate;
-                window = new float[analyzer.WindowLength];
-            }
-
-            history.CopyLatest(window);
-            return analyzer.Analyze(window, elapsed);
         }
     }
 }
