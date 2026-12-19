@@ -54,7 +54,7 @@ public sealed class MoreMusicEffectsTests
             quiet = effect.Render(TestFrames.Context(TestFrames.Audio(new float[16])));
         }
 
-        Assert.InRange(onBeat.Count(color => color != RgbColor.Black), 1, 6);
+        Assert.InRange(onBeat.Count(color => color != RgbColor.Black), 1, 10);
         Assert.All(quiet, color => Assert.True(Brightness(color) < 0.1));
     }
 

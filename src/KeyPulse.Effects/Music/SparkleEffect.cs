@@ -8,8 +8,8 @@ namespace KeyPulse.Effects.Music;
 /// <param name="random">Source of randomness; pass a seeded one for repeatable output.</param>
 public sealed class SparkleEffect(Random random) : IFrameEffect
 {
-    private const double MaxSparksPerSecond = 60;
-    private const int SparksPerBeat = 6;
+    private const double MaxSparksPerSecond = 120;
+    private const int SparksPerBeat = 10;
     private const double SparkHue = 210;
     private static readonly TimeSpan SparkFade = TimeSpan.FromMilliseconds(350);
 
