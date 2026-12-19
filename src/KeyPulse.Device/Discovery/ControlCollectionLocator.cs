@@ -1,10 +1,13 @@
 using KeyPulse.Core.Devices;
 
-namespace KeyPulse.Cli.Commands;
+namespace KeyPulse.Device.Discovery;
 
-/// <summary>Finds the control collection of an attached AK820 for a given connection.</summary>
-internal sealed class ControlCollectionLocator(IHidCollectionEnumerator enumerator)
+/// <summary>Finds the control collection of an attached AK820 for a given connection. Enumerates only; opens nothing.</summary>
+public sealed class ControlCollectionLocator(IHidCollectionEnumerator enumerator)
 {
+    /// <summary>Looks for the keyboard on the given connection.</summary>
+    /// <param name="target">Cable or dongle.</param>
+    /// <returns>The detection with a control collection, or null when nothing suitable is attached.</returns>
     public ProtocolProfileDetection? Find(ConnectionTarget target)
     {
         var wantedProfile = target == ConnectionTarget.Wired

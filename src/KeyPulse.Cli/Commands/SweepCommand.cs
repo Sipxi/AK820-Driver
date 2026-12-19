@@ -2,6 +2,7 @@ using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 using KeyPulse.Device.Commands;
 using KeyPulse.Device.Logging;
+using KeyPulse.Device.Discovery;
 
 namespace KeyPulse.Cli.Commands;
 
@@ -20,7 +21,7 @@ internal sealed class SweepCommand(ControlCollectionLocator locator)
     {
         try
         {
-            using var connection = await LiveStreamConnection.TryOpenAsync(locator, packetLog, output, cancellationToken);
+            using var connection = await LiveStreamOpener.OpenAsync(locator, packetLog, output, cancellationToken);
             if (connection is null)
             {
                 return 1;

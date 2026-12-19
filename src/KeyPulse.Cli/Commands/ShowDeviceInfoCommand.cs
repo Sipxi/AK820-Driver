@@ -2,6 +2,7 @@ using KeyPulse.Device.Commands;
 using KeyPulse.Device.Logging;
 using KeyPulse.Device.Transport;
 using KeyPulse.Protocol.Safety;
+using KeyPulse.Device.Discovery;
 
 namespace KeyPulse.Cli.Commands;
 

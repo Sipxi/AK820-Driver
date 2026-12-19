@@ -7,6 +7,7 @@ using KeyPulse.Device.Commands;
 using KeyPulse.Device.Logging;
 using KeyPulse.Effects;
 using KeyPulse.Effects.Rendering;
+using KeyPulse.Device.Discovery;
 
 namespace KeyPulse.Cli.Commands;
 
@@ -37,14 +38,13 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
     {
         try
         {
-            using var connection = await LiveStreamConnection.TryOpenAsync(locator, packetLog, output, cancellationToken);
+            using var connection = await LiveStreamOpener.OpenAsync(locator, packetLog, output, cancellationToken);
             if (connection is null)
             {
                 return 1;
             }
 
-            var storedEffect = await new LedEffectWriter(connection.Client, new KeyboardQueries(connection.Client))
-                .ReadAsync(ResponsePolicy.Default, cancellationToken);
+            var storedEffect = await connection.ReadStoredEffectAsync(cancellationToken);
             var transition = SilenceTransition.WithDefaults(RestingLighting.FrameFor(storedEffect, layout.Keys.Count));
 
             var history = new SampleHistory(HistoryCapacity);
