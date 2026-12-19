@@ -21,7 +21,12 @@ high-quality, audio-reactive lighting.
 ## Why
 
 The official AJAZZ software is a web driver (WebHID) plus a separate Windows plugin for music
-mode. AK820-Driver aims to be a single native desktop app that:
+mode, and in practice it is unreliable: the web driver sometimes behaves erratically, and the
+music plugin may not start at all. On the AK820 Pro its 2.4 GHz music stream also waits for
+acknowledgements the firmware never sends, so it gives up after the first packet of every frame
+(details in [`docs/PROTOCOL_VERIFIED.md`](docs/PROTOCOL_VERIFIED.md)).
+
+AK820-Driver aims to be a single native desktop app that:
 
 - drives **per-key, audio-reactive lighting** from the system audio output (WASAPI loopback),
   with proper spectrum analysis, smoothing and beat detection;
