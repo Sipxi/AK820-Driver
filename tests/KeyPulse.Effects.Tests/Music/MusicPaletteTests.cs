@@ -51,4 +51,30 @@ public sealed class MusicPaletteTests
 
         Assert.All(frame.Where(color => color != RgbColor.Black), color => Assert.True(color.Red >= color.Green && color.Green >= color.Blue));
     }
+
+    [Fact]
+    public void Spectrum_bars_get_darker_as_the_background_gets_brighter()
+    {
+        var effect = new SpectrumColumnsEffect();
+        var fullBands = TestFrames.Audio(Enumerable.Repeat(1f, 16).ToArray());
+        var escape = TestFrames.AnsiLayout.IndexOf("Esc");
+
+        var withoutBackground = effect.Render(TestFrames.Context(fullBands) with { Palette = MusicPalette.Lofi, Background = 0 });
+        var withFullBackground = effect.Render(TestFrames.Context(fullBands) with { Palette = MusicPalette.Lofi, Background = 1 });
+
+        Assert.True(Luminance(withFullBackground[escape]) < Luminance(withoutBackground[escape]) / 2);
+    }
+
+    [Fact]
+    public void Spectrum_shows_the_background_where_there_is_no_bar()
+    {
+        var effect = new SpectrumColumnsEffect();
+        var context = TestFrames.Context(TestFrames.Audio(new float[16])) with { Palette = MusicPalette.Lofi, Background = 0.5 };
+
+        var frame = effect.Render(context);
+
+        Assert.All(frame, color => Assert.Equal(context.BackgroundGlow, color));
+    }
+
+    private static double Luminance(RgbColor color) => 0.299 * color.Red + 0.587 * color.Green + 0.114 * color.Blue;
 }

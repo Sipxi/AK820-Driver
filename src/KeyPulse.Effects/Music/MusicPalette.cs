@@ -21,11 +21,11 @@ public sealed record MusicPalette(string Name, string Title, IReadOnlyList<RgbCo
         CyclesThroughRainbow: true,
         Background: new RgbColor(0x30, 0x50, 0xFF));
 
-    /// <summary>Warm and calm: deep amber through orange to peach cream.</summary>
+    /// <summary>Warm and calm: dark ember through deep amber and orange to peach cream.</summary>
     public static MusicPalette Lofi { get; } = new(
         "lofi",
         "Lo-fi",
-        [new(0x8A, 0x2A, 0x08), new(0xD9, 0x54, 0x1A), new(0xFF, 0x8A, 0x2E), new(0xFF, 0xC0, 0x7A)],
+        [new(0x4A, 0x14, 0x02), new(0x8A, 0x2A, 0x08), new(0xD9, 0x54, 0x1A), new(0xFF, 0x8A, 0x2E), new(0xFF, 0xC0, 0x7A)],
         CyclesThroughRainbow: false,
         Background: new RgbColor(0xFF, 0x5A, 0x10));
 
@@ -45,7 +45,7 @@ public sealed record MusicPalette(string Name, string Title, IReadOnlyList<RgbCo
         var position = Math.Clamp(level, 0, 1) * (Gradient.Count - 1);
         var lower = (int)Math.Floor(position);
         var upper = Math.Min(lower + 1, Gradient.Count - 1);
-        return Mix(Gradient[lower], Gradient[upper], position - lower);
+        return RgbColor.Mix(Gradient[lower], Gradient[upper], position - lower);
     }
 
     /// <summary>Color for time-based cycling, such as the bass pulse drifting or ripples changing color.</summary>
@@ -68,9 +68,4 @@ public sealed record MusicPalette(string Name, string Title, IReadOnlyList<RgbCo
     public RgbColor Spark(double intensity) => CyclesThroughRainbow
         ? RgbColor.FromHsv(210, 1 - intensity * 0.8, intensity)
         : AtLevel(intensity).Scale(intensity);
-
-    private static RgbColor Mix(RgbColor from, RgbColor to, double weight) => new(
-        (byte)Math.Round(from.Red + (to.Red - from.Red) * weight),
-        (byte)Math.Round(from.Green + (to.Green - from.Green) * weight),
-        (byte)Math.Round(from.Blue + (to.Blue - from.Blue) * weight));
 }

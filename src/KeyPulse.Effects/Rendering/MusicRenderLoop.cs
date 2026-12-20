@@ -79,7 +79,9 @@ public sealed class MusicRenderLoop(
 
             frameTimer.Restart();
             var audio = analyzeLatestAudio(elapsed);
-            var effectFrame = audio.IsSilent ? null : Dimmed(WithBackground(Effect.Render(new EffectFrameContext(layout, audio, now, elapsed, Palette))));
+            var currentEffect = Effect;
+            var context = new EffectFrameContext(layout, audio, now, elapsed, Palette, Background);
+            var effectFrame = audio.IsSilent ? null : Dimmed(WithBackground(currentEffect.Render(context), currentEffect));
             statistics.SilentFrames += audio.IsSilent ? 1 : 0;
 
             var frame = transition.NextFrame(effectFrame, elapsed);
@@ -96,10 +98,10 @@ public sealed class MusicRenderLoop(
         return statistics;
     }
 
-    private RgbColor[] WithBackground(RgbColor[] frame)
+    private RgbColor[] WithBackground(RgbColor[] frame, IFrameEffect drawnBy)
     {
         var level = Background;
-        if (level <= 0)
+        if (level <= 0 || drawnBy is IDrawsOwnBackground)
         {
             return frame;
         }
