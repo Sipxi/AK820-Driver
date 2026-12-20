@@ -22,7 +22,7 @@ public sealed class SettingsStoreTests : IDisposable
         {
             Theme = "Light",
             StartWithWindows = true,
-            Music = MusicSettings.Default with { Enabled = true, Effect = "ripple", Sensitivity = 1.75, FramesPerSecond = 60 },
+            Music = MusicSettings.Default with { Enabled = true, Effect = "ripple", Sensitivity = 1.75, FramesPerSecond = 60, Palette = "lofi", Background = 0.4 },
         };
 
         store.Save(settings);

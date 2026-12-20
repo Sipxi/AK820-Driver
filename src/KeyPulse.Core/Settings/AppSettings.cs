@@ -18,8 +18,18 @@ public sealed record AppSettings(string Theme, bool StartWithWindows, bool Start
 /// <param name="ReleaseMilliseconds">How long lights take to fall back.</param>
 /// <param name="Brightness">Effect brightness, 0..1.</param>
 /// <param name="FramesPerSecond">Render rate.</param>
-public sealed record MusicSettings(bool Enabled, string Effect, double Sensitivity, double ReleaseMilliseconds, double Brightness, int FramesPerSecond)
+/// <param name="Palette">Name of the color palette.</param>
+/// <param name="Background">Background glow, 0..1.</param>
+public sealed record MusicSettings(
+    bool Enabled,
+    string Effect,
+    double Sensitivity,
+    double ReleaseMilliseconds,
+    double Brightness,
+    int FramesPerSecond,
+    string Palette = "classic",
+    double Background = 0)
 {
-    /// <summary>Music off, spectrum effect, neutral tuning, 30 FPS.</summary>
+    /// <summary>Music off, spectrum effect, neutral tuning, 30 FPS, classic colors, no background.</summary>
     public static MusicSettings Default { get; } = new(false, "spectrum", 1, 180, 1, 30);
 }
