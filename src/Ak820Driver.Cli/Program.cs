@@ -43,9 +43,6 @@ const int MaxSweepFramesPerSecond = 60;
 const int DefaultSweepSeconds = 5;
 const int DefaultMusicFramesPerSecond = 30;
 const int MaxMusicSeconds = 3600;
-const int DefaultCalibrationLevelPercent = 15;
-const int DefaultCalibrationSeconds = 60;
-const int MaxCalibrationSeconds = 600;
 string[] deviceOptions = ["--dongle", "--debug"];
 string[] effectSetOptions = ["--dongle", "--debug", "--color", "--brightness", "--speed"];
 
@@ -69,46 +66,8 @@ return arguments switch
         await SweepAsync(),
     { CommandName: "music", Positionals: [] } when arguments.UsesOnly("--effect", "--fps", "--seconds", "--sensitivity", "--brightness", "--dongle", "--debug") =>
         await MusicAsync(),
-    { CommandName: "calibrate", Positionals: [] } when arguments.UsesOnly("--channel", "--red-gamma", "--level", "--seconds", "--dongle", "--debug") =>
-        await CalibrateAsync(),
     _ => PrintUsage(Console.Error),
 };
-
-async Task<int> CalibrateAsync()
-{
-    if (!arguments.Flags.Contains("--dongle"))
-    {
-        Console.Out.WriteLine("Only the 2.4G stream is implemented: pass --dongle.");
-        return 2;
-    }
-
-    var channelName = arguments.Values.GetValueOrDefault("--channel", "red");
-    if (channelName is not ("red" or "blue"))
-    {
-        Console.Out.WriteLine($"--channel expects red or blue, got '{channelName}'.");
-        return 2;
-    }
-
-    var redGamma = 1.0;
-    if (arguments.Values.TryGetValue("--red-gamma", out var redGammaText)
-        && (!double.TryParse(redGammaText, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out redGamma)
-            || redGamma is not (>= 0.1 and <= 1)))
-    {
-        Console.Out.WriteLine($"--red-gamma expects 0.1-1, got '{redGammaText}'.");
-        return 2;
-    }
-
-    if (!TryReadNumber("--level", 5, 100, DefaultCalibrationLevelPercent, out var levelPercent)
-        || !TryReadNumber("--seconds", 1, MaxCalibrationSeconds, DefaultCalibrationSeconds, out var seconds))
-    {
-        return 2;
-    }
-
-    var channel = channelName == "red" ? CalibrationChannel.Red : CalibrationChannel.Blue;
-    var options = new CalibrationOptions(channel, redGamma, levelPercent / 100.0, TimeSpan.FromSeconds(seconds));
-    return await new CalibrateCommand(locator).ExecuteAsync(
-        KnownLayouts.Ak820ProAnsi, options, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
-}
 
 async Task<int> MusicAsync()
 {
@@ -322,8 +281,6 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("  ak820 music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4] [--brightness 1-100]");
     output.WriteLine("              [--fps 30] [--seconds N] [--debug]");
     output.WriteLine("                                    Light the keyboard to what the PC plays. Ctrl+C stops.");
-    output.WriteLine("  ak820 calibrate --dongle [--channel red|blue] [--red-gamma 0.1-1] [--level 5-100] [--seconds 60] [--debug]");
-    output.WriteLine("                                    Compare corrections for dim colors, one per number key. Writes no settings.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\AK820ProDriver\\logs\\packets.log");
