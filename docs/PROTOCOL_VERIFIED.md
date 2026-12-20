@@ -258,3 +258,15 @@ Conclusions:
 - Keyboard did: the screen clock showed 12:34, then the real time again after the third send.
 - Conclusion: the clock can be set over the dongle; no cable needed. Whether it survives a power-off
   was not checked.
+
+## SET_TFT_USER_ANIMATION (0x50): still picture over the cable
+- Date: 2026-12-20
+- Connection: USB cable, firmware 1.20, TFT upload collection 0xFF67 (4104-byte output reports)
+- Tool: `ak820 screen test-pattern --debug`; device info read first (byte order 0, 132 frames max)
+- Sent: 9 reports `AA 50 idx 00 09 00 50 06` + 4096 content bytes. Content = 256-byte header
+  (`01 00`, then `FF`) + one 128x128 RGB565 frame, low byte first.
+- Received: one `55 41 idx 00 09 00 50 06 …` per report, about 105 ms each; the last one took about 700 ms.
+- Keyboard did: showed red top-left, green top-right, blue bottom-left, white bottom-right and a black
+  arrow pointing up. Byte order, orientation and header layout are right.
+- Conclusion: still pictures upload over the cable. The old picture is replaced and cannot be read back.
+  Frame delays (2 ms unit) are not checked yet.
