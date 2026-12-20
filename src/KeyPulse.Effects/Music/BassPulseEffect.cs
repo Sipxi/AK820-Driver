@@ -36,9 +36,14 @@ public sealed class BassPulseEffect : IFrameEffect
         }
 
         var brightness = audio.IsSilent ? 0 : Math.Max(MinimumBrightness, Math.Max(audio.Bass, flash));
-        var color = RgbColor.FromHsv(hue, 1 - 0.4 * flash, brightness);
+        var color = Whiten(context.Colors.AtPhase(hue), 0.4 * flash).Scale(brightness);
         return Enumerable.Repeat(color, context.Layout.Keys.Count).ToArray();
     }
+
+    private static RgbColor Whiten(RgbColor color, double amount) => new(
+        (byte)Math.Round(color.Red + (255 - color.Red) * amount),
+        (byte)Math.Round(color.Green + (255 - color.Green) * amount),
+        (byte)Math.Round(color.Blue + (255 - color.Blue) * amount));
 
     private static double Highs(IReadOnlyList<float> bands) =>
         bands.Count == 0 ? 0 : bands.Skip(bands.Count * 2 / 3).DefaultIfEmpty(0).Average();

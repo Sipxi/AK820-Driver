@@ -52,7 +52,7 @@ public sealed class BeatRippleEffect : IFrameEffect
             }
         }
 
-        return RgbColor.FromHsv(hue, 1, Math.Max(brightest, context.Audio.Bass * BassGlow));
+        return context.Colors.AtPhase(hue).Scale(Math.Max(brightest, context.Audio.Bass * BassGlow));
     }
 
     private static double Distance(int column, int row, int originColumn, int originRow) =>

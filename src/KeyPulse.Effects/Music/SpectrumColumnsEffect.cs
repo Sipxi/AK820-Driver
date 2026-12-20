@@ -5,13 +5,10 @@ namespace KeyPulse.Effects.Music;
 
 /// <summary>
 /// Spectrum analyzer across the board: each key column is a frequency band, bass on the left,
-/// and the bar grows from the bottom row upward, green at the bottom to red at the top.
+/// and the bar grows from the bottom row upward, low end of the palette at the bottom.
 /// </summary>
 public sealed class SpectrumColumnsEffect : IFrameEffect
 {
-    private const double BottomHue = 120;
-    private const double TopHue = 0;
-
     /// <inheritdoc />
     public string Name => "spectrum";
 
@@ -24,16 +21,15 @@ public sealed class SpectrumColumnsEffect : IFrameEffect
         var rowCount = keys.Max(key => key.Row) + 1;
         var bands = context.Audio.Bands;
 
-        return keys.Select(key => ColorOf(key, BandValueForColumn(bands, key.Column, columnCount), rowCount)).ToArray();
+        return keys.Select(key => ColorOf(key, BandValueForColumn(bands, key.Column, columnCount), rowCount, context.Colors)).ToArray();
     }
 
-    private static RgbColor ColorOf(LayoutKey key, double bandValue, int rowCount)
+    private static RgbColor ColorOf(LayoutKey key, double bandValue, int rowCount, MusicPalette palette)
     {
         var rowFromBottom = rowCount - 1 - key.Row;
         var barHeight = bandValue * rowCount;
         var fill = Math.Clamp(barHeight - rowFromBottom, 0, 1);
-        var hue = BottomHue + (TopHue - BottomHue) * rowFromBottom / Math.Max(1, rowCount - 1);
-        return RgbColor.FromHsv(hue, 1, fill);
+        return palette.AtLevel((double)rowFromBottom / Math.Max(1, rowCount - 1)).Scale(fill);
     }
 
     private static double BandValueForColumn(IReadOnlyList<float> bands, int column, int columnCount)

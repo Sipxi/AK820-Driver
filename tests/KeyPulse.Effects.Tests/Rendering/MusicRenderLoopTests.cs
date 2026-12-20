@@ -46,6 +46,22 @@ public sealed class MusicRenderLoopTests
         Assert.All(sink.Frames.Single(), color => Assert.Equal(RgbColor.Black, color));
     }
 
+    [Fact]
+    public void Background_lights_keys_the_effect_leaves_dark()
+    {
+        var sink = new RecordingSink();
+        var quietBands = TestFrames.Audio(new float[16]);
+        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new SpectrumColumnsEffect(), _ => quietBands, sink, new CountingClock(ticks: 1), Instant())
+        {
+            Palette = MusicPalette.Lofi,
+            Background = 0.5,
+        };
+
+        loop.Run(CancellationToken.None);
+
+        Assert.All(sink.Frames.Single(), color => Assert.Equal(MusicPalette.Lofi.Background.Scale(0.5), color));
+    }
+
     private static SilenceTransition Instant() =>
         new(new RgbColor[TestFrames.AnsiLayout.Keys.Count], TimeSpan.Zero, TimeSpan.Zero);
 

@@ -10,7 +10,6 @@ public sealed class SparkleEffect(Random random) : IFrameEffect
 {
     private const double MaxSparksPerSecond = 120;
     private const int SparksPerBeat = 10;
-    private const double SparkHue = 210;
     private static readonly TimeSpan SparkFade = TimeSpan.FromMilliseconds(350);
 
     private double[] intensities = [];
@@ -43,8 +42,8 @@ public sealed class SparkleEffect(Random random) : IFrameEffect
             intensities[random.Next(keyCount)] = 1;
         }
 
-        // Fresh sparks are white-hot and cool to blue as they fade.
-        return intensities.Select(intensity => RgbColor.FromHsv(SparkHue, 1 - intensity * 0.8, intensity)).ToArray();
+        var palette = context.Colors;
+        return intensities.Select(palette.Spark).ToArray();
     }
 
     private void FadeAll(TimeSpan elapsed)

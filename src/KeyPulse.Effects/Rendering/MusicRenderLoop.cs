@@ -2,6 +2,7 @@ using System.Diagnostics;
 using KeyPulse.Core.Audio;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
+using KeyPulse.Effects.Music;
 
 namespace KeyPulse.Effects.Rendering;
 
@@ -25,10 +26,26 @@ public sealed class MusicRenderLoop(
     SilenceTransition transition)
 {
     private double brightness = 1;
+    private double background;
     private IFrameEffect currentEffect = effect;
+    private MusicPalette palette = MusicPalette.Classic;
 
     /// <summary>Raised on the render thread after each tick with what was sent (null when nothing) and the audio.</summary>
     public event Action<RgbColor[]?, AudioFeatures>? FrameRendered;
+
+    /// <summary>Colors the effects draw with; safe to replace from another thread.</summary>
+    public MusicPalette Palette
+    {
+        get => Volatile.Read(ref palette);
+        set => Volatile.Write(ref palette, value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    /// <summary>Glow of keys the effect leaves dark, 0..1, in the palette's background color.</summary>
+    public double Background
+    {
+        get => Volatile.Read(ref background);
+        set => Volatile.Write(ref background, Math.Clamp(value, 0, 1));
+    }
 
     /// <summary>The effect being drawn; safe to replace from another thread.</summary>
     public IFrameEffect Effect
@@ -62,7 +79,7 @@ public sealed class MusicRenderLoop(
 
             frameTimer.Restart();
             var audio = analyzeLatestAudio(elapsed);
-            var effectFrame = audio.IsSilent ? null : Dimmed(Effect.Render(new EffectFrameContext(layout, audio, now, elapsed)));
+            var effectFrame = audio.IsSilent ? null : Dimmed(WithBackground(Effect.Render(new EffectFrameContext(layout, audio, now, elapsed, Palette))));
             statistics.SilentFrames += audio.IsSilent ? 1 : 0;
 
             var frame = transition.NextFrame(effectFrame, elapsed);
@@ -77,6 +94,19 @@ public sealed class MusicRenderLoop(
 
         statistics.Duration = sinceStart.Elapsed;
         return statistics;
+    }
+
+    private RgbColor[] WithBackground(RgbColor[] frame)
+    {
+        var level = Background;
+        if (level <= 0)
+        {
+            return frame;
+        }
+
+        var glow = Palette.Background.Scale(level);
+        return Array.ConvertAll(frame, color => new RgbColor(
+            Math.Max(color.Red, glow.Red), Math.Max(color.Green, glow.Green), Math.Max(color.Blue, glow.Blue)));
     }
 
     private RgbColor[] Dimmed(RgbColor[] frame)

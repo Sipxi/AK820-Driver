@@ -3,6 +3,7 @@ using KeyPulse.Audio.Capture;
 using KeyPulse.Core.Audio;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
+using KeyPulse.Effects.Music;
 
 namespace KeyPulse.Effects.Rendering;
 
@@ -71,6 +72,20 @@ public sealed class MusicSession : IDisposable
     {
         get => transition.RestingFrame;
         set => transition.RestingFrame = value;
+    }
+
+    /// <summary>Colors the effects draw with.</summary>
+    public MusicPalette Palette
+    {
+        get => loop.Palette;
+        set => loop.Palette = value;
+    }
+
+    /// <summary>Glow of keys the effect leaves dark, 0..1.</summary>
+    public double Background
+    {
+        get => loop.Background;
+        set => loop.Background = value;
     }
 
     /// <summary>Effect brightness, 0..1.</summary>

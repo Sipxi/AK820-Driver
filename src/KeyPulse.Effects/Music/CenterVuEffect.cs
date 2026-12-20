@@ -3,14 +3,11 @@ using KeyPulse.Core.Lighting;
 namespace KeyPulse.Effects.Music;
 
 /// <summary>
-/// A level meter that grows from the middle of the board outward: green in the center, yellow,
-/// then red at the edges when the music peaks.
+/// A level meter that grows from the middle of the board outward, the palette's low end in the
+/// center and its high end at the edges when the music peaks.
 /// </summary>
 public sealed class CenterVuEffect : IFrameEffect
 {
-    private const double CenterHue = 120;
-    private const double EdgeHue = 0;
-
     /// <inheritdoc />
     public string Name => "vu";
 
@@ -27,8 +24,7 @@ public sealed class CenterVuEffect : IFrameEffect
         {
             var distance = Math.Abs(key.Column - center);
             var fill = Math.Clamp(reach - distance, 0, 1);
-            var hue = CenterHue + (EdgeHue - CenterHue) * distance / Math.Max(1, center);
-            return RgbColor.FromHsv(hue, 1, fill);
+            return context.Colors.AtLevel(distance / Math.Max(1, center)).Scale(fill);
         }).ToArray();
     }
 }
