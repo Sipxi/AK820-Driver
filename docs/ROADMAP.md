@@ -63,7 +63,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       on-screen keyboard showing the current frame. Lighting page still open (Phase 5).
 - [x] Tray icon: on/off, quick mode switch, quit. Start minimized / autostart option.
 - [x] Settings persistence (JSON in `%APPDATA%/AK820ProDriver/`).
-- [ ] Global hotkeys (e.g. toggle music mode).
+- [x] Global hotkeys: music on/off, next effect, palette, brightness; configurable on the Settings page.
 - [x] Auto-reconnect when the dongle sleeps / keyboard wakes (polling; the notify opcodes are not used yet) (`GET_24G_DISCONNECT_NOTIFY`,
       `GET_DEVICE_NOTIFY`).
 - [x] UI vibe: cozy lofi / coffee-pastel palette, rounded, calm. Dark roast by default, latte light theme.
