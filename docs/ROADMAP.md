@@ -1,4 +1,4 @@
-# Roadmap — KeyPulse
+# Roadmap — AK820 Pro Driver
 
 Each phase ends with: working code, tests green, a short demo, a commit, and notes in
 `docs/PROTOCOL_VERIFIED.md`.
@@ -14,7 +14,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [x] Download `Music.exe` and figure out what it is: an Inno Setup installer (`docs/MUSIC_EXE.md`).
 - [ ] Unpack the installer with innoextract and analyse the plugin binary (optional, low priority).
 - [x] Create the solution skeleton (projects listed in the README), CI-free local build, xUnit set up.
-- [x] `KeyPulse.Cli list`: enumerate HID devices with VID 0x0C45, print collections and the
+- [x] `Ak820Driver.Cli list`: enumerate HID devices with VID 0x0C45, print collections and the
       detected protocol profile.
 
 ## Phase 1: Safe talking (read-only)
@@ -24,7 +24,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       download, factory reset, calibration).
 - [x] `GET_DEVICE_INFO` → print all fields. Test on dongle AND wired USB.
 - [x] Read-only dumps: game mode, LED effect, custom LED data, key matrix, Fn matrix, default Fn
-      matrix, macros → JSON backups in `%APPDATA%/KeyPulse/backups/`. All-lights RGB left out: its
+      matrix, macros → JSON backups in `%APPDATA%/AK820ProDriver/backups/`. All-lights RGB left out: its
       request carries LED data and its side effects are unknown.
 - [x] Decide the firmware family / music version from real data: web protocol, music v2,
       lightingVersion 1, firmware 1.20.
@@ -40,7 +40,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       ↔ physical position (x, y in key units) for nice spatial effects.
 
 ## Phase 3: Music rhythm (the main goal)
-- [x] `KeyPulse.Audio`: WASAPI loopback capture of the default output device, follow device changes
+- [x] `Ak820Driver.Audio`: WASAPI loopback capture of the default output device, follow device changes
       (headphones ↔ speakers) automatically.
 - [x] Analyzer: FFT (2048, Hann window), log-spaced bands (configurable, e.g. 16 / 21 / 32),
       per-band attack/decay smoothing, adaptive gain, noise gate, silence detection.
@@ -62,7 +62,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [x] Avalonia UI: device status (connection, battery), music page with live spectrum preview,
       on-screen keyboard showing the current frame. Lighting page still open (Phase 5).
 - [x] Tray icon: on/off, quick mode switch, quit. Start minimized / autostart option.
-- [x] Settings persistence (JSON in `%APPDATA%/KeyPulse/`).
+- [x] Settings persistence (JSON in `%APPDATA%/AK820ProDriver/`).
 - [ ] Global hotkeys (e.g. toggle music mode).
 - [x] Auto-reconnect when the dongle sleeps / keyboard wakes (polling; the notify opcodes are not used yet) (`GET_24G_DISCONNECT_NOTIFY`,
       `GET_DEVICE_NOTIFY`).
@@ -90,7 +90,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] **Pomodoro / timer** shown on the keys and TFT.
 - [ ] **Notifications flash** (optional): pulse a key on new notification.
 - [ ] **Screen ambient**: average screen color → keyboard (like Ambilight).
-- [ ] **CLI** for scripting: `keypulse effect set ...`, `keypulse music on`, etc.
+- [ ] **CLI** for scripting: `ak820 effect set ...`, `ak820 music on`, etc.
 - [ ] **OpenRGB SDK server** compatibility (expose the board so other RGB apps can drive it).
 - [ ] Effect presets import/export (share JSON).
 

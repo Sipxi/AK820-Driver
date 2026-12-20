@@ -48,7 +48,7 @@ product 70 has exactly the same keyList as wired `0x880D`. The old wired PIDs (`
 So RESEARCH_NOTES §7.1 ("the AK820 Pro uses `musicV1`") is **probably WRONG for our board**. If it is
 a v2 board, the official driver streams **per-key RGB from the host**: on 2.4G through `0x3C`
 (RGB565 BE, only when `reportCount == 64 && lightingVersion == 1`), on USB through `0x32`. That is the
-best case for KeyPulse. First `GET_DEVICE_INFO` (Phase 1) settles it: we need `manufacturer`,
+best case for AK820 Pro Driver. First `GET_DEVICE_INFO` (Phase 1) settles it: we need `manufacturer`,
 `product`, `lightingVersion`, `frameVersion`.
 
 Raw layouts are in `layouts/raw-driver-configs/` ([JS]).
@@ -89,7 +89,7 @@ Raw layouts are in `layouts/raw-driver-configs/` ([JS]).
 
 | Topic | Ours | Theirs | Resolution |
 |---|---|---|---|
-| Wired PID of AK820 Pro | 0x800A / 0x8049 | 0x8009 / 0x800A | Both exist. Ours is likely 0x880D–0x8812 (see §2). `keypulse list` with cable decides. |
+| Wired PID of AK820 Pro | 0x800A / 0x8049 | 0x8009 / 0x800A | Both exist. Ours is likely 0x880D–0x8812 (see §2). `ak820 list` with cable decides. |
 | 0xFEFE | — | Bluetooth (modder) vs "2.4G Dongle" (web driver) | Unresolved; irrelevant until BT. |
 | "Factory reset" | opcode 15 | family B has no reset opcode; driver re-sends defaults | Keep 15 forbidden. |
 | Brightness range | 1–6 | 0–5 on wire | Verify with GET_LED_EFFECT in Phase 1. |

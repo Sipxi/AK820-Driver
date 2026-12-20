@@ -1,6 +1,6 @@
-# AK820-Driver
+# AK820 Pro Driver
 
-An open-source Windows driver replacement for the **AJAZZ AK820 Pro** keyboard, built around
+An unofficial, open-source Windows driver replacement for the **AJAZZ AK820 Pro** keyboard, built around
 high-quality, audio-reactive lighting.
 
 > **Status: early development.** Audio-reactive lighting and the keyboard's own lighting work over
@@ -31,7 +31,7 @@ music plugin may not start at all. On the AK820 Pro its 2.4 GHz music stream als
 acknowledgements the firmware never sends, so it gives up after the first packet of every frame
 (details in [`docs/PROTOCOL_VERIFIED.md`](docs/PROTOCOL_VERIFIED.md)).
 
-AK820-Driver aims to be a single native desktop app that:
+AK820 Pro Driver aims to be a single native desktop app that:
 
 - drives **per-key, audio-reactive lighting** from the system audio output (WASAPI loopback),
   with proper spectrum analysis, smoothing and beat detection;
@@ -68,12 +68,15 @@ The app never updates firmware. Use it at your own risk; see the license.
 
 ## Installing
 
-Download `KeyPulse.exe` from the [releases page](https://github.com/Sipxi/AK820-Driver/releases)
+Download `AK820ProDriver.exe` from the [releases page](https://github.com/Sipxi/AK820-Driver/releases)
 (or build it, see below) and put it anywhere,
-for example `%LOCALAPPDATA%\Programs\KeyPulse`. It is a single self-contained executable; no
-.NET installation is needed. Settings, logs and backups live in `%APPDATA%\KeyPulse`.
+for example `%LOCALAPPDATA%\Programs\AK820ProDriver`. It is a single self-contained executable; no
+.NET installation is needed. Settings, logs and backups live in `%APPDATA%\AK820ProDriver`.
 
-Close the official web driver before using KeyPulse, so the two do not talk to the keyboard at
+Version 0.1.0 was called KeyPulse (`KeyPulse.exe`). On first start the app copies its settings and backups from
+`%APPDATA%\KeyPulse`; the old folder is left in place and can be deleted afterwards.
+
+Close the official web driver before using the app, so the two do not talk to the keyboard at
 the same time.
 
 ## Building
@@ -92,38 +95,36 @@ dotnet test
 
 ```powershell
 # List HID collections of the keyboard / dongle (sends nothing)
-dotnet run --project src/KeyPulse.Cli -- list [--all]
+dotnet run --project src/Ak820Driver.Cli -- list [--all]
 
 # Read device info: firmware, model, lighting version (one read-only query)
-dotnet run --project src/KeyPulse.Cli -- info [--dongle] [--debug]
+dotnet run --project src/Ak820Driver.Cli -- info [--dongle] [--debug]
 
-# Back up every stored setting to %APPDATA%\KeyPulse\backups (read-only)
-dotnet run --project src/KeyPulse.Cli -- backup [--dongle] [--debug]
+# Back up every stored setting to %APPDATA%\AK820ProDriver\backups (read-only)
+dotnet run --project src/Ak820Driver.Cli -- backup [--dongle] [--debug]
 
 # Change or restore the keyboard's own LED effect (backs up first, then verifies)
-dotnet run --project src/KeyPulse.Cli -- effect set --color FF4D00 [--brightness 1-6] [--speed 1-6] [--dongle]
-dotnet run --project src/KeyPulse.Cli -- effect restore <backup.json> [--dongle]
+dotnet run --project src/Ak820Driver.Cli -- effect set --color FF4D00 [--brightness 1-6] [--speed 1-6] [--dongle]
+dotnet run --project src/Ak820Driver.Cli -- effect restore <backup.json> [--dongle]
 
 # Music mode without the app
-dotnet run --project src/KeyPulse.Cli -- music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4]
+dotnet run --project src/Ak820Driver.Cli -- music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4]
 ```
 
-`--debug` logs every packet to `%APPDATA%\KeyPulse\logs\packets.log`. Run the CLI without
+`--debug` logs every packet to `%APPDATA%\AK820ProDriver\logs\packets.log`. Run the CLI without
 arguments for the full list, including live stream test patterns.
 
 ## Project structure
 
-The code uses the internal name **KeyPulse** for its assemblies and namespaces.
-
 ```
 src/
-  KeyPulse.Core/       domain types: devices, colors, layouts, frames
-  KeyPulse.Protocol/   pure packet encoding/decoding and the opcode safety policy (no I/O)
-  KeyPulse.Device/     HID transport (HidSharp), device discovery, backups, live stream
-  KeyPulse.Audio/      loopback capture and spectrum analysis
-  KeyPulse.Effects/    music effects, render loop and music session
-  KeyPulse.App/        Avalonia desktop app and tray
-  KeyPulse.Cli/        diagnostics CLI
+  Ak820Driver.Core/       domain types: devices, colors, layouts, frames
+  Ak820Driver.Protocol/   pure packet encoding/decoding and the opcode safety policy (no I/O)
+  Ak820Driver.Device/     HID transport (HidSharp), device discovery, backups, live stream
+  Ak820Driver.Audio/      loopback capture and spectrum analysis
+  Ak820Driver.Effects/    music effects, render loop and music session
+  Ak820Driver.App/        Avalonia desktop app and tray
+  Ak820Driver.Cli/        diagnostics CLI
 tests/                 xUnit tests
 docs/                  protocol research, roadmap, verified findings
 layouts/               key layouts extracted from the official driver configs
@@ -150,7 +151,7 @@ Protocol research builds on the work of these MIT-licensed community projects:
 
 ## Disclaimer
 
-AK820-Driver is an independent project. It is not affiliated with, endorsed by or supported by AJAZZ.
+AK820 Pro Driver is an unofficial, independent project. It is not affiliated with, endorsed by or supported by AJAZZ.
 "AJAZZ" and "AK820" are trademarks of their respective owners.
 
 ## License

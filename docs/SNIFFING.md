@@ -30,5 +30,5 @@ record, just noise for now.
 - `File → Export Packet Dissections → As JSON` or use `tshark`:
   `tshark -r music_v1.pcapng -Y usbhid.data -T fields -e frame.time_relative -e usbhid.data > music_v1.tsv`
 - Put the exported files into `captures/` (git-ignored if large) and decode them with a small
-  parser in `KeyPulse.Cli` (`keypulse decode captures/music_v1.tsv`) that pretty-prints packets
+  parser in `Ak820Driver.Cli` (`ak820 decode captures/music_v1.tsv`) that pretty-prints packets
   using our protocol decoder. If our decoder can't explain a packet, that's a finding.
