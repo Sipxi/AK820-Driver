@@ -26,14 +26,16 @@ public sealed class DarkOnPressEffectTests
 
         effect.OnKeyPressed(position);
         var pressed = effect.Render(TestFrames.Context(TestFrames.Audio([])));
+        var stillDark = effect.Render(TestFrames.Context(TestFrames.Audio([])));
         var recovered = pressed;
-        for (var frame = 0; frame < 30; frame++)
+        for (var frame = 0; frame < 60; frame++)
         {
             recovered = effect.Render(TestFrames.Context(TestFrames.Audio([])));
         }
 
         Assert.Equal(RgbColor.Black, pressed[position]);
-        Assert.Equal(Orange, pressed[TestFrames.AnsiLayout.IndexOf("S")]);
+        Assert.Equal(RgbColor.Black, stillDark[position]);
+        Assert.Equal(Orange, pressed[TestFrames.AnsiLayout.IndexOf("L")]);
         Assert.Equal(Orange, recovered[position]);
     }
 
@@ -46,5 +48,23 @@ public sealed class DarkOnPressEffectTests
         effect.OnKeyPressed(500);
 
         Assert.All(effect.Render(TestFrames.Context(TestFrames.Audio([]))), color => Assert.Equal(Orange, color));
+    }
+
+    [Fact]
+    public void Neighbours_dim_less_than_the_pressed_key()
+    {
+        var effect = new DarkOnPressEffect { Color = Orange };
+        var layout = TestFrames.AnsiLayout;
+        effect.Render(TestFrames.Context(TestFrames.Audio([])));
+
+        effect.OnKeyPressed(layout.IndexOf("D"));
+        var frame = effect.Render(TestFrames.Context(TestFrames.Audio([])));
+
+        var pressed = frame[layout.IndexOf("D")];
+        var neighbour = frame[layout.IndexOf("F")];
+        var farAway = frame[layout.IndexOf("PgDn")];
+        Assert.Equal(RgbColor.Black, pressed);
+        Assert.InRange(neighbour.Red, 1, Orange.Red - 1);
+        Assert.Equal(Orange, farAway);
     }
 }

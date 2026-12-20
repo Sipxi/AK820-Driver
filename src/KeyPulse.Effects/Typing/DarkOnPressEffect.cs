@@ -1,18 +1,26 @@
 using System.Collections.Concurrent;
+using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 
 namespace KeyPulse.Effects.Typing;
 
 /// <summary>
-/// Every key glows in one color; a pressed key goes dark and fades back in. The firmware lists this
-/// mode but does nothing with it on firmware 1.20, so KeyPulse draws it over the live stream.
+/// Every key glows in one color; a pressed key goes dark and fades back in, and its neighbours dim a
+/// little less the further away they are. The firmware lists a dark-on-press mode but does nothing
+/// with it on firmware 1.20, so KeyPulse draws it over the live stream.
 /// </summary>
 public sealed class DarkOnPressEffect : IKeyReactiveEffect
 {
-    private static readonly TimeSpan Recovery = TimeSpan.FromMilliseconds(700);
+    // LEDs look nearly full brightness at a quarter of their power, so a key must stay fully dark for
+    // a moment and come back on a steep curve, or the press is hard to see (checked on the keyboard).
+    private static readonly TimeSpan DarkHold = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan Recovery = TimeSpan.FromMilliseconds(1300);
+    private const double RecoveryCurveExponent = 3;
+    private const double NeighbourRadius = 3.0;
+    private const double NeighbourDepth = 0.9;
 
     private readonly ConcurrentQueue<int> pendingPresses = new();
-    private double[] lightLevels = [];
+    private KeyDimming[] dimming = [];
     private RgbColor color = new(0xFF, 0x4D, 0x00);
 
     /// <inheritdoc />
@@ -32,30 +40,63 @@ public sealed class DarkOnPressEffect : IKeyReactiveEffect
     public RgbColor[] Render(EffectFrameContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var keyCount = context.Layout.Keys.Count;
-        if (lightLevels.Length != keyCount)
+        var keys = context.Layout.Keys;
+        if (dimming.Length != keys.Count)
         {
-            lightLevels = Enumerable.Repeat(1.0, keyCount).ToArray();
+            dimming = Enumerable.Repeat(KeyDimming.None, keys.Count).ToArray();
         }
 
-        var step = context.Elapsed.TotalSeconds / Recovery.TotalSeconds;
-        for (var position = 0; position < keyCount; position++)
+        for (var position = 0; position < dimming.Length; position++)
         {
-            lightLevels[position] = Math.Min(1, lightLevels[position] + step);
+            dimming[position] = dimming[position].Aged(context.Elapsed.TotalSeconds);
         }
 
         while (pendingPresses.TryDequeue(out var pressed))
         {
-            if (pressed >= 0 && pressed < keyCount)
+            if (pressed >= 0 && pressed < keys.Count)
             {
-                lightLevels[pressed] = 0;
+                DimAround(keys, pressed);
             }
         }
 
         var baseColor = Color;
-        return lightLevels.Select(level => baseColor.Scale(EaseIn(level))).ToArray();
+        return dimming.Select(state => baseColor.Scale(state.LightLevel())).ToArray();
     }
 
-    // Stays dark briefly, then brightens quickly: reads as a clear "tap" rather than a slow dim.
-    private static double EaseIn(double level) => level * level;
+    private void DimAround(IReadOnlyList<LayoutKey> keys, int pressed)
+    {
+        for (var position = 0; position < keys.Count; position++)
+        {
+            var depth = position == pressed
+                ? 1
+                : NeighbourDepth * Math.Max(0, 1 - Distance(keys[pressed], keys[position]) / NeighbourRadius);
+            if (depth > dimming[position].CurrentDarkness())
+            {
+                dimming[position] = new KeyDimming(depth, 0);
+            }
+        }
+    }
+
+    private static double Distance(LayoutKey first, LayoutKey second)
+    {
+        var horizontal = (first.X + first.Width / 2) - (second.X + second.Width / 2);
+        var vertical = first.Y - second.Y;
+        return Math.Sqrt(horizontal * horizontal + vertical * vertical);
+    }
+
+    /// <summary>How far a key was dimmed and how long ago.</summary>
+    private readonly record struct KeyDimming(double Depth, double SecondsSince)
+    {
+        public static KeyDimming None { get; } = new(0, double.MaxValue);
+
+        public KeyDimming Aged(double seconds) => this with { SecondsSince = SecondsSince + seconds };
+
+        public double LightLevel() => 1 - CurrentDarkness();
+
+        public double CurrentDarkness()
+        {
+            var recovered = (SecondsSince - DarkHold.TotalSeconds) / Recovery.TotalSeconds;
+            return Depth * (1 - Math.Pow(Math.Clamp(recovered, 0, 1), RecoveryCurveExponent));
+        }
+    }
 }
