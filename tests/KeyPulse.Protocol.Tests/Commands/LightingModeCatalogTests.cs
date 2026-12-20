@@ -11,7 +11,7 @@ public sealed class LightingModeCatalogTests
 
         Assert.Equal(ids.Length, ids.Distinct().Count());
         Assert.Equal([LightingModeCatalog.OffModeId, LightingModeCatalog.StaticModeId], ids[..2]);
-        Assert.Equal(20, ids.Length);
+        Assert.Equal(19, ids.Length);
     }
 
     [Fact]
