@@ -4,7 +4,7 @@ namespace KeyPulse.Effects.Music;
 
 /// <summary>
 /// On every beat a ring of light expands from the spacebar across the board and fades out.
-/// Each new ring shifts the hue, and the bass keeps a faint glow underneath.
+/// Each new ring shifts the hue, and the bass keeps a faint glow underneath in the latest ring's color.
 /// </summary>
 public sealed class BeatRippleEffect : IFrameEffect, IDrawsOwnBackground
 {
@@ -16,7 +16,7 @@ public sealed class BeatRippleEffect : IFrameEffect, IDrawsOwnBackground
     private static readonly TimeSpan RippleLifetime = TimeSpan.FromMilliseconds(1200);
 
     private readonly List<Ripple> ripples = [];
-    private double nextHue = 200;
+    private double latestHue = 200;
 
     /// <inheritdoc />
     public string Name => "ripple";
@@ -29,8 +29,8 @@ public sealed class BeatRippleEffect : IFrameEffect, IDrawsOwnBackground
         var origin = keys[Math.Max(0, context.Layout.IndexOf(OriginKeyName))];
         if (context.Audio.IsBeat)
         {
-            ripples.Add(new Ripple(context.Time, nextHue));
-            nextHue += HueStepPerBeat;
+            latestHue += HueStepPerBeat;
+            ripples.Add(new Ripple(context.Time, latestHue));
         }
 
         ripples.RemoveAll(ripple => context.Time - ripple.StartedAt > RippleLifetime);
@@ -40,7 +40,7 @@ public sealed class BeatRippleEffect : IFrameEffect, IDrawsOwnBackground
     private RgbColor ColorAt(double distance, EffectFrameContext context)
     {
         var brightest = 0.0;
-        var hue = nextHue;
+        var hue = latestHue;
         foreach (var ripple in ripples)
         {
             var age = (context.Time - ripple.StartedAt).TotalSeconds;

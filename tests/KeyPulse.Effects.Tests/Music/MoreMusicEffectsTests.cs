@@ -22,6 +22,21 @@ public sealed class MoreMusicEffectsTests
     }
 
     [Fact]
+    public void Ripple_glow_between_rings_matches_the_latest_ring_color()
+    {
+        var effect = new BeatRippleEffect();
+        var layout = TestFrames.AnsiLayout;
+        var bassy = TestFrames.Audio(new float[16], bass: 1f);
+
+        var onBeat = effect.Render(At(TimeSpan.Zero, isBeat: true) with { Audio = bassy with { IsBeat = true } });
+        var afterRing = effect.Render(At(TimeSpan.FromMilliseconds(1300), isBeat: false) with { Audio = bassy });
+
+        var ringColor = onBeat[layout.IndexOf("Spacebar")];
+        var glowColor = afterRing[layout.IndexOf("Spacebar")];
+        Assert.Equal(Hue(ringColor), Hue(glowColor), tolerance: 6);
+    }
+
+    [Fact]
     public void Ripple_without_beats_stays_dark()
     {
         var frame = new BeatRippleEffect().Render(At(TimeSpan.Zero, isBeat: false));
@@ -60,6 +75,21 @@ public sealed class MoreMusicEffectsTests
 
     private static EffectFrameContext At(TimeSpan time, bool isBeat) =>
         new(TestFrames.AnsiLayout, TestFrames.Audio(new float[16], isBeat: isBeat), time, TestFrames.FrameTime);
+
+    private static double Hue(RgbColor color)
+    {
+        var (red, green, blue) = (color.Red / 255.0, color.Green / 255.0, color.Blue / 255.0);
+        var max = Math.Max(red, Math.Max(green, blue));
+        var min = Math.Min(red, Math.Min(green, blue));
+        var delta = max - min;
+        if (delta == 0)
+        {
+            return 0;
+        }
+
+        var hue = max == red ? 60 * ((green - blue) / delta % 6) : max == green ? 60 * ((blue - red) / delta + 2) : 60 * ((red - green) / delta + 4);
+        return (hue + 360) % 360;
+    }
 
     private static double Brightness(RgbColor color) => Math.Max(color.Red, Math.Max(color.Green, color.Blue)) / 255.0;
 }
