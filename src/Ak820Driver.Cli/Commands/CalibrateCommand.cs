@@ -30,7 +30,7 @@ internal sealed class CalibrateCommand(ControlCollectionLocator locator)
     private static readonly RgbColor Yellow = new(0xFF, 0xFF, 0x00);
     private static readonly RgbColor Purple = new(0xFF, 0x00, 0xFF);
     private static readonly RgbColor Turquoise = new(0x00, 0xFF, 0xFF);
-    private static readonly string[] NumberRow = ["1!", "2@", "3#", "4$", "5%", "6^", "7&", "8*", "9(", "0)"];
+    private static readonly string[] NumberRow = ["1 !", "2 @", "3 #", "4 $", "5 %", "6 ^", "7 &", "8 *", "9 (", "0 )"];
     private static readonly string[] LetterRow = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
     private static readonly string[] NumberRowReference = ["F1", "F2", "F3", "F4"];
     private static readonly string[] LetterRowReference = ["F9", "F10", "F11", "F12"];
