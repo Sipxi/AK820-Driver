@@ -37,9 +37,9 @@
           <DockPanel>
             <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Hotkeys.IsEnabled}" OnContent="" OffContent="" />
             <StackPanel Spacing="2">
-              <TextBlock Classes="SectionTitle" Text="Global hotkeys" />
+              <TextBlock Classes="SectionTitle" Text="Music hotkeys" />
               <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
-                         Text="Work in any program, also while the app is in the tray. Click a combination to change it." />
+                         Text="Control music mode from any program, also while the app is in the tray. Click a combination to change it." />
             </StackPanel>
           </DockPanel>
           <ItemsControl ItemsSource="{Binding Hotkeys.Bindings}" IsEnabled="{Binding Hotkeys.IsEnabled}">

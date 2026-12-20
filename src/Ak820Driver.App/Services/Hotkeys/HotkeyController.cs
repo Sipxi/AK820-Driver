@@ -28,8 +28,8 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         Bindings =
         [
             CreateBinding(HotkeyAction.ToggleMusic, "Music on or off", settings),
-            CreateBinding(HotkeyAction.NextEffect, "Next effect", settings),
-            CreateBinding(HotkeyAction.NextPalette, "Switch colors", settings),
+            CreateBinding(HotkeyAction.NextEffect, "Next music effect", settings),
+            CreateBinding(HotkeyAction.NextPalette, "Lo-fi colors on or off", settings),
             CreateBinding(HotkeyAction.BrightnessUp, "Music brighter", settings),
             CreateBinding(HotkeyAction.BrightnessDown, "Music darker", settings),
         ];

@@ -22,7 +22,7 @@ high-quality, audio-reactive lighting.
   first change of a session and can be restored with one click.
 - **Desktop app**: live on-screen preview of the board, dark and light themes, tray menu,
   start with Windows, settings remembered between runs, automatic reconnect, battery level.
-- **Global hotkeys**: music on or off, next effect, palette and brightness from any program.
+- **Music hotkeys**: music on or off, next effect, Lo-fi colors and brightness from any program.
 - **Diagnostics CLI**: device listing, device info, full read-only backup, LED effect changes
   with automatic backup, and test patterns for the live stream.
 
@@ -103,18 +103,18 @@ Version 0.1.0 was called KeyPulse (`KeyPulse.exe`). On first start the app copie
 Close the official web driver before using the app, so the two do not talk to the keyboard at
 the same time.
 
-## Global hotkeys
+## Music hotkeys
 
 | Action | Default |
 |---|---|
 | Music on or off | `Ctrl+Alt+Shift+M` |
-| Next effect | `Ctrl+Alt+Shift+E` |
-| Switch between Classic and Lo-fi colors | `Ctrl+Alt+Shift+P` |
+| Next music effect | `Ctrl+Alt+Shift+E` |
+| Lo-fi colors on or off | `Ctrl+Alt+Shift+P` |
 | Music brighter / darker | `Ctrl+Alt+Shift+Up` / `Ctrl+Alt+Shift+Down` |
 
-They work while the app is in the tray and can be changed or turned off on the Settings page. The app
-registers the combinations with Windows (`RegisterHotKey`) and does not use a keyboard hook, so it never
-sees anything else you type.
+These global hotkeys control music mode from any program, also while the app is in the tray. They can be
+changed or turned off on the Settings page. The app registers the combinations with Windows
+(`RegisterHotKey`) and does not use a keyboard hook, so it never sees anything else you type.
 
 ## Building
 
