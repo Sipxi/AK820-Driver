@@ -4,6 +4,7 @@
              xmlns:converters="using:KeyPulse.App.Converters"
              xmlns:lighting="using:KeyPulse.Core.Lighting"
              xmlns:commands="using:KeyPulse.Protocol.Commands"
+             xmlns:primitives="using:Avalonia.Controls.Primitives"
              x:Class="KeyPulse.App.Views.LightingPageView"
              x:DataType="vm:LightingPageViewModel"
              x:Name="Page">
@@ -55,6 +56,10 @@
                 <TextBlock Text="Color" VerticalAlignment="Center" />
               </DockPanel>
               <StackPanel Spacing="10" IsVisible="{Binding !Lighting.IsRainbow}">
+                <primitives:ColorSpectrum Shape="Ring" Components="HueSaturation" Width="200" Height="200" HorizontalAlignment="Left"
+                               HsvColor="{Binding PickerColor}" />
+                <primitives:ColorSlider ColorModel="Hsva" ColorComponent="Component3" IsAlphaVisible="False" Orientation="Horizontal"
+                             Width="200" HorizontalAlignment="Left" HsvColor="{Binding PickerColor}" />
                 <ItemsControl ItemsSource="{Binding Swatches}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KeyPulse.App.Services;
@@ -12,6 +13,9 @@ public sealed partial class LightingPageViewModel : PageViewModel
     [ObservableProperty]
     private string colorHex = string.Empty;
 
+    [ObservableProperty]
+    private HsvColor pickerColor;
+
     public LightingPageViewModel(LightingController lighting, MusicController music, KeyboardService keyboard)
         : base("Lighting", "◐")
     {
@@ -19,6 +23,7 @@ public sealed partial class LightingPageViewModel : PageViewModel
         Music = music;
         Keyboard = keyboard;
         colorHex = lighting.Color.ToString();
+        pickerColor = ToHsv(lighting.Color);
         lighting.PropertyChanged += OnLightingChanged;
     }
 
@@ -67,6 +72,16 @@ public sealed partial class LightingPageViewModel : PageViewModel
     [RelayCommand]
     private Task RestoreAsync() => Lighting.RestoreAsync();
 
+    partial void OnPickerColorChanged(HsvColor value)
+    {
+        var rgb = value.ToRgb();
+        var picked = new RgbColor(rgb.R, rgb.G, rgb.B);
+        if (picked != Lighting.Color)
+        {
+            Lighting.Color = picked;
+        }
+    }
+
     partial void OnColorHexChanged(string value)
     {
         if (RgbColor.TryParseHex(value, out var parsed) && parsed != Lighting.Color)
@@ -74,6 +89,8 @@ public sealed partial class LightingPageViewModel : PageViewModel
             Lighting.Color = parsed;
         }
     }
+
+    private static HsvColor ToHsv(RgbColor color) => Color.FromRgb(color.Red, color.Green, color.Blue).ToHsv();
 
     private void OnLightingChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
@@ -96,6 +113,12 @@ public sealed partial class LightingPageViewModel : PageViewModel
                 break;
             case nameof(LightingController.Color):
                 ColorHex = Lighting.Color.ToString();
+                var current = PickerColor.ToRgb();
+                if (new RgbColor(current.R, current.G, current.B) != Lighting.Color)
+                {
+                    PickerColor = ToHsv(Lighting.Color);
+                }
+
                 break;
         }
     }
