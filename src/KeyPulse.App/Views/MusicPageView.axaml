@@ -74,7 +74,7 @@
               <TextBlock Text="Colors" VerticalAlignment="Center" />
             </DockPanel>
 
-            <StackPanel Spacing="2">
+            <StackPanel Spacing="2" IsVisible="{Binding Music.Palette.HasBackground}">
               <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Music.Background, StringFormat='{}{0:P0}'}" />
                 <TextBlock Text="Background" />
