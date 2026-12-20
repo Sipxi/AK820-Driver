@@ -28,6 +28,18 @@
                    Text="Music mode is on, so the keyboard shows the music. Your lighting comes back when the music pauses." />
       </Border>
 
+      <Border Classes="Card" IsVisible="{Binding Lighting.IsReady}">
+        <DockPanel>
+          <ToggleSwitch DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding Typing.IsEnabled}"
+                        OnContent="" OffContent="" />
+          <StackPanel Spacing="2">
+            <TextBlock Classes="SectionTitle" Text="Dark on press" />
+            <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                       Text="Keys glow in the static color and go dark as you type. Drawn by KeyPulse while it runs; the keyboard keeps the static color otherwise. Paused while music plays." />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
       <Border Classes="Card" IsVisible="{Binding IsCustomMode}">
         <StackPanel Spacing="12">
           <DockPanel>

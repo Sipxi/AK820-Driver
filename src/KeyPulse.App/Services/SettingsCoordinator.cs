@@ -16,12 +16,14 @@ public sealed class SettingsCoordinator
     private readonly SettingsStore store;
     private readonly MusicController music;
     private readonly MainWindowViewModel mainWindow;
+    private readonly TypingLightingController typing;
     private readonly DispatcherTimer saveTimer;
 
-    public SettingsCoordinator(SettingsStore store, MusicController music, MainWindowViewModel mainWindow)
+    public SettingsCoordinator(SettingsStore store, MusicController music, TypingLightingController typing, MainWindowViewModel mainWindow)
     {
         this.store = store;
         this.music = music;
+        this.typing = typing;
         this.mainWindow = mainWindow;
         saveTimer = new DispatcherTimer(SaveDelay, DispatcherPriority.Background, (_, _) => SaveNow());
         saveTimer.Stop();
@@ -29,6 +31,7 @@ public sealed class SettingsCoordinator
         music.PropertyChanged += OnSettingChanged;
         mainWindow.PropertyChanged += OnSettingChanged;
         mainWindow.SettingsPage.PropertyChanged += OnSettingChanged;
+        typing.PropertyChanged += OnSettingChanged;
     }
 
     /// <summary>Puts stored music settings into the controller. Music is switched on last.</summary>
@@ -53,7 +56,8 @@ public sealed class SettingsCoordinator
 
     private void OnSettingChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
-        if (eventArgs.PropertyName is nameof(MusicController.IsRunning) or nameof(MusicController.ListeningTo) or nameof(MainWindowViewModel.SelectedPage))
+        if (eventArgs.PropertyName is nameof(MusicController.IsRunning) or nameof(MusicController.ListeningTo) or nameof(MainWindowViewModel.SelectedPage)
+            or nameof(TypingLightingController.IsRunning))
         {
             return;
         }
@@ -78,5 +82,6 @@ public sealed class SettingsCoordinator
             music.Sensitivity,
             music.ReleaseMilliseconds,
             music.Brightness,
-            music.FramesPerSecond));
+            music.FramesPerSecond),
+        typing.IsEnabled);
 }
