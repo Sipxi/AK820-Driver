@@ -279,3 +279,13 @@ Conclusions:
 - Keyboard did: looped the digits 1 to 8; 1 to 8 took about 4 s by eye (7 delays of 500 ms = 3.5 s).
 - Conclusion: the delay unit is 2 ms, as in the official driver (GIF hundredths × 5), not 5 ms.
   How long the last frame stays before the loop restarts was not measured.
+
+## SET_TFT_SCREEN_PAGE (0x52): page 0
+- Date: 2026-12-20
+- Connection: USB cable, firmware 1.20, control collection 0xFF68
+- Tool: `ak820 screen home --debug`, one attempt
+- Sent: `AA 52 01 00 00 00 01 00 00`, zeros after.
+- Received: `55 52 01 …` in 7 ms.
+- Keyboard did: nothing visible; the uploaded test animation stayed on screen, the clock did not come back.
+- Conclusion: page 0 is not "go back to the clock" on this board, or the command needs something else.
+  Other page numbers are unknown and were not tried.
