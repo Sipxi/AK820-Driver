@@ -36,6 +36,8 @@
             <TextBlock Classes="SectionTitle" Text="Dark on press" />
             <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
                        Text="Keys glow in the static color and go dark as you type. Drawn by KeyPulse while it runs; the keyboard keeps the static color otherwise. Paused while music plays." />
+            <TextBlock FontSize="12" Foreground="{DynamicResource AccentBrush}" Text="{Binding Typing.StatusText}"
+                       IsVisible="{Binding Typing.IsEnabled}" />
           </StackPanel>
         </DockPanel>
       </Border>

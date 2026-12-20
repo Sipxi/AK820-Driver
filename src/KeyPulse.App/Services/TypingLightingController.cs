@@ -33,6 +33,13 @@ public sealed partial class TypingLightingController : ObservableObject, IDispos
     [ObservableProperty]
     private bool isRunning;
 
+    [ObservableProperty]
+    private string statusText = string.Empty;
+
+    private int pressesSinceStart;
+    private int mappedPressesSinceStart;
+    private int framesSinceStart;
+
     public TypingLightingController(KeyboardService keyboard, MusicController music, LightingController lighting, KeyboardLayout layout)
     {
         this.keyboard = keyboard;
@@ -79,6 +86,14 @@ public sealed partial class TypingLightingController : ObservableObject, IDispos
     private void Update()
     {
         var shouldRun = IsEnabled && keyboard.Connection is not null && !music.IsRunning;
+        StatusText = (IsEnabled, keyboard.Connection, music.IsRunning) switch
+        {
+            (false, _, _) => string.Empty,
+            (true, null, _) => "Waiting for the keyboard.",
+            (true, _, true) => "Paused while music mode is on.",
+            _ => "Running.",
+        };
+        AppLog.Write($"Dark on press: enabled={IsEnabled}, connected={keyboard.Connection is not null}, music={music.IsRunning}, running={session is not null}");
         if (shouldRun && session is null)
         {
             Start();
@@ -91,24 +106,51 @@ public sealed partial class TypingLightingController : ObservableObject, IDispos
 
     private void Start()
     {
+        AppLog.Write("Dark on press: starting");
+        pressesSinceStart = 0;
+        mappedPressesSinceStart = 0;
+        framesSinceStart = 0;
         ApplyLook();
         session = new LiveEffectSession(layout, effect, new Dongle24GFrameSink(keyboard.Connection!.Client), FramesPerSecond)
         {
             Brightness = lighting.Brightness / MaxDeviceBrightness,
         };
-        session.Failed += _ => Dispatcher.UIThread.Post(() =>
+        session.FrameRendered += _ =>
         {
+            if (Interlocked.Increment(ref framesSinceStart) == 1)
+            {
+                AppLog.Write("Dark on press: first frame sent");
+            }
+        };
+        session.Failed += exception => Dispatcher.UIThread.Post(() =>
+        {
+            AppLog.Write($"Dark on press: stream failed: {exception.Message}");
             Stop();
             keyboard.ReportConnectionLost();
         });
-        hook = new LowLevelKeyboardHook();
-        hook.KeyPressed += OnKeyPressed;
+        try
+        {
+            hook = new LowLevelKeyboardHook();
+            hook.KeyPressed += OnKeyPressed;
+            AppLog.Write("Dark on press: keyboard hook installed");
+        }
+        catch (System.ComponentModel.Win32Exception exception)
+        {
+            AppLog.Write($"Dark on press: keyboard hook failed: {exception.Message}");
+            StatusText = $"Could not watch the keyboard: {exception.Message}";
+        }
+
         session.Start();
         IsRunning = true;
     }
 
     private void Stop()
     {
+        if (session is not null)
+        {
+            AppLog.Write($"Dark on press: stopping after {framesSinceStart} frames, {pressesSinceStart} key presses, {mappedPressesSinceStart} on the board");
+        }
+
         hook?.Dispose();
         hook = null;
         session?.Dispose();
@@ -127,9 +169,15 @@ public sealed partial class TypingLightingController : ObservableObject, IDispos
 
     private void OnKeyPressed(int virtualKey)
     {
-        if (VirtualKeyMap.TryGetHidUsage(virtualKey, out var hidUsage))
+        if (pressesSinceStart++ == 0)
         {
-            effect.OnKeyPressed(layout.IndexOfHidUsage(hidUsage));
+            AppLog.Write("Dark on press: first key press received");
+        }
+
+        if (VirtualKeyMap.TryGetHidUsage(virtualKey, out var hidUsage) && layout.IndexOfHidUsage(hidUsage) is var position and >= 0)
+        {
+            mappedPressesSinceStart++;
+            effect.OnKeyPressed(position);
         }
     }
 }
