@@ -10,4 +10,11 @@ namespace Ak820Driver.Core.Layouts;
 /// <param name="Y">Top edge in key units.</param>
 /// <param name="Width">Width in key units.</param>
 /// <param name="HidUsage">HID keyboard usage the key sends by default.</param>
-public sealed record LayoutKey(string Name, string Label, int LedIndex, int Row, int Column, double X, double Y, double Width, int HidUsage);
+public sealed record LayoutKey(string Name, string Label, int LedIndex, int Row, int Column, double X, double Y, double Width, int HidUsage)
+{
+    /// <summary>Horizontal center in key units.</summary>
+    public double CenterX => X + Width / 2;
+
+    /// <summary>Vertical center in key units.</summary>
+    public double CenterY => Y + 0.5;
+}

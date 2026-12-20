@@ -24,6 +24,7 @@ public sealed class SettingsStoreTests : IDisposable
             StartWithWindows = true,
             Music = MusicSettings.Default with { Enabled = true, Effect = "ripple", Sensitivity = 1.75, FramesPerSecond = 60, Palette = "lofi", Background = 0.4 },
             Hotkeys = new HotkeySettings(Enabled: false, ToggleMusic: "Ctrl+Win+F9"),
+            Live = new LiveSettings(Enabled: true, Mode: "timer", FocusMinutes: 50),
         };
 
         store.Save(settings);
@@ -65,5 +66,6 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("Light", settings.Theme);
         Assert.Equal("vu", settings.Music.Effect);
         Assert.Equal(HotkeySettings.Default, settings.Hotkeys);
+        Assert.Equal(LiveSettings.Default, settings.Live);
     }
 }

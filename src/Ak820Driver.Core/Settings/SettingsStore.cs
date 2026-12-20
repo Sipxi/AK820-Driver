@@ -27,7 +27,7 @@ public sealed class SettingsStore(string path)
         try
         {
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), SerializerOptions);
-            return settings is { Music: not null, Hotkeys: not null } ? settings : AppSettings.Default;
+            return settings is { Music: not null, Hotkeys: not null, Live: not null } ? settings : AppSettings.Default;
         }
         catch (JsonException)
         {

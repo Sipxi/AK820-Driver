@@ -12,6 +12,9 @@ public sealed record AppSettings(string Theme, bool StartWithWindows, bool Start
 
     /// <summary>Global hotkeys. Files written before hotkeys existed get the defaults.</summary>
     public HotkeySettings Hotkeys { get; init; } = HotkeySettings.Default;
+
+    /// <summary>Live modes without music. Files written before they existed get the defaults.</summary>
+    public LiveSettings Live { get; init; } = LiveSettings.Default;
 }
 
 /// <summary>Music mode settings.</summary>
