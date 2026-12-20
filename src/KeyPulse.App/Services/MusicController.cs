@@ -146,13 +146,15 @@ public sealed partial class MusicController : ObservableObject, IDisposable
         };
         session.DeviceStarted += deviceName => Dispatcher.UIThread.Post(() => ListeningTo = deviceName);
         session.FrameRendered += OnFrameRendered;
-        session.Failed += _ => Dispatcher.UIThread.Post(() =>
+        session.Failed += exception => Dispatcher.UIThread.Post(() =>
         {
+            AppLog.Write($"Music stream failed: {exception.Message}");
             StopSession();
             keyboard.ReportConnectionLost();
         });
         session.Start();
         IsRunning = true;
+        AppLog.Write($"Music started: effect {SelectedEffect.Name}, {FramesPerSecond} FPS");
     }
 
     private void StopSession()
@@ -164,6 +166,7 @@ public sealed partial class MusicController : ObservableObject, IDisposable
 
         session.FrameRendered -= OnFrameRendered;
         session.Dispose();
+        AppLog.Write("Music stopped");
         session = null;
         IsRunning = false;
         ListeningTo = string.Empty;

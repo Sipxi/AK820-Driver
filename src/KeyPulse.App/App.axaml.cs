@@ -19,7 +19,6 @@ public sealed class App : Application
     private MainWindow? mainWindow;
     private KeyboardService? keyboard;
     private MusicController? music;
-    private TypingLightingController? typing;
     private SettingsCoordinator? settingsCoordinator;
 
     private static string SettingsPath { get; } =
@@ -50,9 +49,8 @@ public sealed class App : Application
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized);
             var backupDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "backups");
             var lighting = new LightingController(keyboard, music, new BackupStore(backupDirectory));
-            typing = new TypingLightingController(keyboard, music, lighting, layout) { IsEnabled = settings.DarkOnPress };
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, typing, settingsPage, isLightTheme: settings.Theme == "Light");
-            settingsCoordinator = new SettingsCoordinator(store, music, typing, mainViewModel);
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, settingsPage, isLightTheme: settings.Theme == "Light");
+            settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };
             if (TrayIcon.GetIcons(this) is [var trayIcon, ..])
@@ -75,7 +73,6 @@ public sealed class App : Application
     private void ShutDownServices()
     {
         settingsCoordinator?.Flush();
-        typing?.Dispose();
         music?.Dispose();
         keyboard?.Dispose();
     }

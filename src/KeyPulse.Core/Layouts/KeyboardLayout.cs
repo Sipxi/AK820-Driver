@@ -32,22 +32,6 @@ public sealed record KeyboardLayout(string Name, IReadOnlyList<LayoutKey> Keys, 
         return -1;
     }
 
-    /// <summary>Position of the key that sends a HID usage.</summary>
-    /// <param name="hidUsage">HID keyboard usage.</param>
-    /// <returns>The position in stream order, or -1.</returns>
-    public int IndexOfHidUsage(int hidUsage)
-    {
-        for (var position = 0; position < Keys.Count; position++)
-        {
-            if (Keys[position].HidUsage == hidUsage)
-            {
-                return position;
-            }
-        }
-
-        return -1;
-    }
-
     /// <summary>Loads a layout file such as <c>layouts/ak820pro-ansi.json</c>.</summary>
     /// <param name="path">The layout file.</param>
     /// <returns>The layout.</returns>

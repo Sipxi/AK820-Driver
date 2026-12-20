@@ -5,8 +5,7 @@ namespace KeyPulse.Core.Settings;
 /// <param name="StartWithWindows">Start KeyPulse when the user signs in.</param>
 /// <param name="StartMinimized">Start hidden in the tray.</param>
 /// <param name="Music">Music mode settings.</param>
-/// <param name="DarkOnPress">The dark-on-press typing effect is on.</param>
-public sealed record AppSettings(string Theme, bool StartWithWindows, bool StartMinimized, MusicSettings Music, bool DarkOnPress = false)
+public sealed record AppSettings(string Theme, bool StartWithWindows, bool StartMinimized, MusicSettings Music)
 {
     /// <summary>Dark theme, no autostart, music off with neutral tuning.</summary>
     public static AppSettings Default { get; } = new("Dark", false, false, MusicSettings.Default);

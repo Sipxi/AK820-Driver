@@ -1,8 +1,8 @@
 namespace KeyPulse.App.Services;
 
 /// <summary>
-/// A small diagnostic log at <c>%APPDATA%\KeyPulse\logs\app.log</c>: what started, stopped or failed.
-/// Never records which keys were typed.
+/// A small diagnostic log at <c>%APPDATA%\KeyPulse\logs\app.log</c>: what connected, started,
+/// stopped or failed.
 /// </summary>
 public static class AppLog
 {

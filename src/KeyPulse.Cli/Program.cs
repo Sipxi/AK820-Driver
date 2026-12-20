@@ -65,28 +65,8 @@ return arguments switch
         await SweepAsync(),
     { CommandName: "music", Positionals: [] } when arguments.UsesOnly("--effect", "--fps", "--seconds", "--sensitivity", "--brightness", "--dongle", "--debug") =>
         await MusicAsync(),
-    { CommandName: "typing-demo", Positionals: [] } when arguments.UsesOnly("--color", "--fps", "--dongle", "--debug") =>
-        await TypingDemoAsync(),
     _ => PrintUsage(Console.Error),
 };
-
-async Task<int> TypingDemoAsync()
-{
-    var color = new RgbColor(0xFF, 0x4D, 0x00);
-    if (arguments.Values.TryGetValue("--color", out var colorText) && !RgbColor.TryParseHex(colorText, out color))
-    {
-        Console.Out.WriteLine("--color expects RRGGBB.");
-        return 2;
-    }
-
-    if (!TryReadNumber("--fps", 1, MaxSweepFramesPerSecond, 60, out var framesPerSecond))
-    {
-        return 2;
-    }
-
-    return await new TypingDemoCommand(locator).ExecuteAsync(
-        KnownLayouts.Ak820ProAnsi, color, framesPerSecond, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
-}
 
 async Task<int> MusicAsync()
 {
@@ -300,8 +280,6 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("  keypulse music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4] [--brightness 1-100]");
     output.WriteLine("                 [--fps 30] [--seconds N] [--debug]");
     output.WriteLine("                                       Light the keyboard to what the PC plays. Ctrl+C stops.");
-    output.WriteLine("  keypulse typing-demo --dongle [--color RRGGBB] [--fps 60] [--debug]");
-    output.WriteLine("                                       Dark on press with simulated presses on A..L.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
     output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");

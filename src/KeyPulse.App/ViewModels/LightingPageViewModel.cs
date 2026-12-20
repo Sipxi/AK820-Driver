@@ -21,12 +21,11 @@ public sealed partial class LightingPageViewModel : PageViewModel
     [ObservableProperty]
     private IReadOnlyList<RgbColor>? customFrame;
 
-    public LightingPageViewModel(LightingController lighting, MusicController music, TypingLightingController typing, KeyboardService keyboard)
+    public LightingPageViewModel(LightingController lighting, MusicController music, KeyboardService keyboard)
         : base("Lighting", "◐")
     {
         Lighting = lighting;
         Music = music;
-        Typing = typing;
         Keyboard = keyboard;
         colorHex = lighting.Color.ToString();
         pickerColor = ToHsv(lighting.Color);
@@ -38,8 +37,6 @@ public sealed partial class LightingPageViewModel : PageViewModel
     public LightingController Lighting { get; }
 
     public MusicController Music { get; }
-
-    public TypingLightingController Typing { get; }
 
     public KeyboardService Keyboard { get; }
 

@@ -118,6 +118,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     private void OnOpened(LiveStreamConnection opened)
     {
         connection = opened;
+        AppLog.Write($"Keyboard connected over 2.4G, firmware {opened.Info.FirmwareVersion}, battery {opened.Info.BatteryLevel}%");
         DeviceInfo = opened.Info;
         State = KeyboardConnectionState.Connected;
         StatusText = $"Connected over 2.4G · firmware {opened.Info.FirmwareVersion}";
@@ -132,6 +133,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
             return;
         }
 
+        AppLog.Write("Keyboard connection closed");
         connection.Dispose();
         connection = null;
         DeviceInfo = null;
