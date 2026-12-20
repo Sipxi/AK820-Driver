@@ -42,7 +42,7 @@ internal sealed class MusicCommand(ControlCollectionLocator locator)
 
             var storedEffect = await connection.ReadStoredEffectAsync(cancellationToken);
             using var session = new MusicSession(
-                layout, new Dongle24GFrameSink(connection.Client), RestingLighting.FrameFor(storedEffect, layout.Keys.Count), effect, options.FramesPerSecond)
+                layout, new Dongle24GFrameSink(connection.Client), RestingLighting.FrameFor(storedEffect, layout), effect, options.FramesPerSecond)
             {
                 Tuning = options.Tuning,
                 Brightness = options.Brightness,
