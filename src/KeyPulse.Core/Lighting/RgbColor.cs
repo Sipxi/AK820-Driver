@@ -43,6 +43,20 @@ public readonly record struct RgbColor(byte Red, byte Green, byte Blue)
         return new RgbColor(ToByte(Red / 255.0 * clamped), ToByte(Green / 255.0 * clamped), ToByte(Blue / 255.0 * clamped));
     }
 
+    /// <summary>Blends two colors.</summary>
+    /// <param name="from">The color at weight 0.</param>
+    /// <param name="to">The color at weight 1.</param>
+    /// <param name="weight">Share of <paramref name="to"/>, clamped to 0..1.</param>
+    /// <returns>The blended color.</returns>
+    public static RgbColor Mix(RgbColor from, RgbColor to, double weight)
+    {
+        var clamped = Math.Clamp(weight, 0, 1);
+        return new RgbColor(
+            (byte)Math.Round(from.Red + (to.Red - from.Red) * clamped),
+            (byte)Math.Round(from.Green + (to.Green - from.Green) * clamped),
+            (byte)Math.Round(from.Blue + (to.Blue - from.Blue) * clamped));
+    }
+
     /// <summary>Parses <c>RRGGBB</c>, with or without a leading <c>#</c>.</summary>
     /// <param name="text">The text to parse.</param>
     /// <param name="color">The parsed color.</param>
