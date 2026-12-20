@@ -96,7 +96,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 
 ## Phase 7: Polish
 - [ ] Installer or single-file publish (`dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`).
-- [ ] README with screenshots/GIFs, MIT license, credits (AJAZZ driver research, ak820pro-modder).
+- [x] README with screenshots/GIFs, MIT license, credits (AJAZZ driver research, ak820pro-modder).
 - [ ] Crash-safe: on exit/crash restore the board's previous lighting mode.
 
 ## Maybe later

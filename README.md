@@ -3,6 +3,8 @@
 An unofficial, open-source Windows driver replacement for the **AJAZZ AK820 Pro** keyboard, built around
 high-quality, audio-reactive lighting.
 
+![Spectrum effect in Lo-fi colors, moving with the music](docs/images/spectrum-lofi.gif)
+
 > **Status: early development.** Audio-reactive lighting and the keyboard's own lighting work over
 > the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Key remapping, macros and the TFT screen
 > are not implemented yet.
@@ -22,6 +24,27 @@ high-quality, audio-reactive lighting.
   start with Windows, settings remembered between runs, automatic reconnect, battery level.
 - **Diagnostics CLI**: device listing, device info, full read-only backup, LED effect changes
   with automatic backup, and test patterns for the live stream.
+
+## Screenshots
+
+The clips are recorded from the app's live preview, which shows the same frames that are streamed to
+the keyboard, while music was playing.
+
+| Spectrum | Bass pulse |
+|---|---|
+| ![Spectrum effect](docs/images/spectrum.gif) | ![Bass pulse effect](docs/images/bass-pulse.gif) |
+| **Beat ripple** | **Center VU** |
+| ![Beat ripple effect](docs/images/beat-ripple.gif) | ![Center VU effect](docs/images/center-vu.gif) |
+| **Sparkle** | |
+| ![Sparkle effect](docs/images/sparkle.gif) | |
+
+| Music, dark theme | Music, light theme |
+|---|---|
+| ![Music page in the dark theme](docs/images/music-page.png) | ![Music page in the light theme](docs/images/music-page-light.png) |
+
+The Lighting page changes the keyboard's own stored lighting:
+
+![Lighting page with the mode list and the color wheel](docs/images/lighting-page.png)
 
 ## Why
 
