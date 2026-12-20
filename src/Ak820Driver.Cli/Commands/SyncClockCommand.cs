@@ -7,12 +7,12 @@ using Ak820Driver.Protocol.Safety;
 
 namespace Ak820Driver.Cli.Commands;
 
-/// <summary>Implements <c>ak820 clock sync</c>: sends the PC time to the keyboard screen once, without retries.</summary>
+/// <summary>Implements <c>ak820 clock sync</c>: sends a time to the keyboard screen once, without retries.</summary>
 internal sealed class SyncClockCommand(ControlCollectionLocator locator)
 {
     private static readonly ResponsePolicy SingleAttempt = ResponsePolicy.Default with { MaxRetries = 0 };
 
-    public async Task<int> ExecuteAsync(ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+    public async Task<int> ExecuteAsync(DateTime localTime, ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         if (locator.Find(target)?.ControlCollection is not { } controlCollection)
         {
@@ -23,7 +23,6 @@ internal sealed class SyncClockCommand(ControlCollectionLocator locator)
         try
         {
             using var transport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.ScreenClockWrite), packetLog);
-            var localTime = DateTime.Now;
             await new CommandClient(transport).ExecuteAsync(SetScreenClockCommand.Request(localTime), SingleAttempt, cancellationToken);
             output.WriteLine($"Sent {localTime:yyyy-MM-dd HH:mm:ss}; the keyboard answered.");
             return 0;

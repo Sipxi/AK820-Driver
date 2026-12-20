@@ -71,7 +71,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 ## Phase 5: Parity with the official driver
 - [x] Per-key custom lighting editor (click keys, paint colors, save to board). Lighting page in the app.
 - [ ] Side light / light box if the board has them.
-- [ ] TFT screen: built-in presets, upload image/GIF (≤ frame limit from device info), clock sync,
+- [ ] TFT screen: built-in presets, upload image/GIF (≤ frame limit from device info), clock sync (CLI done, works over 2.4G),
       screen page switch.
 - [ ] Profiles (`SET_PROFILE`).
 - [ ] Game mode.

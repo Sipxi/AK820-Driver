@@ -59,8 +59,8 @@ return arguments switch
         await RestoreEffectAsync(backupPath),
     { CommandName: "effect", Positionals: ["set"] } when arguments.UsesOnly(effectSetOptions) =>
         await SetEffectAsync(),
-    { CommandName: "clock", Positionals: ["sync"] } when arguments.UsesOnly(deviceOptions) =>
-        await syncClockCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "clock", Positionals: ["sync"] } when arguments.UsesOnly("--time", "--dongle", "--debug") =>
+        await SyncClockAsync(),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
     { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
@@ -118,6 +118,23 @@ async Task<int> MusicAsync()
         seconds > 0 ? TimeSpan.FromSeconds(seconds) : null);
     return await new MusicCommand(locator).ExecuteAsync(
         layout, effect, options, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
+}
+
+async Task<int> SyncClockAsync()
+{
+    var clockTime = DateTime.Now;
+    if (arguments.Values.TryGetValue("--time", out var timeText))
+    {
+        if (!TimeOnly.TryParseExact(timeText, "HH:mm", out var requestedTime))
+        {
+            Console.Out.WriteLine($"--time expects HH:mm, got '{timeText}'.");
+            return 2;
+        }
+
+        clockTime = DateOnly.FromDateTime(clockTime).ToDateTime(requestedTime);
+    }
+
+    return await syncClockCommand.ExecuteAsync(clockTime, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
 }
 
 async Task<int> SweepAsync()
@@ -272,8 +289,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Back up, then change the LED effect and verify it.");
     output.WriteLine("  ak820 effect restore <backup.json> [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then write the LED effect from a backup and verify it.");
-    output.WriteLine("  ak820 clock sync [--dongle] [--debug]");
-    output.WriteLine("                                    Set the clock on the keyboard screen to the PC time.");
+    output.WriteLine("  ak820 clock sync [--time HH:mm] [--dongle] [--debug]");
+    output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
     output.WriteLine("  ak820 frame --color RRGGBB --dongle [--no-wait] [--debug]");
     output.WriteLine("                                    Send one live frame, all keys one color. Writes no settings.");
     output.WriteLine("                                    --no-wait sends all chunks first, then lists the answers.");

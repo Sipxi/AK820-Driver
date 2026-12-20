@@ -248,3 +248,13 @@ Conclusions:
 - Keyboard did: painted keys lit in their colors, unpainted keys stayed dark; "fill all" and
   "clear" worked; undo restored the previous lighting from the backup.
 - Conclusion: slot N holds LED index N; the layout's `ledIndex` addresses the slot directly.
+
+## SET_TEMPORARY_COMMAND_DATA (0x34): screen clock
+- Date: 2026-12-20
+- Connection: 2.4G dongle, firmware 1.20 (the official driver offers its screen page only over USB)
+- Tool: `ak820 clock sync --dongle --debug`, then `--time 12:34`, then the PC time again; one attempt each
+- Sent: `AA 34 18 00 00 00 01 00` + `5A 01 5A yy mm dd hh mm ss weekday` (Sunday 0), zeros to 24 bytes.
+- Received: `55 34 18 00 …` echoing the payload, in about 15–25 ms.
+- Keyboard did: the screen clock showed 12:34, then the real time again after the third send.
+- Conclusion: the clock can be set over the dongle; no cable needed. Whether it survives a power-off
+  was not checked.

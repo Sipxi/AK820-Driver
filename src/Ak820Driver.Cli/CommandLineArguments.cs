@@ -1,11 +1,11 @@
-namespace Ak820Driver.Cli;
+﻿namespace Ak820Driver.Cli;
 
 /// <summary>Splits the command line into a command name, positional arguments, flags and valued options.</summary>
 internal sealed class CommandLineArguments
 {
     private static readonly HashSet<string> ValuedOptions = new(StringComparer.Ordinal)
     {
-        "--color", "--brightness", "--speed", "--hold", "--step-ms", "--keys", "--fps", "--seconds", "--effect", "--sensitivity",
+        "--color", "--brightness", "--speed", "--hold", "--step-ms", "--keys", "--fps", "--seconds", "--effect", "--sensitivity", "--time",
     };
 
     private CommandLineArguments(string commandName, string[] positionals, HashSet<string> flags, Dictionary<string, string> values)
