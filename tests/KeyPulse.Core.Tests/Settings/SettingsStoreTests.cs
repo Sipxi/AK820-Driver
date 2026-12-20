@@ -22,6 +22,7 @@ public sealed class SettingsStoreTests : IDisposable
         {
             Theme = "Light",
             StartWithWindows = true,
+            DarkOnPress = true,
             Music = MusicSettings.Default with { Enabled = true, Effect = "ripple", Sensitivity = 1.75, FramesPerSecond = 60 },
         };
 
@@ -48,5 +49,20 @@ public sealed class SettingsStoreTests : IDisposable
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public void Settings_saved_before_dark_on_press_existed_still_load()
+    {
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(SettingsPath, """
+            {"theme":"Light","startWithWindows":false,"startMinimized":false,
+             "music":{"enabled":true,"effect":"vu","sensitivity":1.5,"releaseMilliseconds":180,"brightness":1,"framesPerSecond":30}}
+            """);
+
+        var settings = new SettingsStore(SettingsPath).Load();
+
+        Assert.Equal("Light", settings.Theme);
+        Assert.False(settings.DarkOnPress);
     }
 }
