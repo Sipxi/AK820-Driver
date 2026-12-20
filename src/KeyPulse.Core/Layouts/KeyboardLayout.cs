@@ -5,8 +5,15 @@ namespace KeyPulse.Core.Layouts;
 /// <summary>The lit keys of a board, listed in the order the live per-key stream expects them.</summary>
 /// <param name="Name">Human-readable board name.</param>
 /// <param name="Keys">Lit keys in stream order.</param>
-public sealed record KeyboardLayout(string Name, IReadOnlyList<LayoutKey> Keys)
+/// <param name="Screen">Where the built-in screen sits, in key units, or null when the board has none.</param>
+public sealed record KeyboardLayout(string Name, IReadOnlyList<LayoutKey> Keys, LayoutArea? Screen = null)
 {
+    /// <summary>Width of the whole board in key units.</summary>
+    public double Width => Math.Max(Keys.Max(key => key.X + key.Width), Screen is { } screen ? screen.X + screen.Width : 0);
+
+    /// <summary>Height of the whole board in key units.</summary>
+    public double Height => Keys.Max(key => key.Y + 1);
+
     private static readonly JsonSerializerOptions SerializerOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     /// <summary>Position of a key in stream order, matched by name ignoring case.</summary>
