@@ -22,6 +22,7 @@ var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
 var syncClockCommand = new SyncClockCommand(locator);
+var screenHomeCommand = new ScreenHomeCommand(locator);
 var screenTestUploadCommand = new ScreenTestUploadCommand(locator, new ScreenCollectionLocator(enumerator));
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
@@ -65,6 +66,8 @@ return arguments switch
         await SyncClockAsync(),
     { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "screen", Positionals: ["home"] } when arguments.UsesOnly("--debug") =>
+        await screenHomeCommand.ExecuteAsync(CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["test-animation"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync(ScreenTestAnimation.Create(TimeSpan.FromMilliseconds(500)), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
@@ -299,6 +302,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
     output.WriteLine("  ak820 screen test-pattern [--debug]");
     output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
+    output.WriteLine("  ak820 screen home [--debug]");
+    output.WriteLine("                                    Over the cable, switch the screen to its home page (page 0).");
     output.WriteLine("  ak820 screen test-animation [--debug]");
     output.WriteLine("                                    Over the cable, replace the screen picture with digits 1-8, 500 ms each.");
     output.WriteLine("  ak820 frame --color RRGGBB --dongle [--no-wait] [--debug]");
