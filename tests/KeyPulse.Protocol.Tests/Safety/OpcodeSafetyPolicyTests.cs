@@ -132,9 +132,9 @@ public sealed class OpcodeSafetyPolicyTests
     [InlineData(Opcode.SetKey)]
     [InlineData(Opcode.SetMacro)]
     [InlineData(Opcode.SetFnKey)]
-    [InlineData(Opcode.SetCustomLedData)]
     [InlineData(Opcode.SetLedData)]
-    public void Desktop_app_policy_cannot_write_keys_macros_or_custom_colors(Opcode opcode)
+    [InlineData(Opcode.SetGameMode)]
+    public void Desktop_app_policy_cannot_write_keys_macros_or_the_fn_layer(Opcode opcode)
     {
         var policy = new OpcodeSafetyPolicy(OpcodeAllowlists.DesktopApp);
 

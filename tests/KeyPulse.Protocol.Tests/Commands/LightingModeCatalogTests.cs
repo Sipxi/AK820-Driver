@@ -11,13 +11,14 @@ public sealed class LightingModeCatalogTests
 
         Assert.Equal(ids.Length, ids.Distinct().Count());
         Assert.Equal([LightingModeCatalog.OffModeId, LightingModeCatalog.StaticModeId], ids[..2]);
-        Assert.Equal(19, ids.Length);
+        Assert.Equal(20, ids.Length);
     }
 
     [Fact]
-    public void Custom_mode_is_not_offered_as_a_plain_mode()
+    public void Per_key_mode_is_last_and_dark_on_press_is_gone()
     {
-        Assert.Null(LightingModeCatalog.Find(LightingModeCatalog.CustomModeId));
+        Assert.Equal(LightingModeCatalog.CustomModeId, LightingModeCatalog.Modes[^1].Id);
+        Assert.Null(LightingModeCatalog.Find(3));
     }
 
     [Fact]

@@ -40,11 +40,11 @@ public static class OpcodeAllowlists
     };
 
     /// <summary>
-    /// The desktop app: everything needed to back up, change the stored LED effect and stream live
-    /// frames. Key, macro and Fn-layer writes are not part of it.
+    /// The desktop app: everything needed to back up, change the stored LED effect and per-key colors,
+    /// and stream live frames. Key, macro and Fn-layer writes are not part of it.
     /// </summary>
     public static IReadOnlySet<Opcode> DesktopApp { get; } =
-        new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect, Opcode.SetMusicData24G64Byte };
+        new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect, Opcode.SetCustomLedData, Opcode.SetMusicData24G64Byte };
 
     /// <summary>
     /// Phase 1: plain queries only. Deliberately excludes <see cref="Opcode.GetLedData"/> (it streams

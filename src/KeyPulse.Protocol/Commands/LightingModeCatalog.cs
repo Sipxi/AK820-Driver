@@ -4,8 +4,8 @@ namespace KeyPulse.Protocol.Commands;
 /// The lighting modes of the AK820 Pro: the official driver's default list (lighting chunk
 /// <c>defalutLightingModeList</c>, see docs/driver-excerpts/README.md) plus "off". IDs 0 and 1 are
 /// verified on the keyboard (docs/PROTOCOL_VERIFIED.md); the rest come from the driver. Mode 3
-/// ("dark on press") is left out: it showed no effect on firmware 1.20. Mode 128 (per-key custom
-/// colors) is handled separately.
+/// ("dark on press") is left out: it showed no effect on firmware 1.20. Mode 128 shows the per-key
+/// colors stored with SET_CUSTOM_LED_DATA.
 /// </summary>
 public static class LightingModeCatalog
 {
@@ -58,10 +58,11 @@ public static class LightingModeCatalog
         new(17, "Layered peaks", UsesColor: true, UsesSpeed: true, DirectionAxis.None),
         new(18, "Slanting rain", UsesColor: true, UsesSpeed: true, DirectionAxis.Horizontal),
         new(19, "Shuttle", UsesColor: true, UsesSpeed: true, DirectionAxis.None),
+        new(CustomModeId, "Per-key colors", UsesColor: false, UsesSpeed: false, DirectionAxis.None),
     ];
 
     /// <summary>Finds a mode by ID.</summary>
     /// <param name="id">Byte 0 of the LED effect.</param>
-    /// <returns>The mode, or null for IDs this board does not offer (such as 128, custom colors).</returns>
+    /// <returns>The mode, or null for IDs this board does not offer.</returns>
     public static LightingMode? Find(byte id) => Modes.FirstOrDefault(mode => mode.Id == id);
 }
