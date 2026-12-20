@@ -4,7 +4,7 @@ namespace Ak820Driver.Core.Tests.Settings;
 
 public sealed class SettingsStoreTests : IDisposable
 {
-    private readonly string directory = Path.Combine(Path.GetTempPath(), "keypulse-settings-" + Guid.NewGuid().ToString("N"));
+    private readonly string directory = Path.Combine(Path.GetTempPath(), "ak820driver-settings-" + Guid.NewGuid().ToString("N"));
 
     private string SettingsPath => Path.Combine(directory, "settings.json");
 

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>keypulse</AssemblyName>
+    <AssemblyName>ak820</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ak820Driver.Core\Ak820Driver.Core.csproj" />

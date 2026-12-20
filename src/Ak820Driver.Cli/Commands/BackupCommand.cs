@@ -7,7 +7,7 @@ using Ak820Driver.Protocol.Safety;
 
 namespace Ak820Driver.Cli.Commands;
 
-/// <summary>Implements <c>keypulse backup</c>: reads all stored settings with GET commands and saves them as JSON.</summary>
+/// <summary>Implements <c>ak820 backup</c>: reads all stored settings with GET commands and saves them as JSON.</summary>
 internal sealed class BackupCommand(ControlCollectionLocator locator, BackupStore store)
 {
     public async Task<int> ExecuteAsync(ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
@@ -15,7 +15,7 @@ internal sealed class BackupCommand(ControlCollectionLocator locator, BackupStor
         var detection = locator.Find(target);
         if (detection?.ControlCollection is not { } controlCollection)
         {
-            output.WriteLine($"No AK820 found on the {target.ToString().ToLowerInvariant()} connection. Run 'keypulse list' to see what is attached.");
+            output.WriteLine($"No AK820 found on the {target.ToString().ToLowerInvariant()} connection. Run 'ak820 list' to see what is attached.");
             return 1;
         }
 

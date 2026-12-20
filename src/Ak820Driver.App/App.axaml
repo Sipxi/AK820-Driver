@@ -5,7 +5,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://KeyPulse/Styles/Palette.axaml" />
+        <ResourceInclude Source="avares://AK820ProDriver/Styles/Palette.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
@@ -13,12 +13,12 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
-    <StyleInclude Source="avares://KeyPulse/Styles/Controls.axaml" />
+    <StyleInclude Source="avares://AK820ProDriver/Styles/Controls.axaml" />
   </Application.Styles>
 
   <TrayIcon.Icons>
     <TrayIcons>
-      <TrayIcon Icon="avares://KeyPulse/Assets/keypulse.ico" ToolTipText="KeyPulse" Clicked="OnTrayIconClicked" />
+      <TrayIcon Icon="avares://AK820ProDriver/Assets/ak820driver.ico" ToolTipText="AK820 Pro Driver" Clicked="OnTrayIconClicked" />
     </TrayIcons>
   </TrayIcon.Icons>
 </Application>

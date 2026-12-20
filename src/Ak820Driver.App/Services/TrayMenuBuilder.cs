@@ -33,7 +33,7 @@ public static class TrayMenuBuilder
             }
         };
 
-        var openItem = new NativeMenuItem("Open KeyPulse");
+        var openItem = new NativeMenuItem("Open AK820 Pro Driver");
         openItem.Click += (_, _) => openWindow();
         var quitItem = new NativeMenuItem("Quit");
         quitItem.Click += (_, _) => quit();

@@ -1,7 +1,9 @@
+using Ak820Driver.Core.Settings;
+
 namespace Ak820Driver.App.Services;
 
 /// <summary>
-/// A small diagnostic log at <c>%APPDATA%\KeyPulse\logs\app.log</c>: what connected, started,
+/// A small diagnostic log at <c>%APPDATA%\AK820ProDriver\logs\app.log</c>: what connected, started,
 /// stopped or failed.
 /// </summary>
 public static class AppLog
@@ -10,7 +12,7 @@ public static class AppLog
     private static readonly Lock Gate = new();
 
     public static string FilePath { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "logs", "app.log");
+        Path.Combine(AppDataPaths.LogDirectory, "app.log");
 
     public static void Write(string message)
     {

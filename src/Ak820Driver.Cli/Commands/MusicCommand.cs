@@ -10,7 +10,7 @@ using Ak820Driver.Effects.Rendering;
 
 namespace Ak820Driver.Cli.Commands;
 
-/// <summary>How <c>keypulse music</c> runs.</summary>
+/// <summary>How <c>ak820 music</c> runs.</summary>
 /// <param name="FramesPerSecond">Render rate.</param>
 /// <param name="Tuning">Analyzer sensitivity and release.</param>
 /// <param name="Brightness">Effect brightness, 0..1.</param>
@@ -18,7 +18,7 @@ namespace Ak820Driver.Cli.Commands;
 internal sealed record MusicOptions(int FramesPerSecond, AnalyzerTuning Tuning, double Brightness, TimeSpan? Duration);
 
 /// <summary>
-/// Implements <c>keypulse music</c>: captures what the PC plays and streams an audio-reactive effect
+/// Implements <c>ak820 music</c>: captures what the PC plays and streams an audio-reactive effect
 /// to the keyboard over the 2.4G per-key stream until stopped. Writes no settings.
 /// </summary>
 [SupportedOSPlatform("windows")]

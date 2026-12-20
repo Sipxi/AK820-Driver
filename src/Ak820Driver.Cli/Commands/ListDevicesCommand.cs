@@ -2,7 +2,7 @@ using Ak820Driver.Core.Devices;
 
 namespace Ak820Driver.Cli.Commands;
 
-/// <summary>Implements <c>keypulse list</c>: prints attached HID devices and their collections. Sends nothing.</summary>
+/// <summary>Implements <c>ak820 list</c>: prints attached HID devices and their collections. Sends nothing.</summary>
 internal sealed class ListDevicesCommand(IHidCollectionEnumerator enumerator, HidDeviceFormatter formatter)
 {
     public int Execute(bool includeAllVendors, TextWriter output)

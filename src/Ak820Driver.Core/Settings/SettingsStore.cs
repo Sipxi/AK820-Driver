@@ -6,7 +6,7 @@ namespace Ak820Driver.Core.Settings;
 /// Reads and writes <see cref="AppSettings"/> as JSON. A missing or unreadable file gives the
 /// defaults; an unreadable one is kept aside as <c>.broken</c> instead of being overwritten.
 /// </summary>
-/// <param name="path">The settings file, e.g. <c>%APPDATA%\KeyPulse\settings.json</c>.</param>
+/// <param name="path">The settings file, e.g. <c>%APPDATA%\AK820ProDriver\settings.json</c>.</param>
 public sealed class SettingsStore(string path)
 {
     private static readonly JsonSerializerOptions SerializerOptions = new()

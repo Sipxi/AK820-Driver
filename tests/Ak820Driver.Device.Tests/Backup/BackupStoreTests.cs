@@ -5,7 +5,7 @@ namespace Ak820Driver.Device.Tests.Backup;
 
 public sealed class BackupStoreTests : IDisposable
 {
-    private readonly string backupDirectory = Path.Combine(Path.GetTempPath(), "keypulse-tests", Guid.NewGuid().ToString("N"));
+    private readonly string backupDirectory = Path.Combine(Path.GetTempPath(), "ak820driver-tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
     public void Saved_backup_loads_back_unchanged()

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>KeyPulse</AssemblyName>
-    <ApplicationIcon>Assets\keypulse.ico</ApplicationIcon>
+    <AssemblyName>AK820ProDriver</AssemblyName>
+    <ApplicationIcon>Assets\ak820driver.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Views and view models are public only because Avalonia's XAML compiler needs it; they are not an API. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>

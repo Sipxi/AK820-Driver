@@ -9,7 +9,7 @@ using Ak820Driver.Protocol.Safety;
 namespace Ak820Driver.Cli.Commands;
 
 /// <summary>
-/// Shared flow of <c>keypulse effect set</c> and <c>keypulse effect restore</c>: saves a fresh backup,
+/// Shared flow of <c>ak820 effect set</c> and <c>ak820 effect restore</c>: saves a fresh backup,
 /// derives the wanted effect from the current one, writes it with SET_LED_EFFECT and reads it back.
 /// </summary>
 internal sealed class ApplyLedEffectCommand(ControlCollectionLocator locator, BackupStore store)
@@ -24,7 +24,7 @@ internal sealed class ApplyLedEffectCommand(ControlCollectionLocator locator, Ba
         var detection = locator.Find(target);
         if (detection?.ControlCollection is not { } controlCollection)
         {
-            output.WriteLine($"No AK820 found on the {target.ToString().ToLowerInvariant()} connection. Run 'keypulse list' to see what is attached.");
+            output.WriteLine($"No AK820 found on the {target.ToString().ToLowerInvariant()} connection. Run 'ak820 list' to see what is attached.");
             return 1;
         }
 

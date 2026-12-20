@@ -6,7 +6,7 @@ using Ak820Driver.Protocol.Safety;
 
 namespace Ak820Driver.Cli.Commands;
 
-/// <summary>Implements <c>keypulse info</c>: sends exactly one GET_DEVICE_INFO and prints the answer.</summary>
+/// <summary>Implements <c>ak820 info</c>: sends exactly one GET_DEVICE_INFO and prints the answer.</summary>
 internal sealed class ShowDeviceInfoCommand(ControlCollectionLocator locator, DeviceInfoFormatter formatter)
 {
     public async Task<int> ExecuteAsync(ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
@@ -14,7 +14,7 @@ internal sealed class ShowDeviceInfoCommand(ControlCollectionLocator locator, De
         var detection = locator.Find(target);
         if (detection?.ControlCollection is not { } controlCollection)
         {
-            output.WriteLine($"No AK820 found on the {target.ToString().ToLowerInvariant()} connection. Run 'keypulse list' to see what is attached.");
+            output.WriteLine($"No AK820 found on the {target.ToString().ToLowerInvariant()} connection. Run 'ak820 list' to see what is attached.");
             return 1;
         }
 

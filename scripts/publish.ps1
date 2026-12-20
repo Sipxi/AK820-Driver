@@ -1,4 +1,4 @@
-# Builds artifacts/publish/win-x64/KeyPulse.exe: a single self-contained executable.
+# Builds artifacts/publish/win-x64/AK820ProDriver.exe: a single self-contained executable.
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $publishDirectory = Join-Path $repositoryRoot 'artifacts/publish/win-x64'

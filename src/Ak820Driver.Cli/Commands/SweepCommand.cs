@@ -7,7 +7,7 @@ using Ak820Driver.Device.Logging;
 namespace Ak820Driver.Cli.Commands;
 
 /// <summary>
-/// Implements <c>keypulse sweep</c>: a soft vertical bar slides across the board at a fixed speed, so
+/// Implements <c>ak820 sweep</c>: a soft vertical bar slides across the board at a fixed speed, so
 /// the frame rate shows as smooth or stepped motion. Prints the achieved FPS. Writes no settings.
 /// </summary>
 internal sealed class SweepCommand(ControlCollectionLocator locator)

@@ -2,18 +2,19 @@ using Microsoft.Win32;
 
 namespace Ak820Driver.App.Services;
 
-/// <summary>Adds or removes KeyPulse from the current user's sign-in startup list (HKCU Run key).</summary>
+/// <summary>Adds or removes AK820 Pro Driver from the current user's sign-in startup list (HKCU Run key).</summary>
 public static class AutostartRegistration
 {
     public const string MinimizedArgument = "--minimized";
 
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "KeyPulse";
+    private const string ValueName = "AK820ProDriver";
+    private const string LegacyValueName = "KeyPulse";
 
     public static bool IsEnabled()
     {
         using var runKey = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-        return runKey?.GetValue(ValueName) is string;
+        return runKey?.GetValue(ValueName) is string || runKey?.GetValue(LegacyValueName) is string;
     }
 
     public static void Set(bool enabled)
@@ -23,9 +24,11 @@ public static class AutostartRegistration
         {
             runKey.SetValue(ValueName, $"\"{Environment.ProcessPath}\" {MinimizedArgument}");
         }
-        else if (runKey.GetValue(ValueName) is not null)
+        else
         {
-            runKey.DeleteValue(ValueName);
+            runKey.DeleteValue(ValueName, throwOnMissingValue: false);
         }
+
+        runKey.DeleteValue(LegacyValueName, throwOnMissingValue: false);
     }
 }

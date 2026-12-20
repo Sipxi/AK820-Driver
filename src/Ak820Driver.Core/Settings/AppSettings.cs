@@ -2,7 +2,7 @@ namespace Ak820Driver.Core.Settings;
 
 /// <summary>Everything the app remembers between runs.</summary>
 /// <param name="Theme">"Dark" or "Light".</param>
-/// <param name="StartWithWindows">Start KeyPulse when the user signs in.</param>
+/// <param name="StartWithWindows">Start AK820 Pro Driver when the user signs in.</param>
 /// <param name="StartMinimized">Start hidden in the tray.</param>
 /// <param name="Music">Music mode settings.</param>
 public sealed record AppSettings(string Theme, bool StartWithWindows, bool StartMinimized, MusicSettings Music)

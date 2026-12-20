@@ -13,7 +13,7 @@ internal static class LiveStreamOpener
         var result = await LiveStreamConnection.TryOpenAsync(locator, packetLog, cancellationToken);
         if (result.Connection is null)
         {
-            output.WriteLine($"{result.FailureReason} Run 'keypulse list' to see what is attached.");
+            output.WriteLine($"{result.FailureReason} Run 'ak820 list' to see what is attached.");
         }
 
         return result.Connection;

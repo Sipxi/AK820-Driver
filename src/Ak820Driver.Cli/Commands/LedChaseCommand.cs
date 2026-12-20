@@ -7,7 +7,7 @@ using Ak820Driver.Device.Logging;
 namespace Ak820Driver.Cli.Commands;
 
 /// <summary>
-/// Implements <c>keypulse chase</c>: lights one key at a time over the 2.4G stream, in layout order
+/// Implements <c>ak820 chase</c>: lights one key at a time over the 2.4G stream, in layout order
 /// or in a chosen order, so the LED order can be checked by eye. Writes no settings.
 /// </summary>
 internal sealed class LedChaseCommand(ControlCollectionLocator locator)

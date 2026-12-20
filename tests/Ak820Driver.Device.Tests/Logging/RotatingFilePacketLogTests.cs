@@ -4,7 +4,7 @@ namespace Ak820Driver.Device.Tests.Logging;
 
 public sealed class RotatingFilePacketLogTests : IDisposable
 {
-    private readonly string logDirectory = Path.Combine(Path.GetTempPath(), "keypulse-tests", Guid.NewGuid().ToString("N"));
+    private readonly string logDirectory = Path.Combine(Path.GetTempPath(), "ak820driver-tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
     public void Writes_direction_and_hex()

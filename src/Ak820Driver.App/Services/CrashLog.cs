@@ -1,12 +1,13 @@
+using Ak820Driver.Core.Settings;
 using Avalonia.Threading;
 
 namespace Ak820Driver.App.Services;
 
-/// <summary>Writes unhandled exceptions to <c>%APPDATA%\KeyPulse\logs\crash.log</c> before the app goes down.</summary>
+/// <summary>Writes unhandled exceptions to <c>%APPDATA%\AK820ProDriver\logs\crash.log</c> before the app goes down.</summary>
 public static class CrashLog
 {
     public static string FilePath { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "logs", "crash.log");
+        Path.Combine(AppDataPaths.LogDirectory, "crash.log");
 
     public static void Install()
     {
@@ -20,7 +21,7 @@ public static class CrashLog
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.AppendAllText(FilePath, $"{DateTimeOffset.Now:O} KeyPulse {typeof(CrashLog).Assembly.GetName().Version}{Environment.NewLine}{exception}{Environment.NewLine}{Environment.NewLine}");
+            File.AppendAllText(FilePath, $"{DateTimeOffset.Now:O} AK820 Pro Driver {typeof(CrashLog).Assembly.GetName().Version}{Environment.NewLine}{exception}{Environment.NewLine}{Environment.NewLine}");
         }
         catch (IOException)
         {

@@ -6,7 +6,7 @@
   <StackPanel Spacing="18">
     <StackPanel Spacing="4">
       <TextBlock Classes="PageTitle" Text="{Binding Title}" />
-      <TextBlock Classes="Muted" Text="How KeyPulse starts and behaves." />
+      <TextBlock Classes="Muted" Text="How the app starts and behaves." />
     </StackPanel>
 
     <Border Classes="Card">
@@ -26,7 +26,7 @@
           </StackPanel>
         </DockPanel>
         <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
-                   Text="Closing the window keeps KeyPulse running in the tray. Use Quit in the tray menu to exit." />
+                   Text="Closing the window keeps the app running in the tray. Use Quit in the tray menu to exit." />
       </StackPanel>
     </Border>
   </StackPanel>

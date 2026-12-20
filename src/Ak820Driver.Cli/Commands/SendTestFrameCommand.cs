@@ -8,7 +8,7 @@ using Ak820Driver.Protocol.Commands;
 namespace Ak820Driver.Cli.Commands;
 
 /// <summary>
-/// Implements <c>keypulse frame</c>: sends a live frame with every key in one color over the 2.4G
+/// Implements <c>ak820 frame</c>: sends a live frame with every key in one color over the 2.4G
 /// per-key stream, once or repeatedly. Writes no settings.
 /// </summary>
 internal sealed class SendTestFrameCommand(ControlCollectionLocator locator)

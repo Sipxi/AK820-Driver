@@ -4,7 +4,7 @@ using Ak820Driver.Protocol.Commands;
 
 namespace Ak820Driver.Cli.Commands;
 
-/// <summary>The settings <c>keypulse effect set</c> changes; anything left null keeps its current value.</summary>
+/// <summary>The settings <c>ak820 effect set</c> changes; anything left null keeps its current value.</summary>
 internal sealed record LedEffectChange(byte? Red, byte? Green, byte? Blue, byte? Brightness, byte? Speed)
 {
     /// <summary>Brightness and speed range reported for this board (driver config, verified on the wire).</summary>

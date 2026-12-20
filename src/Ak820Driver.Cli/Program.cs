@@ -3,6 +3,7 @@ using Ak820Driver.Cli.Commands;
 using Ak820Driver.Core.Audio;
 using Ak820Driver.Core.Layouts;
 using Ak820Driver.Core.Lighting;
+using Ak820Driver.Core.Settings;
 using Ak820Driver.Device.Backup;
 using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Logging;
@@ -251,37 +252,37 @@ static IPacketLog CreatePacketLog(CommandLineArguments arguments, TextWriter out
         return NullPacketLog.Instance;
     }
 
-    var packetLog = new RotatingFilePacketLog(AppDataPaths.PacketLogFile);
+    var packetLog = new RotatingFilePacketLog(Path.Combine(AppDataPaths.LogDirectory, "packets.log"));
     output.WriteLine($"Packet log: {packetLog.LogFilePath}");
     return packetLog;
 }
 
 static int PrintUsage(TextWriter output)
 {
-    output.WriteLine("KeyPulse diagnostics CLI");
+    output.WriteLine("AK820 Pro Driver diagnostics CLI");
     output.WriteLine();
     output.WriteLine("Usage:");
-    output.WriteLine("  keypulse list [--all]                List devices and HID collections. Sends nothing.");
-    output.WriteLine("  keypulse info [--dongle] [--debug]   Read device info. Read-only.");
-    output.WriteLine("  keypulse backup [--dongle] [--debug] Save all stored settings to %APPDATA%\\KeyPulse\\backups. Read-only.");
-    output.WriteLine("  keypulse effect set [--color RRGGBB] [--brightness 1-6] [--speed 1-6] [--dongle] [--debug]");
-    output.WriteLine("                                       Back up, then change the LED effect and verify it.");
-    output.WriteLine("  keypulse effect restore <backup.json> [--dongle] [--debug]");
-    output.WriteLine("                                       Back up, then write the LED effect from a backup and verify it.");
-    output.WriteLine("  keypulse frame --color RRGGBB --dongle [--no-wait] [--debug]");
-    output.WriteLine("                                       Send one live frame, all keys one color. Writes no settings.");
-    output.WriteLine("                                       --no-wait sends all chunks first, then lists the answers.");
-    output.WriteLine("  keypulse frame --color RRGGBB --dongle --hold SECONDS [--debug]");
-    output.WriteLine("                                       Repeat the frame every 50 ms for 1-10 seconds.");
-    output.WriteLine("  keypulse chase --dongle [--keys Esc,F1,...] [--step-ms 300] [--debug]");
-    output.WriteLine("                                       Light one key at a time, in layout order or the given order.");
-    output.WriteLine("  keypulse sweep --dongle [--fps 30] [--seconds 5] [--debug]");
-    output.WriteLine("                                       Slide a bar across the board and report the achieved FPS.");
-    output.WriteLine("  keypulse music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4] [--brightness 1-100]");
-    output.WriteLine("                 [--fps 30] [--seconds N] [--debug]");
-    output.WriteLine("                                       Light the keyboard to what the PC plays. Ctrl+C stops.");
+    output.WriteLine("  ak820 list [--all]                List devices and HID collections. Sends nothing.");
+    output.WriteLine("  ak820 info [--dongle] [--debug]   Read device info. Read-only.");
+    output.WriteLine("  ak820 backup [--dongle] [--debug] Save all stored settings to %APPDATA%\\AK820ProDriver\\backups. Read-only.");
+    output.WriteLine("  ak820 effect set [--color RRGGBB] [--brightness 1-6] [--speed 1-6] [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then change the LED effect and verify it.");
+    output.WriteLine("  ak820 effect restore <backup.json> [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then write the LED effect from a backup and verify it.");
+    output.WriteLine("  ak820 frame --color RRGGBB --dongle [--no-wait] [--debug]");
+    output.WriteLine("                                    Send one live frame, all keys one color. Writes no settings.");
+    output.WriteLine("                                    --no-wait sends all chunks first, then lists the answers.");
+    output.WriteLine("  ak820 frame --color RRGGBB --dongle --hold SECONDS [--debug]");
+    output.WriteLine("                                    Repeat the frame every 50 ms for 1-10 seconds.");
+    output.WriteLine("  ak820 chase --dongle [--keys Esc,F1,...] [--step-ms 300] [--debug]");
+    output.WriteLine("                                    Light one key at a time, in layout order or the given order.");
+    output.WriteLine("  ak820 sweep --dongle [--fps 30] [--seconds 5] [--debug]");
+    output.WriteLine("                                    Slide a bar across the board and report the achieved FPS.");
+    output.WriteLine("  ak820 music --dongle [--effect spectrum|bass|ripple|vu|sparkle] [--sensitivity 0.25-4] [--brightness 1-100]");
+    output.WriteLine("              [--fps 30] [--seconds N] [--debug]");
+    output.WriteLine("                                    Light the keyboard to what the PC plays. Ctrl+C stops.");
     output.WriteLine();
     output.WriteLine("  --dongle  use the 2.4 GHz dongle instead of the USB cable");
-    output.WriteLine("  --debug   log every packet to %APPDATA%\\KeyPulse\\logs\\packets.log");
+    output.WriteLine("  --debug   log every packet to %APPDATA%\\AK820ProDriver\\logs\\packets.log");
     return 2;
 }

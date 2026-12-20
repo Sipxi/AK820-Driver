@@ -21,9 +21,6 @@ public sealed class App : Application
     private MusicController? music;
     private SettingsCoordinator? settingsCoordinator;
 
-    private static string SettingsPath { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "settings.json");
-
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -31,7 +28,8 @@ public sealed class App : Application
         CrashLog.Install();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var store = new SettingsStore(SettingsPath);
+            CopyLegacyData();
+            var store = new SettingsStore(AppDataPaths.SettingsFile);
             var settings = store.Load();
             var layout = KnownLayouts.Ak820ProAnsi;
             keyboard = new KeyboardService(new ControlCollectionLocator(new HidSharpCollectionEnumerator()));
@@ -42,13 +40,12 @@ public sealed class App : Application
             var startsWithWindows = AutostartRegistration.IsEnabled();
             if (startsWithWindows)
             {
-                // Points the startup entry at this executable in case KeyPulse was moved or updated.
+                // Points the startup entry at this executable in case the app was moved or updated.
                 AutostartRegistration.Set(true);
             }
 
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized);
-            var backupDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KeyPulse", "backups");
-            var lighting = new LightingController(keyboard, music, new BackupStore(backupDirectory));
+            var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
             var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
@@ -68,6 +65,21 @@ public sealed class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void CopyLegacyData()
+    {
+        try
+        {
+            if (LegacyDataMigration.CopyIfNeeded(AppDataPaths.LegacyRoot, AppDataPaths.Root))
+            {
+                AppLog.Write($"Copied settings and backups from {AppDataPaths.LegacyRoot}");
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Write($"Could not copy data from {AppDataPaths.LegacyRoot}: {exception.Message}");
+        }
     }
 
     private void ShutDownServices()
