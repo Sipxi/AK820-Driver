@@ -269,4 +269,13 @@ Conclusions:
 - Keyboard did: showed red top-left, green top-right, blue bottom-left, white bottom-right and a black
   arrow pointing up. Byte order, orientation and header layout are right.
 - Conclusion: still pictures upload over the cable. The old picture is replaced and cannot be read back.
-  Frame delays (2 ms unit) are not checked yet.
+
+## SET_TFT_USER_ANIMATION (0x50): animation and frame delay unit
+- Date: 2026-12-20
+- Connection: USB cable, firmware 1.20
+- Tool: `ak820 screen test-animation --debug`: 8 frames, digits 1 to 8 on different colors, 500 ms each
+- Sent: 65 reports; header `08 FA FA FA FA FA FA FA 00`, then `FF`. Every report answered with `55 41`;
+  the whole upload took about 11 s.
+- Keyboard did: looped the digits 1 to 8; 1 to 8 took about 4 s by eye (7 delays of 500 ms = 3.5 s).
+- Conclusion: the delay unit is 2 ms, as in the official driver (GIF hundredths × 5), not 5 ms.
+  How long the last frame stays before the loop restarts was not measured.
