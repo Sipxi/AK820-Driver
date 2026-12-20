@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -9,9 +10,9 @@ using KeyPulse.Core.Lighting;
 namespace KeyPulse.App.Controls;
 
 /// <summary>
-/// Draws the board with every key in the color it currently shows. With <see cref="KeyPaintCommand"/>
-/// set it doubles as a paint surface: clicking or dragging over keys runs the command with the key's
-/// position in layout order.
+/// Draws the board as it physically looks, every key in the color it currently shows, with its
+/// legend. With <see cref="KeyPaintCommand"/> set it doubles as a paint surface: clicking or dragging
+/// over keys runs the command with a <see cref="KeyPaintRequest"/>.
 /// </summary>
 public sealed class KeyboardPreview : Control
 {
@@ -24,16 +25,29 @@ public sealed class KeyboardPreview : Control
     public static readonly StyledProperty<IBrush?> KeyBrushProperty =
         AvaloniaProperty.Register<KeyboardPreview, IBrush?>(nameof(KeyBrush));
 
+    public static readonly StyledProperty<IBrush?> PlateBrushProperty =
+        AvaloniaProperty.Register<KeyboardPreview, IBrush?>(nameof(PlateBrush));
+
+    public static readonly StyledProperty<IBrush?> LabelBrushProperty =
+        AvaloniaProperty.Register<KeyboardPreview, IBrush?>(nameof(LabelBrush));
+
     public static readonly StyledProperty<ICommand?> KeyPaintCommandProperty =
         AvaloniaProperty.Register<KeyboardPreview, ICommand?>(nameof(KeyPaintCommand));
 
-    private const double KeyGap = 0.12;
+    private const double KeyGap = 0.1;
+    private const double KeyCornerRadius = 0.16;
+    private const double PlatePadding = 0.3;
+    private const double LabelSize = 0.27;
+    private static readonly Typeface LabelTypeface = new("Inter", FontStyle.Normal, FontWeight.Medium);
+    private static readonly IBrush DarkLabel = new SolidColorBrush(Color.FromRgb(0x2A, 0x20, 0x1B));
+    private static readonly IBrush LightLabel = new SolidColorBrush(Color.FromRgb(0xFF, 0xF8, 0xF0));
+    private static readonly IBrush ScreenBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x10, 0x0E));
+
     private int lastPaintedPosition = -1;
-    private const double KeyCornerRadius = 0.18;
 
     static KeyboardPreview()
     {
-        AffectsRender<KeyboardPreview>(LayoutProperty, FrameProperty, KeyBrushProperty);
+        AffectsRender<KeyboardPreview>(LayoutProperty, FrameProperty, KeyBrushProperty, PlateBrushProperty, LabelBrushProperty);
         AffectsMeasure<KeyboardPreview>(LayoutProperty);
     }
 
@@ -43,7 +57,7 @@ public sealed class KeyboardPreview : Control
         set => SetValue(LayoutProperty, value);
     }
 
-    /// <summary>Colors in layout order; null shows unlit keys.</summary>
+    /// <summary>Colors in layout order; null or black shows unlit keys.</summary>
     public IReadOnlyList<RgbColor>? Frame
     {
         get => GetValue(FrameProperty);
@@ -57,7 +71,21 @@ public sealed class KeyboardPreview : Control
         set => SetValue(KeyBrushProperty, value);
     }
 
-    /// <summary>Run with the layout position of each key the pointer paints over.</summary>
+    /// <summary>The case under the keys.</summary>
+    public IBrush? PlateBrush
+    {
+        get => GetValue(PlateBrushProperty);
+        set => SetValue(PlateBrushProperty, value);
+    }
+
+    /// <summary>Legend color on unlit keys.</summary>
+    public IBrush? LabelBrush
+    {
+        get => GetValue(LabelBrushProperty);
+        set => SetValue(LabelBrushProperty, value);
+    }
+
+    /// <summary>Run with a <see cref="KeyPaintRequest"/> for each key the pointer paints over.</summary>
     public ICommand? KeyPaintCommand
     {
         get => GetValue(KeyPaintCommandProperty);
@@ -71,7 +99,7 @@ public sealed class KeyboardPreview : Control
         {
             lastPaintedPosition = -1;
             e.Pointer.Capture(this);
-            PaintAt(e.GetPosition(this));
+            PaintAt(e.GetPosition(this), startsStroke: true);
         }
     }
 
@@ -80,7 +108,7 @@ public sealed class KeyboardPreview : Control
         base.OnPointerMoved(e);
         if (KeyPaintCommand is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            PaintAt(e.GetPosition(this));
+            PaintAt(e.GetPosition(this), startsStroke: lastPaintedPosition < 0);
         }
     }
 
@@ -93,14 +121,14 @@ public sealed class KeyboardPreview : Control
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (Layout is null)
+        if (Layout is not { } layout)
         {
             return default;
         }
 
-        var (columns, rows) = GridSize(Layout);
-        var width = double.IsInfinity(availableSize.Width) ? columns * 40 : availableSize.Width;
-        return new Size(width, width * rows / columns);
+        var (width, height) = BoardSize(layout);
+        var measuredWidth = double.IsInfinity(availableSize.Width) ? width * 40 : availableSize.Width;
+        return new Size(measuredWidth, measuredWidth * height / width);
     }
 
     public override void Render(DrawingContext context)
@@ -111,14 +139,42 @@ public sealed class KeyboardPreview : Control
         }
 
         var unit = UnitSize(layout);
+        var (width, height) = BoardSize(layout);
+        context.DrawRectangle(PlateBrush, null, new Rect(0, 0, width * unit, height * unit), 0.45 * unit, 0.45 * unit);
+
+        if (layout.Screen is { } screen)
+        {
+            var screenRectangle = ToRectangle(screen.X, screen.Y, screen.Width, screen.Height, unit);
+            context.DrawRectangle(ScreenBrush, null, screenRectangle, KeyCornerRadius * unit, KeyCornerRadius * unit);
+        }
+
         for (var position = 0; position < layout.Keys.Count; position++)
         {
-            var rectangle = KeyRectangle(layout, layout.Keys[position], unit);
-            context.DrawRectangle(FillFor(position), null, rectangle, KeyCornerRadius * unit, KeyCornerRadius * unit);
+            DrawKey(context, layout.Keys[position], ColorAt(position), unit);
         }
     }
 
-    private void PaintAt(Point point)
+    private void DrawKey(DrawingContext context, LayoutKey key, RgbColor? litColor, double unit)
+    {
+        var rectangle = KeyRectangle(key, unit);
+        IBrush? fill = litColor is { } color ? new SolidColorBrush(Color.FromRgb(color.Red, color.Green, color.Blue)) : KeyBrush;
+        context.DrawRectangle(fill, null, rectangle, KeyCornerRadius * unit, KeyCornerRadius * unit);
+
+        if (string.IsNullOrEmpty(key.Label))
+        {
+            return;
+        }
+
+        var labelBrush = litColor is { } lit ? (IsLight(lit) ? DarkLabel : LightLabel) : LabelBrush;
+        var fontSize = (key.Label.Length > 4 ? LabelSize * 0.82 : LabelSize) * unit;
+        var text = new FormattedText(key.Label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelTypeface, fontSize, labelBrush);
+        context.DrawText(text, new Point(rectangle.X + 0.14 * unit, rectangle.Y + 0.1 * unit));
+    }
+
+    private RgbColor? ColorAt(int position) =>
+        Frame is { } frame && position < frame.Count && frame[position] != RgbColor.Black ? frame[position] : null;
+
+    private void PaintAt(Point point, bool startsStroke)
     {
         if (Layout is not { } layout)
         {
@@ -128,12 +184,13 @@ public sealed class KeyboardPreview : Control
         var unit = UnitSize(layout);
         for (var position = 0; position < layout.Keys.Count; position++)
         {
-            if (position != lastPaintedPosition && KeyRectangle(layout, layout.Keys[position], unit).Contains(point))
+            if (position != lastPaintedPosition && KeyRectangle(layout.Keys[position], unit).Contains(point))
             {
                 lastPaintedPosition = position;
-                if (KeyPaintCommand?.CanExecute(position) == true)
+                var request = new KeyPaintRequest(position, startsStroke);
+                if (KeyPaintCommand?.CanExecute(request) == true)
                 {
-                    KeyPaintCommand.Execute(position);
+                    KeyPaintCommand.Execute(request);
                 }
 
                 return;
@@ -143,37 +200,20 @@ public sealed class KeyboardPreview : Control
 
     private double UnitSize(KeyboardLayout layout)
     {
-        var (columns, rows) = GridSize(layout);
-        return Math.Min(Bounds.Width / columns, Bounds.Height / rows);
+        var (width, height) = BoardSize(layout);
+        return Math.Min(Bounds.Width / width, Bounds.Height / height);
     }
 
-    private static Rect KeyRectangle(KeyboardLayout layout, LayoutKey key, double unit) => new(
-        (key.Column + KeyGap / 2) * unit,
-        (key.Row + KeyGap / 2) * unit,
-        (WidthInUnits(layout, key) - KeyGap) * unit,
-        (1 - KeyGap) * unit);
+    private static (double Width, double Height) BoardSize(KeyboardLayout layout) =>
+        (layout.Width + 2 * PlatePadding, layout.Height + 2 * PlatePadding);
 
-    private IBrush? FillFor(int position)
-    {
-        if (Frame is not { } frame || position >= frame.Count || frame[position] == RgbColor.Black)
-        {
-            return KeyBrush;
-        }
+    private static Rect KeyRectangle(LayoutKey key, double unit) => ToRectangle(key.X, key.Y, key.Width, 1, unit);
 
-        var color = frame[position];
-        return new SolidColorBrush(Color.FromRgb(color.Red, color.Green, color.Blue));
-    }
+    private static Rect ToRectangle(double x, double y, double width, double height, double unit) => new(
+        (PlatePadding + x + KeyGap / 2) * unit,
+        (PlatePadding + y + KeyGap / 2) * unit,
+        (width - KeyGap) * unit,
+        (height - KeyGap) * unit);
 
-    /// <summary>A key spans up to the next key in its row, so wide keys (Shift, Space) look wide.</summary>
-    private static double WidthInUnits(KeyboardLayout layout, LayoutKey key)
-    {
-        var nextColumn = layout.Keys
-            .Where(other => other.Row == key.Row && other.Column > key.Column)
-            .Select(other => (int?)other.Column)
-            .Min();
-        return nextColumn is { } next ? next - key.Column : 1;
-    }
-
-    private static (int Columns, int Rows) GridSize(KeyboardLayout layout) =>
-        (layout.Keys.Max(key => key.Column) + 1, layout.Keys.Max(key => key.Row) + 1);
+    private static bool IsLight(RgbColor color) => 0.299 * color.Red + 0.587 * color.Green + 0.114 * color.Blue > 150;
 }

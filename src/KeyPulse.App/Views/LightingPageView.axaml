@@ -37,11 +37,11 @@
             </StackPanel>
             <StackPanel Spacing="2">
               <TextBlock Classes="SectionTitle" Text="Paint keys" />
-              <TextBlock Classes="Muted" FontSize="12" Text="Pick a color, then click or drag over keys. Unlit keys stay dark." />
+              <TextBlock Classes="Muted" FontSize="12" Text="Click or drag to paint with the current color. Start on a lit key to erase instead." />
             </StackPanel>
           </DockPanel>
           <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding CustomFrame}" MaxWidth="760"
-                                    KeyBrush="{DynamicResource SelectedNavigationBrush}"
+                                    KeyBrush="{DynamicResource KeycapBrush}" PlateBrush="{DynamicResource KeyboardPlateBrush}" LabelBrush="{DynamicResource KeycapLabelBrush}"
                                     KeyPaintCommand="{Binding PaintKeyCommand}" Cursor="Hand" />
         </StackPanel>
       </Border>

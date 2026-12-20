@@ -30,7 +30,7 @@
             </StackPanel>
           </DockPanel>
           <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding PreviewFrame}"
-                                    KeyBrush="{DynamicResource SelectedNavigationBrush}" MaxWidth="760" />
+                                    KeyBrush="{DynamicResource KeycapBrush}" PlateBrush="{DynamicResource KeyboardPlateBrush}" LabelBrush="{DynamicResource KeycapLabelBrush}" MaxWidth="760" />
           <controls:SpectrumBars Bands="{Binding PreviewBands}" Height="56" MaxWidth="760"
                                  BarBrush="{DynamicResource AccentBrush}" TrackBrush="{DynamicResource HoverNavigationBrush}" />
         </StackPanel>

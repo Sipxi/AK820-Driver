@@ -27,6 +27,7 @@ public sealed partial class LightingController : ObservableObject
     private RgbColor[] storedCustomColors = new RgbColor[CustomLedDataCodec.SlotCount];
     private KeyboardBackup? sessionBackup;
     private bool isLoading;
+    private bool strokeErases;
 
     [ObservableProperty]
     private LightingMode selectedMode = LightingModeCatalog.Modes[1];
@@ -82,16 +83,31 @@ public sealed partial class LightingController : ObservableObject
     /// <summary>Per-key colors of mode 128, indexed by LED index.</summary>
     public IReadOnlyList<RgbColor> CustomColors => customColors;
 
-    /// <summary>Paints one key with the current color.</summary>
+    /// <summary>
+    /// Paints one key of a brush stroke. A stroke that starts on a lit key erases (turns keys off);
+    /// one that starts on an unlit key paints them in the current color.
+    /// </summary>
     /// <param name="ledIndex">The key's LED index.</param>
-    public void PaintKey(int ledIndex)
+    /// <param name="startsStroke">The key is under the initial click.</param>
+    public void PaintStroke(int ledIndex, bool startsStroke)
     {
-        if (ledIndex is < 0 or >= CustomLedDataCodec.SlotCount || customColors[ledIndex] == Color)
+        if (ledIndex is < 0 or >= CustomLedDataCodec.SlotCount)
         {
             return;
         }
 
-        customColors[ledIndex] = Color;
+        if (startsStroke)
+        {
+            strokeErases = customColors[ledIndex] != RgbColor.Black;
+        }
+
+        var newColor = strokeErases ? RgbColor.Black : Color;
+        if (customColors[ledIndex] == newColor)
+        {
+            return;
+        }
+
+        customColors[ledIndex] = newColor;
         OnCustomColorsEdited();
     }
 

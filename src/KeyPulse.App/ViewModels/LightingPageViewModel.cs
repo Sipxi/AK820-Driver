@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using KeyPulse.App.Controls;
 using KeyPulse.App.Services;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
@@ -76,7 +77,7 @@ public sealed partial class LightingPageViewModel : PageViewModel
     private void PickSwatch(RgbColor swatch) => Lighting.Color = swatch;
 
     [RelayCommand]
-    private void PaintKey(int position) => Lighting.PaintKey(Layout.Keys[position].LedIndex);
+    private void PaintKey(KeyPaintRequest request) => Lighting.PaintStroke(Layout.Keys[request.Position].LedIndex, request.StartsStroke);
 
     [RelayCommand]
     private void FillAllKeys() => Lighting.FillKeys(Layout.Keys.Select(key => key.LedIndex));

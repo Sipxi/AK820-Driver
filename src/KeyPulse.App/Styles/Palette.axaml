@@ -15,6 +15,9 @@
       <SolidColorBrush x:Key="HighlightBrush" Color="#B9A7D6" />
       <SolidColorBrush x:Key="DividerBrush" Color="#3A2D25" />
       <BoxShadows x:Key="CardShadow">0 2 12 0 #40000000</BoxShadows>
+      <SolidColorBrush x:Key="KeyboardPlateBrush" Color="#15100D" />
+      <SolidColorBrush x:Key="KeycapBrush" Color="#3A2D25" />
+      <SolidColorBrush x:Key="KeycapLabelBrush" Color="#BBA898" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F6EFE6" />
@@ -29,6 +32,9 @@
       <SolidColorBrush x:Key="HighlightBrush" Color="#9F8BC4" />
       <SolidColorBrush x:Key="DividerBrush" Color="#E2D3C1" />
       <BoxShadows x:Key="CardShadow">0 2 10 0 #1A6B4F3F</BoxShadows>
+      <SolidColorBrush x:Key="KeyboardPlateBrush" Color="#D9C7B3" />
+      <SolidColorBrush x:Key="KeycapBrush" Color="#F7EEE3" />
+      <SolidColorBrush x:Key="KeycapLabelBrush" Color="#7A675A" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
