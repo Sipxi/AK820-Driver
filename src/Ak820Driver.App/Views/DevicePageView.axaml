@@ -6,7 +6,7 @@
   <StackPanel Spacing="18">
     <StackPanel Spacing="4">
       <TextBlock Classes="PageTitle" Text="{Binding Title}" />
-      <TextBlock Classes="Muted" Text="Connection, battery and firmware." />
+      <TextBlock Classes="Muted" Text="Connection, battery, firmware and the screen clock." />
     </StackPanel>
 
     <Border Classes="Card">
@@ -24,6 +24,14 @@
           <TextBlock Grid.Row="2" Classes="Muted" Text="Layout" />
           <TextBlock Grid.Row="2" Grid.Column="1" Text="ANSI, 81 lit keys" />
         </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="Card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="SectionTitle" Text="Screen clock" />
+        <TextBlock Classes="Muted" TextWrapping="Wrap" Text="{Binding ScreenClock.StatusText}" />
+        <Button Content="Sync clock now" Command="{Binding ScreenClock.SyncNowCommand}" HorizontalAlignment="Left" />
       </StackPanel>
     </Border>
   </StackPanel>

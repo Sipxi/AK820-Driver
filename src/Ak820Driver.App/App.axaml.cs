@@ -55,7 +55,8 @@ public sealed class App : Application
             hotkeys = new HotkeyController(music, settings.Hotkeys);
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
             var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, settingsPage, isLightTheme: settings.Theme == "Light");
+            var devicePage = new DevicePageViewModel(keyboard, new ScreenClockController(keyboard, TimeProvider.System));
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };

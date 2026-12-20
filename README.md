@@ -6,8 +6,8 @@ high-quality, audio-reactive lighting.
 ![Spectrum effect in Lo-fi colors, moving with the music](docs/images/spectrum-lofi.gif)
 
 > **Status: early development.** Audio-reactive lighting and the keyboard's own lighting work over
-> the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Key remapping, macros and the TFT screen
-> are not implemented yet.
+> the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Key remapping, macros and pictures on the TFT
+> screen are not implemented yet; the screen clock is.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is planned.
 
 ## Features
@@ -21,7 +21,8 @@ high-quality, audio-reactive lighting.
   per-key color editor painted on an on-screen copy of the board. A full backup is taken before the
   first change of a session and can be restored with one click.
 - **Desktop app**: live on-screen preview of the board, dark and light themes, tray menu,
-  start with Windows, settings remembered between runs, automatic reconnect, battery level.
+  start with Windows, settings remembered between runs, automatic reconnect, battery level,
+  screen clock set to the PC time on connect.
 - **Live modes**: keys follow the screen colors, show CPU, memory and GPU load, count down a focus
   timer, or send ripples out from every key press.
 - **Music hotkeys**: music on or off, next effect, Lo-fi colors and brightness from any program.

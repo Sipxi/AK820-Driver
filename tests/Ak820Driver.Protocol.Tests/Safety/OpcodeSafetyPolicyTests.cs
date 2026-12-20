@@ -140,6 +140,7 @@ public sealed class OpcodeSafetyPolicyTests
 
         Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetLedEffect)).IsAllowed);
         Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetMusicData24G64Byte)).IsAllowed);
+        Assert.True(policy.Evaluate(RequestFrame((byte)Opcode.SetTemporaryCommandData)).IsAllowed);
         Assert.False(policy.Evaluate(RequestFrame((byte)opcode)).IsAllowed);
     }
 
