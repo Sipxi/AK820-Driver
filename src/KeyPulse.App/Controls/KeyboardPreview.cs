@@ -38,6 +38,7 @@ public sealed class KeyboardPreview : Control
     private const double KeyCornerRadius = 0.16;
     private const double PlatePadding = 0.3;
     private const double LabelSize = 0.27;
+    private const double SmallestReadableFontSize = 4;
     private static readonly Typeface LabelTypeface = new("Inter", FontStyle.Normal, FontWeight.Medium);
     private static readonly IBrush DarkLabel = new SolidColorBrush(Color.FromRgb(0x2A, 0x20, 0x1B));
     private static readonly IBrush LightLabel = new SolidColorBrush(Color.FromRgb(0xFF, 0xF8, 0xF0));
@@ -139,6 +140,11 @@ public sealed class KeyboardPreview : Control
         }
 
         var unit = UnitSize(layout);
+        if (unit <= 0)
+        {
+            return;
+        }
+
         var (width, height) = BoardSize(layout);
         context.DrawRectangle(PlateBrush, null, new Rect(0, 0, width * unit, height * unit), 0.45 * unit, 0.45 * unit);
 
@@ -167,6 +173,11 @@ public sealed class KeyboardPreview : Control
 
         var labelBrush = litColor is { } lit ? (IsLight(lit) ? DarkLabel : LightLabel) : LabelBrush;
         var fontSize = (key.Label.Length > 4 ? LabelSize * 0.82 : LabelSize) * unit;
+        if (fontSize < SmallestReadableFontSize)
+        {
+            return;
+        }
+
         var text = new FormattedText(key.Label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelTypeface, fontSize, labelBrush);
         context.DrawText(text, new Point(rectangle.X + 0.14 * unit, rectangle.Y + 0.1 * unit));
     }

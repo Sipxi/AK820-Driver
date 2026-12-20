@@ -28,6 +28,7 @@ public sealed class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        CrashLog.Install();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var store = new SettingsStore(SettingsPath);
