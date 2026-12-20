@@ -98,3 +98,10 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Installer or single-file publish (`dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`).
 - [ ] README with screenshots/GIFs, MIT license, credits (AJAZZ driver research, ak820pro-modder).
 - [ ] Crash-safe: on exit/crash restore the board's previous lighting mode.
+
+## Maybe later
+- [ ] Dim LED color calibration: on dim keys yellow looks greenish, purple bluish and turquoise greenish.
+      First look at 15% brightness: only a slight red lift seemed needed (gamma about 0.93-1.0); lower
+      brightness and blue were not judged. RGB565 packing also drops the low bits (5 for red and blue,
+      6 for green), which tints very dim colors, so try rounding first. The test command and the
+      correction class are in git history: commits 187a397, 92e1376 and 6e8f5ba.
