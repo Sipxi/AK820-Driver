@@ -41,7 +41,7 @@
         <Border Grid.Column="0" Classes="Card">
           <StackPanel Spacing="8">
             <TextBlock Classes="SectionTitle" Text="Effect" />
-            <ListBox Classes="EffectPicker" ItemsSource="{Binding EffectOptions}" SelectedItem="{Binding SelectedEffect}">
+            <ListBox Classes="EffectPicker" AutoScrollToSelectedItem="False" ItemsSource="{Binding EffectOptions}" SelectedItem="{Binding SelectedEffect}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:EffectOption">
                   <StackPanel Spacing="2">
@@ -59,7 +59,7 @@
             <TextBlock Classes="SectionTitle" Text="Tuning" />
 
             <DockPanel>
-              <ListBox DockPanel.Dock="Right" Classes="PalettePicker" ItemsSource="{Binding Palettes}" SelectedItem="{Binding Music.Palette}">
+              <ListBox DockPanel.Dock="Right" Classes="PalettePicker" AutoScrollToSelectedItem="False" ItemsSource="{Binding Palettes}" SelectedItem="{Binding Music.Palette}">
                 <ListBox.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="6" />

@@ -50,7 +50,7 @@
         <Border Grid.Column="0" Classes="Card">
           <StackPanel Spacing="8">
             <TextBlock Classes="SectionTitle" Text="Mode" />
-            <ListBox Classes="EffectPicker" ItemsSource="{Binding Lighting.Modes}" SelectedItem="{Binding Lighting.SelectedMode}">
+            <ListBox Classes="EffectPicker" AutoScrollToSelectedItem="False" ItemsSource="{Binding Lighting.Modes}" SelectedItem="{Binding Lighting.SelectedMode}">
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel />
