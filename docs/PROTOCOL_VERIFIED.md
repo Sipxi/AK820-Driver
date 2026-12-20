@@ -228,3 +228,13 @@ Conclusions:
 - Keyboard did: ripple rings followed the beat; the VU meter reached the edges often at sensitivity 1.5;
   sparkle was too sparse (spark rate doubled afterwards). On a pause in the music the board faded
   to the stored orange effect and back into the music effect when it resumed.
+
+## LED effect modes from the desktop app
+- Date: 2026-12-20
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: KeyPulse app, Lighting page (SET_LED_EFFECT with a full backup before the first write)
+- Mode IDs 1–19 from the official driver's `defalutLightingModeList` were tried with color, speed,
+  brightness and direction changes, then the session was undone from the backup.
+- Keyboard did: every mode showed its animation and followed color, speed, brightness and
+  direction, except **mode 3 ("dark on press")**, which showed no effect. It is left out of the app.
+- Direction byte: 0 right, 1 left (horizontal modes), 2 up, 3 down (vertical modes), as in the driver.
