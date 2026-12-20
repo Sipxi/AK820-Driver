@@ -68,11 +68,11 @@ public sealed partial class MusicController : ObservableObject, IDisposable
     public void Dispose() => StopSession();
 
     /// <summary>Tells a running session what the keyboard now shows by itself, so silence fades to it.</summary>
-    public void UpdateRestingLighting(LedEffect storedEffect)
+    public void UpdateRestingLighting(LedEffect storedEffect, IReadOnlyList<RgbColor> customColorsByLedIndex)
     {
         if (session is not null)
         {
-            session.RestingFrame = RestingLighting.FrameFor(storedEffect, layout.Keys.Count);
+            session.RestingFrame = RestingLighting.FrameFor(storedEffect, layout, customColorsByLedIndex);
         }
     }
 
@@ -121,12 +121,15 @@ public sealed partial class MusicController : ObservableObject, IDisposable
         try
         {
             var storedEffect = await connection.ReadStoredEffectAsync(CancellationToken.None);
+            var customColors = storedEffect.Mode == LightingModeCatalog.CustomModeId
+                ? await new CustomLedDataWriter(connection.Client, new KeyboardQueries(connection.Client)).ReadAsync(CancellationToken.None)
+                : null;
             if (!IsEnabled || keyboard.Connection != connection || session is not null)
             {
                 return;
             }
 
-            StartSession(connection, RestingLighting.FrameFor(storedEffect, layout.Keys.Count));
+            StartSession(connection, RestingLighting.FrameFor(storedEffect, layout, customColors));
         }
         catch (Exception exception) when (exception is DeviceTimeoutException or IOException)
         {

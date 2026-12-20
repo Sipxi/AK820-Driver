@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KeyPulse.App.ViewModels"
              xmlns:converters="using:KeyPulse.App.Converters"
+             xmlns:controls="using:KeyPulse.App.Controls"
              xmlns:lighting="using:KeyPulse.Core.Lighting"
              xmlns:commands="using:KeyPulse.Protocol.Commands"
              xmlns:primitives="using:Avalonia.Controls.Primitives"
@@ -25,6 +26,24 @@
       <Border Classes="Card" IsVisible="{Binding Music.IsRunning}">
         <TextBlock Classes="Muted" TextWrapping="Wrap"
                    Text="Music mode is on, so the keyboard shows the music. Your lighting comes back when the music pauses." />
+      </Border>
+
+      <Border Classes="Card" IsVisible="{Binding IsCustomMode}">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+              <Button Content="Fill all keys" Command="{Binding FillAllKeysCommand}" />
+              <Button Content="Clear" Command="{Binding ClearKeysCommand}" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="SectionTitle" Text="Paint keys" />
+              <TextBlock Classes="Muted" FontSize="12" Text="Pick a color, then click or drag over keys. Unlit keys stay dark." />
+            </StackPanel>
+          </DockPanel>
+          <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding CustomFrame}" MaxWidth="760"
+                                    KeyBrush="{DynamicResource SelectedNavigationBrush}"
+                                    KeyPaintCommand="{Binding PaintKeyCommand}" Cursor="Hand" />
+        </StackPanel>
       </Border>
 
       <Grid ColumnDefinitions="*,20,*" IsVisible="{Binding Lighting.IsReady}">
@@ -52,10 +71,11 @@
 
             <StackPanel Spacing="10" IsVisible="{Binding ShowsColor}">
               <DockPanel>
-                <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Lighting.IsRainbow}" OnContent="Rainbow" OffContent="One color" />
+                <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Lighting.IsRainbow}" OnContent="Rainbow" OffContent="One color"
+                              IsVisible="{Binding ShowsRainbowSwitch}" />
                 <TextBlock Text="Color" VerticalAlignment="Center" />
               </DockPanel>
-              <StackPanel Spacing="10" IsVisible="{Binding !Lighting.IsRainbow}">
+              <StackPanel Spacing="10" IsVisible="{Binding ShowsColorPicker}">
                 <primitives:ColorSpectrum Shape="Ring" Components="HueSaturation" Width="200" Height="200" HorizontalAlignment="Left"
                                HsvColor="{Binding PickerColor}" />
                 <primitives:ColorSlider ColorModel="Hsva" ColorComponent="Component3" IsAlphaVisible="False" Orientation="Horizontal"

@@ -3,6 +3,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KeyPulse.App.Services;
+using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 using KeyPulse.Protocol.Commands;
 
@@ -16,6 +17,9 @@ public sealed partial class LightingPageViewModel : PageViewModel
     [ObservableProperty]
     private HsvColor pickerColor;
 
+    [ObservableProperty]
+    private IReadOnlyList<RgbColor>? customFrame;
+
     public LightingPageViewModel(LightingController lighting, MusicController music, KeyboardService keyboard)
         : base("Lighting", "◐")
     {
@@ -25,6 +29,8 @@ public sealed partial class LightingPageViewModel : PageViewModel
         colorHex = lighting.Color.ToString();
         pickerColor = ToHsv(lighting.Color);
         lighting.PropertyChanged += OnLightingChanged;
+        lighting.CustomColorsChanged += RefreshCustomFrame;
+        RefreshCustomFrame();
     }
 
     public LightingController Lighting { get; }
@@ -40,7 +46,15 @@ public sealed partial class LightingPageViewModel : PageViewModel
         new(0x9B, 0x4D, 0xFF), new(0xFF, 0x4D, 0xD2), new(0xFF, 0xC8, 0xA0), new(0xFF, 0xFF, 0xFF),
     ];
 
-    public bool ShowsColor => Lighting.SelectedMode.UsesColor;
+    public KeyboardLayout Layout => Music.Layout;
+
+    public bool IsCustomMode => Lighting.SelectedMode.Id == LightingModeCatalog.CustomModeId;
+
+    public bool ShowsColor => Lighting.SelectedMode.UsesColor || IsCustomMode;
+
+    public bool ShowsRainbowSwitch => Lighting.SelectedMode.UsesColor;
+
+    public bool ShowsColorPicker => IsCustomMode || !Lighting.IsRainbow;
 
     public bool ShowsSpeed => Lighting.SelectedMode.UsesSpeed;
 
@@ -60,6 +74,15 @@ public sealed partial class LightingPageViewModel : PageViewModel
 
     [RelayCommand]
     private void PickSwatch(RgbColor swatch) => Lighting.Color = swatch;
+
+    [RelayCommand]
+    private void PaintKey(int position) => Lighting.PaintKey(Layout.Keys[position].LedIndex);
+
+    [RelayCommand]
+    private void FillAllKeys() => Lighting.FillKeys(Layout.Keys.Select(key => key.LedIndex));
+
+    [RelayCommand]
+    private void ClearKeys() => Lighting.ClearKeys();
 
     [RelayCommand]
     private void PickFirstDirection() =>
@@ -90,6 +113,9 @@ public sealed partial class LightingPageViewModel : PageViewModel
         }
     }
 
+    private void RefreshCustomFrame() =>
+        CustomFrame = Layout.Keys.Select(key => Lighting.CustomColors[key.LedIndex]).ToArray();
+
     private static HsvColor ToHsv(RgbColor color) => Color.FromRgb(color.Red, color.Green, color.Blue).ToHsv();
 
     private void OnLightingChanged(object? sender, PropertyChangedEventArgs eventArgs)
@@ -97,6 +123,9 @@ public sealed partial class LightingPageViewModel : PageViewModel
         switch (eventArgs.PropertyName)
         {
             case nameof(LightingController.SelectedMode):
+                OnPropertyChanged(nameof(IsCustomMode));
+                OnPropertyChanged(nameof(ShowsRainbowSwitch));
+                OnPropertyChanged(nameof(ShowsColorPicker));
                 OnPropertyChanged(nameof(ShowsColor));
                 OnPropertyChanged(nameof(ShowsSpeed));
                 OnPropertyChanged(nameof(ShowsBrightness));
@@ -106,6 +135,9 @@ public sealed partial class LightingPageViewModel : PageViewModel
                 OnPropertyChanged(nameof(SecondDirectionGlyph));
                 OnPropertyChanged(nameof(IsFirstDirection));
                 OnPropertyChanged(nameof(IsSecondDirection));
+                break;
+            case nameof(LightingController.IsRainbow):
+                OnPropertyChanged(nameof(ShowsColorPicker));
                 break;
             case nameof(LightingController.Direction):
                 OnPropertyChanged(nameof(IsFirstDirection));

@@ -1,12 +1,18 @@
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
 
 namespace KeyPulse.App.Controls;
 
-/// <summary>Draws the board with every key in the color it currently shows.</summary>
+/// <summary>
+/// Draws the board with every key in the color it currently shows. With <see cref="KeyPaintCommand"/>
+/// set it doubles as a paint surface: clicking or dragging over keys runs the command with the key's
+/// position in layout order.
+/// </summary>
 public sealed class KeyboardPreview : Control
 {
     public static readonly StyledProperty<KeyboardLayout?> LayoutProperty =
@@ -18,7 +24,11 @@ public sealed class KeyboardPreview : Control
     public static readonly StyledProperty<IBrush?> KeyBrushProperty =
         AvaloniaProperty.Register<KeyboardPreview, IBrush?>(nameof(KeyBrush));
 
+    public static readonly StyledProperty<ICommand?> KeyPaintCommandProperty =
+        AvaloniaProperty.Register<KeyboardPreview, ICommand?>(nameof(KeyPaintCommand));
+
     private const double KeyGap = 0.12;
+    private int lastPaintedPosition = -1;
     private const double KeyCornerRadius = 0.18;
 
     static KeyboardPreview()
@@ -47,6 +57,40 @@ public sealed class KeyboardPreview : Control
         set => SetValue(KeyBrushProperty, value);
     }
 
+    /// <summary>Run with the layout position of each key the pointer paints over.</summary>
+    public ICommand? KeyPaintCommand
+    {
+        get => GetValue(KeyPaintCommandProperty);
+        set => SetValue(KeyPaintCommandProperty, value);
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (KeyPaintCommand is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            lastPaintedPosition = -1;
+            e.Pointer.Capture(this);
+            PaintAt(e.GetPosition(this));
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (KeyPaintCommand is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            PaintAt(e.GetPosition(this));
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        e.Pointer.Capture(null);
+        lastPaintedPosition = -1;
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         if (Layout is null)
@@ -66,19 +110,48 @@ public sealed class KeyboardPreview : Control
             return;
         }
 
-        var (columns, rows) = GridSize(layout);
-        var unit = Math.Min(Bounds.Width / columns, Bounds.Height / rows);
+        var unit = UnitSize(layout);
         for (var position = 0; position < layout.Keys.Count; position++)
         {
-            var key = layout.Keys[position];
-            var rectangle = new Rect(
-                (key.Column + KeyGap / 2) * unit,
-                (key.Row + KeyGap / 2) * unit,
-                (WidthInUnits(layout, key) - KeyGap) * unit,
-                (1 - KeyGap) * unit);
+            var rectangle = KeyRectangle(layout, layout.Keys[position], unit);
             context.DrawRectangle(FillFor(position), null, rectangle, KeyCornerRadius * unit, KeyCornerRadius * unit);
         }
     }
+
+    private void PaintAt(Point point)
+    {
+        if (Layout is not { } layout)
+        {
+            return;
+        }
+
+        var unit = UnitSize(layout);
+        for (var position = 0; position < layout.Keys.Count; position++)
+        {
+            if (position != lastPaintedPosition && KeyRectangle(layout, layout.Keys[position], unit).Contains(point))
+            {
+                lastPaintedPosition = position;
+                if (KeyPaintCommand?.CanExecute(position) == true)
+                {
+                    KeyPaintCommand.Execute(position);
+                }
+
+                return;
+            }
+        }
+    }
+
+    private double UnitSize(KeyboardLayout layout)
+    {
+        var (columns, rows) = GridSize(layout);
+        return Math.Min(Bounds.Width / columns, Bounds.Height / rows);
+    }
+
+    private static Rect KeyRectangle(KeyboardLayout layout, LayoutKey key, double unit) => new(
+        (key.Column + KeyGap / 2) * unit,
+        (key.Row + KeyGap / 2) * unit,
+        (WidthInUnits(layout, key) - KeyGap) * unit,
+        (1 - KeyGap) * unit);
 
     private IBrush? FillFor(int position)
     {

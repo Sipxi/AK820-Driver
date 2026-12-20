@@ -21,7 +21,10 @@ public sealed partial class LightingController : ObservableObject
     private readonly MusicController music;
     private readonly BackupStore backupStore;
     private readonly DispatcherTimer writeTimer;
+    private readonly DispatcherTimer customColorsTimer;
     private LedEffect? storedEffect;
+    private RgbColor[] customColors = new RgbColor[CustomLedDataCodec.SlotCount];
+    private RgbColor[] storedCustomColors = new RgbColor[CustomLedDataCodec.SlotCount];
     private KeyboardBackup? sessionBackup;
     private bool isLoading;
 
@@ -59,16 +62,57 @@ public sealed partial class LightingController : ObservableObject
         this.backupStore = backupStore;
         writeTimer = new DispatcherTimer(WriteDelay, DispatcherPriority.Background, async (_, _) => await WritePendingAsync());
         writeTimer.Stop();
+        customColorsTimer = new DispatcherTimer(WriteDelay, DispatcherPriority.Background, async (_, _) => await WriteCustomColorsAsync());
+        customColorsTimer.Stop();
         keyboard.Connected += connection => _ = LoadAsync(connection);
         keyboard.Disconnected += () =>
         {
             writeTimer.Stop();
+            customColorsTimer.Stop();
             IsReady = false;
             StatusText = string.Empty;
         };
     }
 
+    /// <summary>Raised when the per-key colors change, on the UI thread.</summary>
+    public event Action? CustomColorsChanged;
+
     public IReadOnlyList<LightingMode> Modes => LightingModeCatalog.Modes;
+
+    /// <summary>Per-key colors of mode 128, indexed by LED index.</summary>
+    public IReadOnlyList<RgbColor> CustomColors => customColors;
+
+    /// <summary>Paints one key with the current color.</summary>
+    /// <param name="ledIndex">The key's LED index.</param>
+    public void PaintKey(int ledIndex)
+    {
+        if (ledIndex is < 0 or >= CustomLedDataCodec.SlotCount || customColors[ledIndex] == Color)
+        {
+            return;
+        }
+
+        customColors[ledIndex] = Color;
+        OnCustomColorsEdited();
+    }
+
+    /// <summary>Paints the given keys with the current color.</summary>
+    /// <param name="ledIndexes">LED indexes of the keys.</param>
+    public void FillKeys(IEnumerable<int> ledIndexes)
+    {
+        foreach (var ledIndex in ledIndexes)
+        {
+            customColors[ledIndex] = Color;
+        }
+
+        OnCustomColorsEdited();
+    }
+
+    /// <summary>Turns every key's custom color off.</summary>
+    public void ClearKeys()
+    {
+        customColors = new RgbColor[CustomLedDataCodec.SlotCount];
+        OnCustomColorsEdited();
+    }
 
     /// <summary>Writes the effect from the backup taken before this session's first change.</summary>
     public async Task RestoreAsync()
@@ -79,9 +123,14 @@ public sealed partial class LightingController : ObservableObject
         }
 
         writeTimer.Stop();
-        var region = sessionBackup.Regions.First(candidate => candidate.Name == KeyboardMemoryRegions.LedEffect.Name);
-        await WriteAsync(connection, LedEffectCodec.Decode(Convert.FromHexString(region.DataHex)), "Restored the lighting from before this session.");
+        customColorsTimer.Stop();
+        var customRegion = sessionBackup.Regions.First(candidate => candidate.Name == KeyboardMemoryRegions.CustomLedData.Name);
+        customColors = CustomLedDataCodec.Decode(Convert.FromHexString(customRegion.DataHex));
+        await WriteCustomColorsAsync();
+        var effectRegion = sessionBackup.Regions.First(candidate => candidate.Name == KeyboardMemoryRegions.LedEffect.Name);
+        await WriteAsync(connection, LedEffectCodec.Decode(Convert.FromHexString(effectRegion.DataHex)), "Restored the lighting from before this session.");
         ShowEffect(storedEffect!);
+        CustomColorsChanged?.Invoke();
     }
 
     partial void OnSelectedModeChanged(LightingMode value) => ScheduleWrite();
@@ -101,10 +150,11 @@ public sealed partial class LightingController : ObservableObject
         try
         {
             ShowEffect(await connection.ReadStoredEffectAsync(CancellationToken.None));
+            storedCustomColors = await CustomColorWriter(connection).ReadAsync(CancellationToken.None);
+            customColors = (RgbColor[])storedCustomColors.Clone();
+            CustomColorsChanged?.Invoke();
             IsReady = true;
-            StatusText = storedEffect!.Mode == LightingModeCatalog.CustomModeId
-                ? "The keyboard shows per-key custom colors. Picking a mode replaces them."
-                : string.Empty;
+            StatusText = string.Empty;
         }
         catch (Exception exception) when (exception is DeviceTimeoutException or IOException)
         {
@@ -150,7 +200,7 @@ public sealed partial class LightingController : ObservableObject
             Red = Color.Red,
             Green = Color.Green,
             Blue = Color.Blue,
-            ColorMode = IsRainbow ? LightingModeCatalog.RainbowColorMode : LightingModeCatalog.SingleColorMode,
+            ColorMode = IsRainbow && SelectedMode.UsesColor ? LightingModeCatalog.RainbowColorMode : LightingModeCatalog.SingleColorMode,
             Brightness = (byte)Math.Round(Brightness),
             Speed = (byte)Math.Round(Speed),
             Direction = Direction,
@@ -163,21 +213,77 @@ public sealed partial class LightingController : ObservableObject
         await WriteAsync(connection, wanted, "Saved to the keyboard.");
     }
 
+    private void OnCustomColorsEdited()
+    {
+        CustomColorsChanged?.Invoke();
+        if (!IsReady)
+        {
+            return;
+        }
+
+        if (SelectedMode.Id != LightingModeCatalog.CustomModeId)
+        {
+            SelectedMode = LightingModeCatalog.Find(LightingModeCatalog.CustomModeId)!;
+        }
+
+        customColorsTimer.Stop();
+        customColorsTimer.Start();
+    }
+
+    private async Task WriteCustomColorsAsync()
+    {
+        customColorsTimer.Stop();
+        if (keyboard.Connection is not { } connection || customColors.SequenceEqual(storedCustomColors))
+        {
+            return;
+        }
+
+        try
+        {
+            await EnsureSessionBackupAsync(connection);
+            storedCustomColors = await CustomColorWriter(connection).WriteAndReadBackAsync(customColors, CancellationToken.None);
+            StatusText = storedCustomColors.SequenceEqual(customColors)
+                ? "Key colors saved to the keyboard."
+                : "The keyboard stored different key colors; showing what it reports.";
+            customColors = (RgbColor[])storedCustomColors.Clone();
+            CustomColorsChanged?.Invoke();
+            if (storedEffect is not null)
+            {
+                music.UpdateRestingLighting(storedEffect, storedCustomColors);
+            }
+        }
+        catch (Exception exception) when (exception is DeviceTimeoutException or IOException or InvalidDataException)
+        {
+            StatusText = $"Could not save: {exception.Message}";
+            keyboard.ReportConnectionLost();
+        }
+    }
+
+    private static CustomLedDataWriter CustomColorWriter(LiveStreamConnection connection) =>
+        new(connection.Client, new KeyboardQueries(connection.Client));
+
+    private async Task EnsureSessionBackupAsync(LiveStreamConnection connection)
+    {
+        if (sessionBackup is not null)
+        {
+            return;
+        }
+
+        StatusText = "Backing up the keyboard before the first change…";
+        sessionBackup = await TakeBackupAsync(connection);
+        CanRestore = true;
+    }
+
     private async Task WriteAsync(LiveStreamConnection connection, LedEffect effect, string successText)
     {
         try
         {
-            if (sessionBackup is null)
-            {
-                StatusText = "Backing up the keyboard before the first change…";
-                sessionBackup = await TakeBackupAsync(connection);
-                CanRestore = true;
-            }
+            await EnsureSessionBackupAsync(connection);
 
             var readBack = await new LedEffectWriter(connection.Client, new KeyboardQueries(connection.Client))
                 .WriteAndReadBackAsync(effect, ResponsePolicy.Default, CancellationToken.None);
             storedEffect = readBack;
-            music.UpdateRestingLighting(readBack);
+            music.UpdateRestingLighting(readBack, storedCustomColors);
             StatusText = readBack.WithoutStorageMarkers() == effect.WithoutStorageMarkers()
                 ? successText
                 : "The keyboard stored something different; showing what it reports.";
