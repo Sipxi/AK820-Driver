@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ak820Driver.Protocol\Ak820Driver.Protocol.csproj" />
+  </ItemGroup>
+</Project>

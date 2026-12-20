@@ -1,0 +1,87 @@
+using System.ComponentModel;
+using Ak820Driver.App.ViewModels;
+using Ak820Driver.Core.Settings;
+using Ak820Driver.Effects.Music;
+using Avalonia.Threading;
+
+namespace Ak820Driver.App.Services;
+
+/// <summary>
+/// Applies the stored settings at startup and saves them shortly after anything changes,
+/// so a crash or power cut loses at most the last half second of tweaks.
+/// </summary>
+public sealed class SettingsCoordinator
+{
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+
+    private readonly SettingsStore store;
+    private readonly MusicController music;
+    private readonly MainWindowViewModel mainWindow;
+    private readonly DispatcherTimer saveTimer;
+
+    public SettingsCoordinator(SettingsStore store, MusicController music, MainWindowViewModel mainWindow)
+    {
+        this.store = store;
+        this.music = music;
+        this.mainWindow = mainWindow;
+        saveTimer = new DispatcherTimer(SaveDelay, DispatcherPriority.Background, (_, _) => SaveNow());
+        saveTimer.Stop();
+
+        music.PropertyChanged += OnSettingChanged;
+        mainWindow.PropertyChanged += OnSettingChanged;
+        mainWindow.SettingsPage.PropertyChanged += OnSettingChanged;
+    }
+
+    /// <summary>Puts stored music settings into the controller. Music is switched on last.</summary>
+    public static void ApplyMusic(MusicSettings settings, MusicController music)
+    {
+        music.SelectedEffect = music.Effects.FirstOrDefault(effect => effect.Name == settings.Effect) ?? music.Effects[0];
+        music.Sensitivity = settings.Sensitivity;
+        music.ReleaseMilliseconds = settings.ReleaseMilliseconds;
+        music.Brightness = settings.Brightness;
+        music.FramesPerSecond = settings.FramesPerSecond is 30 or 60 ? settings.FramesPerSecond : 30;
+        music.Palette = MusicPalette.Find(settings.Palette);
+        music.Background = Math.Clamp(settings.Background, 0, 1);
+        music.IsEnabled = settings.Enabled;
+    }
+
+    /// <summary>Saves immediately if a save is pending; call on exit.</summary>
+    public void Flush()
+    {
+        if (saveTimer.IsEnabled)
+        {
+            SaveNow();
+        }
+    }
+
+    private void OnSettingChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(MusicController.IsRunning) or nameof(MusicController.ListeningTo) or nameof(MainWindowViewModel.SelectedPage))
+        {
+            return;
+        }
+
+        saveTimer.Stop();
+        saveTimer.Start();
+    }
+
+    private void SaveNow()
+    {
+        saveTimer.Stop();
+        store.Save(Capture());
+    }
+
+    private AppSettings Capture() => new(
+        mainWindow.IsLightTheme ? "Light" : "Dark",
+        mainWindow.SettingsPage.StartWithWindows,
+        mainWindow.SettingsPage.StartMinimized,
+        new MusicSettings(
+            music.IsEnabled,
+            music.SelectedEffect.Name,
+            music.Sensitivity,
+            music.ReleaseMilliseconds,
+            music.Brightness,
+            music.FramesPerSecond,
+            music.Palette.Name,
+            music.Background));
+}

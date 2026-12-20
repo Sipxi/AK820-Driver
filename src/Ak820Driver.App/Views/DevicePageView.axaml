@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ak820Driver.App.ViewModels"
+             x:Class="Ak820Driver.App.Views.DevicePageView"
+             x:DataType="vm:DevicePageViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="4">
+      <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+      <TextBlock Classes="Muted" Text="Connection, battery and firmware." />
+    </StackPanel>
+
+    <Border Classes="Card">
+      <StackPanel Spacing="14">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Ellipse Classes="StatusDot" Classes.Connected="{Binding Keyboard.IsConnected}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Keyboard.StatusText}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8"
+              IsVisible="{Binding Keyboard.IsConnected}">
+          <TextBlock Grid.Row="0" Classes="Muted" Text="Firmware" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Keyboard.DeviceInfo.FirmwareVersion}" />
+          <TextBlock Grid.Row="1" Classes="Muted" Text="Battery" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Keyboard.DeviceInfo.BatteryLevel, StringFormat='{}{0}%'}" />
+          <TextBlock Grid.Row="2" Classes="Muted" Text="Layout" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="ANSI, 81 lit keys" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

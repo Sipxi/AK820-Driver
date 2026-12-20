@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>keypulse</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ak820Driver.Core\Ak820Driver.Core.csproj" />
+    <ProjectReference Include="..\Ak820Driver.Device\Ak820Driver.Device.csproj" />
+    <ProjectReference Include="..\Ak820Driver.Audio\Ak820Driver.Audio.csproj" />
+    <ProjectReference Include="..\Ak820Driver.Effects\Ak820Driver.Effects.csproj" />
+  </ItemGroup>
+</Project>

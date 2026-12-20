@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="HidSharp" />
+    <ProjectReference Include="..\Ak820Driver.Core\Ak820Driver.Core.csproj" />
+    <ProjectReference Include="..\Ak820Driver.Protocol\Ak820Driver.Protocol.csproj" />
+  </ItemGroup>
+</Project>

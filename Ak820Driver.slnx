@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ak820Driver.Core/Ak820Driver.Core.csproj" />
+    <Project Path="src/Ak820Driver.Protocol/Ak820Driver.Protocol.csproj" />
+    <Project Path="src/Ak820Driver.Device/Ak820Driver.Device.csproj" />
+    <Project Path="src/Ak820Driver.Audio/Ak820Driver.Audio.csproj" />
+    <Project Path="src/Ak820Driver.Effects/Ak820Driver.Effects.csproj" />
+    <Project Path="src/Ak820Driver.Cli/Ak820Driver.Cli.csproj" />
+    <Project Path="src/Ak820Driver.App/Ak820Driver.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ak820Driver.Core.Tests/Ak820Driver.Core.Tests.csproj" />
+    <Project Path="tests/Ak820Driver.Protocol.Tests/Ak820Driver.Protocol.Tests.csproj" />
+    <Project Path="tests/Ak820Driver.Device.Tests/Ak820Driver.Device.Tests.csproj" />
+    <Project Path="tests/Ak820Driver.Audio.Tests/Ak820Driver.Audio.Tests.csproj" />
+    <Project Path="tests/Ak820Driver.Effects.Tests/Ak820Driver.Effects.Tests.csproj" />
+  </Folder>
+</Solution>

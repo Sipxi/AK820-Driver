@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ak820Driver.Audio\Ak820Driver.Audio.csproj" />
+  </ItemGroup>
+</Project>

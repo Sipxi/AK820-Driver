@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ak820Driver.App.ViewModels"
+             xmlns:converters="using:Ak820Driver.App.Converters"
+             xmlns:controls="using:Ak820Driver.App.Controls"
+             xmlns:lighting="using:Ak820Driver.Core.Lighting"
+             xmlns:commands="using:Ak820Driver.Protocol.Commands"
+             xmlns:primitives="using:Avalonia.Controls.Primitives"
+             x:Class="Ak820Driver.App.Views.LightingPageView"
+             x:DataType="vm:LightingPageViewModel"
+             x:Name="Page">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+        <TextBlock Classes="Muted" Text="The keyboard's own lighting. Changes are saved to the keyboard." />
+      </StackPanel>
+
+      <Border Classes="Card" IsVisible="{Binding !Lighting.IsReady}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Ellipse Classes="StatusDot" Classes.Connected="{Binding Keyboard.IsConnected}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Keyboard.StatusText}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="Card" IsVisible="{Binding Music.IsRunning}">
+        <TextBlock Classes="Muted" TextWrapping="Wrap"
+                   Text="Music mode is on, so the keyboard shows the music. Your lighting comes back when the music pauses." />
+      </Border>
+
+      <Border Classes="Card" IsVisible="{Binding IsCustomMode}">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+              <Button Content="Fill all keys" Command="{Binding FillAllKeysCommand}" />
+              <Button Content="Clear" Command="{Binding ClearKeysCommand}" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="SectionTitle" Text="Paint keys" />
+              <TextBlock Classes="Muted" FontSize="12" Text="Click or drag to paint with the current color. Start on a lit key to erase instead." />
+            </StackPanel>
+          </DockPanel>
+          <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding CustomFrame}" MaxWidth="760"
+                                    KeyBrush="{DynamicResource KeycapBrush}" PlateBrush="{DynamicResource KeyboardPlateBrush}" LabelBrush="{DynamicResource KeycapLabelBrush}"
+                                    KeyPaintCommand="{Binding PaintKeyCommand}" Cursor="Hand" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,20,*" IsVisible="{Binding Lighting.IsReady}">
+        <Border Grid.Column="0" Classes="Card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="SectionTitle" Text="Mode" />
+            <ListBox Classes="EffectPicker" ItemsSource="{Binding Lighting.Modes}" SelectedItem="{Binding Lighting.SelectedMode}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="commands:LightingMode">
+                  <TextBlock Text="{Binding Name}" MinWidth="110" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="Card">
+          <StackPanel Spacing="16">
+            <TextBlock Classes="SectionTitle" Text="Settings" />
+
+            <StackPanel Spacing="10" IsVisible="{Binding ShowsColor}">
+              <DockPanel>
+                <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Lighting.IsRainbow}" OnContent="Rainbow" OffContent="One color"
+                              IsVisible="{Binding ShowsRainbowSwitch}" />
+                <TextBlock Text="Color" VerticalAlignment="Center" />
+              </DockPanel>
+              <StackPanel Spacing="10" IsVisible="{Binding ShowsColorPicker}">
+                <primitives:ColorSpectrum Shape="Ring" Components="HueSaturation" Width="200" Height="200" HorizontalAlignment="Left"
+                               HsvColor="{Binding PickerColor}" />
+                <primitives:ColorSlider ColorModel="Hsva" ColorComponent="Component3" IsAlphaVisible="False" Orientation="Horizontal"
+                             Width="200" HorizontalAlignment="Left" HsvColor="{Binding PickerColor}" />
+                <ItemsControl ItemsSource="{Binding Swatches}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="lighting:RgbColor">
+                      <Button Classes="Swatch"
+                              Background="{Binding Converter={x:Static converters:RgbColorToBrushConverter.Instance}}"
+                              Command="{Binding #Page.((vm:LightingPageViewModel)DataContext).PickSwatchCommand}"
+                              CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="8" Margin="0,0,10,0"
+                          Background="{Binding Lighting.Color, Converter={x:Static converters:RgbColorToBrushConverter.Instance}}" />
+                  <TextBox Text="{Binding ColorHex}" PlaceholderText="RRGGBB" MaxLength="7" Width="110" HorizontalAlignment="Left" />
+                </DockPanel>
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="2" IsVisible="{Binding ShowsBrightness}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Lighting.Brightness, StringFormat='{}{0:0} / 6'}" />
+                <TextBlock Text="Brightness" />
+              </DockPanel>
+              <Slider Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Lighting.Brightness}" />
+            </StackPanel>
+
+            <StackPanel Spacing="2" IsVisible="{Binding ShowsSpeed}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Lighting.Speed, StringFormat='{}{0:0} / 6'}" />
+                <TextBlock Text="Speed" />
+              </DockPanel>
+              <Slider Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Lighting.Speed}" />
+            </StackPanel>
+
+            <DockPanel IsVisible="{Binding ShowsDirection}">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <ToggleButton Classes="Direction" Content="{Binding FirstDirectionGlyph}" IsChecked="{Binding IsFirstDirection, Mode=OneWay}"
+                              Command="{Binding PickFirstDirectionCommand}" />
+                <ToggleButton Classes="Direction" Content="{Binding SecondDirectionGlyph}" IsChecked="{Binding IsSecondDirection, Mode=OneWay}"
+                              Command="{Binding PickSecondDirectionCommand}" />
+              </StackPanel>
+              <TextBlock Text="Direction" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Undo this session's changes" IsVisible="{Binding Lighting.CanRestore}"
+                      Command="{Binding RestoreCommand}" />
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Lighting.StatusText}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

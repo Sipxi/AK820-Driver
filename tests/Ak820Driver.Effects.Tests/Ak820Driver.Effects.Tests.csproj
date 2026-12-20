@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ak820Driver.Effects\Ak820Driver.Effects.csproj" />
+  </ItemGroup>
+</Project>

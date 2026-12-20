@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
-    <ProjectReference Include="..\KeyPulse.Audio\KeyPulse.Audio.csproj" />
-  </ItemGroup>
-</Project>

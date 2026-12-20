@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <EmbeddedResource Include="..\..\layouts\ak820pro-ansi.json" LogicalName="KeyPulse.Layouts.ak820pro-ansi.json" />
-  </ItemGroup>
-</Project>
