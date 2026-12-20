@@ -3,6 +3,7 @@ using KeyPulse.App.Services;
 using KeyPulse.Core.Audio;
 using KeyPulse.Core.Layouts;
 using KeyPulse.Core.Lighting;
+using KeyPulse.Effects.Music;
 
 namespace KeyPulse.App.ViewModels;
 
@@ -43,6 +44,8 @@ public sealed partial class MusicPageViewModel : PageViewModel
     public KeyboardLayout Layout => Music.Layout;
 
     public IReadOnlyList<int> FrameRateOptions { get; } = [30, 60];
+
+    public IReadOnlyList<MusicPalette> Palettes => MusicPalette.All;
 
     partial void OnSelectedEffectChanged(EffectOption value) => Music.SelectedEffect = value.Effect;
 

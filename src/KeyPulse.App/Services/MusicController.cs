@@ -7,6 +7,7 @@ using KeyPulse.Device.Commands;
 using KeyPulse.Device.Streaming;
 using KeyPulse.Protocol.Commands;
 using KeyPulse.Effects;
+using KeyPulse.Effects.Music;
 using KeyPulse.Effects.Rendering;
 
 namespace KeyPulse.App.Services;
@@ -44,6 +45,12 @@ public sealed partial class MusicController : ObservableObject, IDisposable
 
     [ObservableProperty]
     private int framesPerSecond = 30;
+
+    [ObservableProperty]
+    private MusicPalette palette = MusicPalette.Classic;
+
+    [ObservableProperty]
+    private double background;
 
     [ObservableProperty]
     private string listeningTo = string.Empty;
@@ -100,6 +107,22 @@ public sealed partial class MusicController : ObservableObject, IDisposable
 
     partial void OnFramesPerSecondChanged(int value) => RestartIfEnabled();
 
+    partial void OnPaletteChanged(MusicPalette value)
+    {
+        if (session is not null)
+        {
+            session.Palette = value;
+        }
+    }
+
+    partial void OnBackgroundChanged(double value)
+    {
+        if (session is not null)
+        {
+            session.Background = value;
+        }
+    }
+
     private AnalyzerTuning Tuning => new(Sensitivity, TimeSpan.FromMilliseconds(ReleaseMilliseconds));
 
     private void ApplyTuning()
@@ -143,6 +166,8 @@ public sealed partial class MusicController : ObservableObject, IDisposable
         {
             Tuning = Tuning,
             Brightness = Brightness,
+            Palette = Palette,
+            Background = Background,
         };
         session.DeviceStarted += deviceName => Dispatcher.UIThread.Post(() => ListeningTo = deviceName);
         session.FrameRendered += OnFrameRendered;

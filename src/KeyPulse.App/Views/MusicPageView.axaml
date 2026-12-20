@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KeyPulse.App.ViewModels"
              xmlns:controls="using:KeyPulse.App.Controls"
+             xmlns:music="using:KeyPulse.Effects.Music"
              x:Class="KeyPulse.App.Views.MusicPageView"
              x:DataType="vm:MusicPageViewModel">
   <ScrollViewer>
@@ -56,6 +57,30 @@
         <Border Grid.Column="2" Classes="Card">
           <StackPanel Spacing="14">
             <TextBlock Classes="SectionTitle" Text="Tuning" />
+
+            <DockPanel>
+              <ListBox DockPanel.Dock="Right" Classes="PalettePicker" ItemsSource="{Binding Palettes}" SelectedItem="{Binding Music.Palette}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="music:MusicPalette">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Colors" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <StackPanel Spacing="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Music.Background, StringFormat='{}{0:P0}'}" />
+                <TextBlock Text="Background" />
+              </DockPanel>
+              <Slider Minimum="0" Maximum="1" Value="{Binding Music.Background}" />
+            </StackPanel>
 
             <StackPanel Spacing="2">
               <DockPanel>

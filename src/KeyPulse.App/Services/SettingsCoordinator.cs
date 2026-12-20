@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia.Threading;
 using KeyPulse.App.ViewModels;
 using KeyPulse.Core.Settings;
+using KeyPulse.Effects.Music;
 
 namespace KeyPulse.App.Services;
 
@@ -39,6 +40,8 @@ public sealed class SettingsCoordinator
         music.ReleaseMilliseconds = settings.ReleaseMilliseconds;
         music.Brightness = settings.Brightness;
         music.FramesPerSecond = settings.FramesPerSecond is 30 or 60 ? settings.FramesPerSecond : 30;
+        music.Palette = MusicPalette.Find(settings.Palette);
+        music.Background = Math.Clamp(settings.Background, 0, 1);
         music.IsEnabled = settings.Enabled;
     }
 
@@ -78,5 +81,7 @@ public sealed class SettingsCoordinator
             music.Sensitivity,
             music.ReleaseMilliseconds,
             music.Brightness,
-            music.FramesPerSecond));
+            music.FramesPerSecond,
+            music.Palette.Name,
+            music.Background));
 }

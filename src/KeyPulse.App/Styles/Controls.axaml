@@ -117,6 +117,20 @@
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
 
+  <Style Selector="ListBox.PalettePicker">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.PalettePicker ListBoxItem">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+  </Style>
+  <Style Selector="ListBox.PalettePicker ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
   <Style Selector="Button.Swatch">
     <Setter Property="Width" Value="30" />
     <Setter Property="Height" Value="30" />
