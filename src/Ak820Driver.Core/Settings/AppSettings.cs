@@ -9,6 +9,9 @@ public sealed record AppSettings(string Theme, bool StartWithWindows, bool Start
 {
     /// <summary>Dark theme, no autostart, music off with neutral tuning.</summary>
     public static AppSettings Default { get; } = new("Dark", false, false, MusicSettings.Default);
+
+    /// <summary>Global hotkeys. Files written before hotkeys existed get the defaults.</summary>
+    public HotkeySettings Hotkeys { get; init; } = HotkeySettings.Default;
 }
 
 /// <summary>Music mode settings.</summary>
