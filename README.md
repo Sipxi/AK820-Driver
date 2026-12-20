@@ -22,6 +22,8 @@ high-quality, audio-reactive lighting.
   first change of a session and can be restored with one click.
 - **Desktop app**: live on-screen preview of the board, dark and light themes, tray menu,
   start with Windows, settings remembered between runs, automatic reconnect, battery level.
+- **Live modes**: keys follow the screen colors, show CPU, memory and GPU load, count down a focus
+  timer, or send ripples out from every key press.
 - **Music hotkeys**: music on or off, next effect, Lo-fi colors and brightness from any program.
 - **Diagnostics CLI**: device listing, device info, full read-only backup, LED effect changes
   with automatic backup, and test patterns for the live stream.
@@ -114,7 +116,25 @@ the same time.
 
 These global hotkeys control music mode from any program, also while the app is in the tray. They can be
 changed or turned off on the Settings page. The app registers the combinations with Windows
-(`RegisterHotKey`) and does not use a keyboard hook, so it never sees anything else you type.
+(`RegisterHotKey`), so the hotkeys do not let it see anything else you type.
+
+## Live modes
+
+| Mode | What the keyboard shows |
+|---|---|
+| Screen colors | Each key takes the color of its part of the main monitor |
+| System monitor | CPU on the F-row, memory on the digits, GPU on Q to P |
+| Timer | Focus time and breaks counting down on the F-row, with a soft pulse at the end |
+| Key ripples | A ring spreading from every key you press |
+
+Only one thing can stream at a time, so a live mode turns music mode off and the other way round. Like
+music, live modes are streamed to RAM and never written to the keyboard's flash. They keep the keyboard
+lit the whole time they are on, so they use more battery than its own lighting.
+
+**Privacy.** Screen colors reads the screen in memory, shrinks it to a few pixels and never saves it. Key
+ripples has to see which keys you press: a keyboard hook is installed while that mode is on and removed
+when it is turned off. A key press is only turned into a position on the board; nothing is saved, logged
+or sent anywhere.
 
 ## Building
 

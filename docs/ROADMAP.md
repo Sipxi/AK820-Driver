@@ -83,13 +83,13 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 ## Phase 6: New features (beyond the official driver)
 - [x] **Lo-fi palette** for music effects, with a background glow (warm tones, darker over brighter backgrounds).
 - [ ] **Per-app profiles**: switch lighting when the focused app changes (IDE, game, browser).
-- [ ] **Typing effects**: ripple / heatmap from real keypresses (low-level keyboard hook, local only,
-      never logged to disk). A software dark-on-press was built and removed: not worth it.
+- [x] **Key ripples** from real keypresses (hook only while the mode is on, nothing logged). A software
+      dark-on-press was built and removed: not worth it. A heatmap is still open.
 - [ ] **TFT Now Playing**: track + cover from Windows media session (GSMTC API).
-- [ ] **System monitors on keys**: CPU/RAM/GPU load as bars on the F-row or number row.
-- [ ] **Pomodoro / timer** shown on the keys and TFT.
+- [x] **System monitors on keys**: CPU on the F-row, memory on the digits, GPU on Q to P.
+- [x] **Pomodoro / timer** on the F-row. Showing it on the TFT is still open.
 - [ ] **Notifications flash** (optional): pulse a key on new notification.
-- [ ] **Screen ambient**: average screen color → keyboard (like Ambilight).
+- [x] **Screen ambient**: keys follow the main monitor. Other monitors and exclusive fullscreen games are still open.
 - [ ] **CLI** for scripting: `ak820 effect set ...`, `ak820 music on`, etc.
 - [ ] **OpenRGB SDK server** compatibility (expose the board so other RGB apps can drive it).
 - [ ] Effect presets import/export (share JSON).
