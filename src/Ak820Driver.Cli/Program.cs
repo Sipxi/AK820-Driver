@@ -9,6 +9,7 @@ using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Logging;
 using Ak820Driver.Effects;
 using Ak820Driver.Effects.Music;
+using Ak820Driver.Protocol.Screen;
 
 var enumerator = new HidSharpCollectionEnumerator();
 var locator = new ControlCollectionLocator(enumerator);
@@ -21,7 +22,7 @@ var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
 var syncClockCommand = new SyncClockCommand(locator);
-var screenTestPatternCommand = new ScreenTestPatternCommand(locator, new ScreenCollectionLocator(enumerator));
+var screenTestUploadCommand = new ScreenTestUploadCommand(locator, new ScreenCollectionLocator(enumerator));
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
 using var cancellation = new CancellationTokenSource();
@@ -63,7 +64,9 @@ return arguments switch
     { CommandName: "clock", Positionals: ["sync"] } when arguments.UsesOnly("--time", "--dongle", "--debug") =>
         await SyncClockAsync(),
     { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
-        await screenTestPatternCommand.ExecuteAsync(CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+        await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "screen", Positionals: ["test-animation"] } when arguments.UsesOnly("--debug") =>
+        await screenTestUploadCommand.ExecuteAsync(ScreenTestAnimation.Create(TimeSpan.FromMilliseconds(500)), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
     { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
@@ -296,6 +299,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
     output.WriteLine("  ak820 screen test-pattern [--debug]");
     output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
+    output.WriteLine("  ak820 screen test-animation [--debug]");
+    output.WriteLine("                                    Over the cable, replace the screen picture with digits 1-8, 500 ms each.");
     output.WriteLine("  ak820 frame --color RRGGBB --dongle [--no-wait] [--debug]");
     output.WriteLine("                                    Send one live frame, all keys one color. Writes no settings.");
     output.WriteLine("                                    --no-wait sends all chunks first, then lists the answers.");

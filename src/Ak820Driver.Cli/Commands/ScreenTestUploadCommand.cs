@@ -8,14 +8,15 @@ using Ak820Driver.Protocol.Screen;
 namespace Ak820Driver.Cli.Commands;
 
 /// <summary>
-/// Implements <c>ak820 screen test-pattern</c>: reads device info over the cable, then uploads one still
-/// test image to the screen. Replaces the picture the keyboard shows; it cannot be read back first.
+/// Implements <c>ak820 screen test-pattern</c> and <c>test-animation</c>: reads device info over the cable,
+/// then uploads generated test frames to the screen. Replaces the picture the keyboard shows; it cannot be
+/// read back first.
 /// </summary>
-internal sealed class ScreenTestPatternCommand(ControlCollectionLocator controlLocator, ScreenCollectionLocator screenLocator)
+internal sealed class ScreenTestUploadCommand(ControlCollectionLocator controlLocator, ScreenCollectionLocator screenLocator)
 {
     private const byte NoScreen = 0xFF;
 
-    public async Task<int> ExecuteAsync(IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+    public async Task<int> ExecuteAsync(IReadOnlyList<ScreenFrame> frames, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         var controlCollection = controlLocator.Find(ConnectionTarget.Wired)?.ControlCollection;
         var screenCollection = screenLocator.FindWired();
@@ -37,11 +38,16 @@ internal sealed class ScreenTestPatternCommand(ControlCollectionLocator controlL
 
             var byteOrder = (ScreenByteOrder)info.TftColorByteOrder;
             output.WriteLine($"Firmware {info.FirmwareVersion}, up to {info.TftMaxFrames} frames, byte order {byteOrder}.");
+            if (frames.Count > info.TftMaxFrames)
+            {
+                output.WriteLine($"The keyboard takes at most {info.TftMaxFrames} frames, got {frames.Count}. Nothing sent.");
+                return 1;
+            }
 
             using var screenTransport = HidTransportFactory.Open(screenCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.ScreenUpload), packetLog);
             var uploader = new ScreenUploader(new CommandClient(screenTransport));
             var progress = new Progress<double>(share => output.Write($"\rUploading… {share:P0}   "));
-            var sent = await uploader.UploadAsync([ScreenTestPattern.Create()], byteOrder, screenTransport.OutputReportLength, progress, cancellationToken);
+            var sent = await uploader.UploadAsync(frames, byteOrder, screenTransport.OutputReportLength, progress, cancellationToken);
             output.WriteLine();
             output.WriteLine($"Sent {sent} reports, each answered.");
             return 0;
