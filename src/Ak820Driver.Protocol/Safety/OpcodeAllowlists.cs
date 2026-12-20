@@ -28,6 +28,9 @@ public static class OpcodeAllowlists
     /// </summary>
     public static IReadOnlySet<Opcode> LedEffectWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect };
 
+    /// <summary>Screen picture upload on the wired 0xFF67 collection: only the upload opcode.</summary>
+    public static IReadOnlySet<Opcode> ScreenUpload { get; } = new HashSet<Opcode> { Opcode.SetTftUserAnimation };
+
     /// <summary>Screen clock sync: only the command that sets the clock.</summary>
     public static IReadOnlySet<Opcode> ScreenClockWrite { get; } = new HashSet<Opcode> { Opcode.SetTemporaryCommandData };
 

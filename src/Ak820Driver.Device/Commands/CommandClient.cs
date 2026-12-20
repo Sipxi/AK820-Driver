@@ -43,6 +43,36 @@ public sealed class CommandClient(IHidTransport transport)
     }
 
     /// <summary>
+    /// Sends ready-made reports one by one and waits after each for a response with the given opcode,
+    /// for transfers with their own header layout such as the screen upload.
+    /// </summary>
+    /// <param name="reports">The reports, each of the transport's output length.</param>
+    /// <param name="responseOpcode">Opcode of the expected answers.</param>
+    /// <param name="responsePolicy">Timeout and retries per report.</param>
+    /// <param name="progress">Receives the number of reports answered so far.</param>
+    /// <param name="cancellationToken">Cancels the transfer between reports.</param>
+    /// <exception cref="DeviceTimeoutException">A report got no answer; the rest are not sent.</exception>
+    public async Task SendReportsAsync(
+        IReadOnlyList<byte[]> reports, byte responseOpcode, ResponsePolicy responsePolicy, IProgress<int>? progress, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(reports);
+        ArgumentNullException.ThrowIfNull(responsePolicy);
+        await transferGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            for (var reportIndex = 0; reportIndex < reports.Count; reportIndex++)
+            {
+                await SendFrameAsync(reports[reportIndex], responseOpcode, responsePolicy, cancellationToken).ConfigureAwait(false);
+                progress?.Report(reportIndex + 1);
+            }
+        }
+        finally
+        {
+            transferGate.Release();
+        }
+    }
+
+    /// <summary>
     /// Writes every frame of a transfer back to back without waiting for answers. Use only for
     /// streaming opcodes; read the answers afterwards with <see cref="CollectResponsesAsync"/>.
     /// </summary>
@@ -91,12 +121,12 @@ public sealed class CommandClient(IHidTransport transport)
     }
 
     private async Task<ResponseFrame> SendFrameAsync(
-        byte[] frame, byte opcode, ResponsePolicy responsePolicy, CancellationToken cancellationToken)
+        byte[] frame, byte responseOpcode, ResponsePolicy responsePolicy, CancellationToken cancellationToken)
     {
         for (var attempt = 0; attempt <= responsePolicy.MaxRetries; attempt++)
         {
             await transport.WriteAsync(frame, cancellationToken).ConfigureAwait(false);
-            var response = await WaitForResponseAsync(opcode, responsePolicy.Timeout, cancellationToken).ConfigureAwait(false);
+            var response = await WaitForResponseAsync(responseOpcode, responsePolicy.Timeout, cancellationToken).ConfigureAwait(false);
             if (response is not null)
             {
                 return response;
@@ -104,7 +134,7 @@ public sealed class CommandClient(IHidTransport transport)
         }
 
         throw new DeviceTimeoutException(
-            $"No response to opcode 0x{opcode:X2} after {responsePolicy.MaxRetries + 1} attempt(s) of {responsePolicy.Timeout.TotalMilliseconds} ms.");
+            $"No response with opcode 0x{responseOpcode:X2} after {responsePolicy.MaxRetries + 1} attempt(s) of {responsePolicy.Timeout.TotalMilliseconds} ms.");
     }
 
     private async Task<ResponseFrame?> WaitForResponseAsync(byte opcode, TimeSpan timeout, CancellationToken cancellationToken)

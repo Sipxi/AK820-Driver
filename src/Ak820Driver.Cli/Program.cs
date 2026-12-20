@@ -21,6 +21,7 @@ var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
 var syncClockCommand = new SyncClockCommand(locator);
+var screenTestPatternCommand = new ScreenTestPatternCommand(locator, new ScreenCollectionLocator(enumerator));
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
 using var cancellation = new CancellationTokenSource();
@@ -61,6 +62,8 @@ return arguments switch
         await SetEffectAsync(),
     { CommandName: "clock", Positionals: ["sync"] } when arguments.UsesOnly("--time", "--dongle", "--debug") =>
         await SyncClockAsync(),
+    { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
+        await screenTestPatternCommand.ExecuteAsync(CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
     { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
@@ -291,6 +294,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Back up, then write the LED effect from a backup and verify it.");
     output.WriteLine("  ak820 clock sync [--time HH:mm] [--dongle] [--debug]");
     output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
+    output.WriteLine("  ak820 screen test-pattern [--debug]");
+    output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
     output.WriteLine("  ak820 frame --color RRGGBB --dongle [--no-wait] [--debug]");
     output.WriteLine("                                    Send one live frame, all keys one color. Writes no settings.");
     output.WriteLine("                                    --no-wait sends all chunks first, then lists the answers.");
