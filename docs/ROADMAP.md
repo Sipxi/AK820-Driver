@@ -30,8 +30,8 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       lightingVersion 1, firmware 1.20.
 
 ## Phase 2: Lighting basics (first writes, reversible)
-- [ ] `SET_LED_EFFECT`: modes, colors, brightness, speed, direction. Map all mode IDs.
-      Color, brightness and speed done (`effect set`); modes 0x00 off and 0x01 static mapped.
+- [x] `SET_LED_EFFECT`: modes, colors, brightness, speed, direction. All mode IDs mapped
+      (0 off, 1–19 from the driver, 128 per-key); mode 3 does nothing on firmware 1.20.
 - [x] Restore-from-backup command for the LED effect (`effect restore`); keys and macros later.
 - [x] Find the live, RAM-only per-key path (see open question 3). One test frame first,
       all keys red, then a moving column, then measure FPS.
@@ -69,7 +69,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [x] UI vibe: cozy lofi / coffee-pastel palette, rounded, calm. Dark roast by default, latte light theme.
 
 ## Phase 5: Parity with the official driver
-- [ ] Per-key custom lighting editor (click keys, paint colors, save to board).
+- [x] Per-key custom lighting editor (click keys, paint colors, save to board). Lighting page in the app.
 - [ ] Side light / light box if the board has them.
 - [ ] TFT screen: built-in presets, upload image/GIF (≤ frame limit from device info), clock sync,
       screen page switch.
@@ -77,13 +77,14 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Game mode.
 - [ ] Key remap + Fn layer (backup + explicit confirmation).
 - [ ] Macros (backup + explicit confirmation).
-- [ ] Battery level display.
+- [x] Battery level display (Keyboard page).
 - Not planned: firmware update / OTA, factory reset button (unless explicitly needed), calibration.
 
 ## Phase 6: New features (beyond the official driver)
+- [x] **Lo-fi palette** for music effects, with a background glow (warm tones, darker over brighter backgrounds).
 - [ ] **Per-app profiles**: switch lighting when the focused app changes (IDE, game, browser).
 - [ ] **Typing effects**: ripple / heatmap from real keypresses (low-level keyboard hook, local only,
-      never logged to disk).
+      never logged to disk). A software dark-on-press was built and removed: not worth it.
 - [ ] **TFT Now Playing**: track + cover from Windows media session (GSMTC API).
 - [ ] **System monitors on keys**: CPU/RAM/GPU load as bars on the F-row or number row.
 - [ ] **Pomodoro / timer** shown on the keys and TFT.

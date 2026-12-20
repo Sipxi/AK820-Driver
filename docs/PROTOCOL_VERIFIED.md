@@ -238,3 +238,13 @@ Conclusions:
 - Keyboard did: every mode showed its animation and followed color, speed, brightness and
   direction, except **mode 3 ("dark on press")**, which showed no effect. It is left out of the app.
 - Direction byte: 0 right, 1 left (horizontal modes), 2 up, 3 down (vertical modes), as in the driver.
+
+## SET_CUSTOM_LED_DATA (0x24): per-key colors from the desktop app
+- Date: 2026-12-20
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: KeyPulse app, Lighting page, "Per-key colors" (full backup before the first write)
+- Sent: SET_LED_EFFECT with mode 0x80, then 512 bytes of `[led index, R, G, B]` × 128 in 10 frames
+  (2 s timeout per frame, as in the driver), then read back with GET_CUSTOM_LED_DATA.
+- Keyboard did: painted keys lit in their colors, unpainted keys stayed dark; "fill all" and
+  "clear" worked; undo restored the previous lighting from the backup.
+- Conclusion: slot N holds LED index N; the layout's `ledIndex` addresses the slot directly.

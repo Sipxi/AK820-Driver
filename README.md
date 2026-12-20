@@ -3,8 +3,9 @@
 An open-source Windows driver replacement for the **AJAZZ AK820 Pro** keyboard, built around
 high-quality, audio-reactive lighting.
 
-> **Status: early development.** Audio-reactive lighting works over the 2.4 GHz dongle on the
-> ANSI AK820 Pro (firmware 1.20). Key remapping, macros and the TFT screen are not implemented yet.
+> **Status: early development.** Audio-reactive lighting and the keyboard's own lighting work over
+> the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Key remapping, macros and the TFT screen
+> are not implemented yet.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is planned.
 
 ## Features
@@ -12,9 +13,13 @@ high-quality, audio-reactive lighting.
 - **Music mode**: per-key lighting driven by whatever the PC plays (WASAPI loopback), streamed
   live at 30 or 60 FPS. Five effects: spectrum columns, bass pulse, beat ripple, center VU meter
   and sparkle. Sensitivity, smoothness and brightness can be changed while music plays.
-- **Smooth hand-off**: when the music stops, the board fades back to its own stored effect.
+- **Palettes**: Classic rainbow colors, or Lo-fi warm amber tones with an adjustable background glow.
+- **Smooth hand-off**: when the music stops, the board fades back to its own stored lighting.
+- **Keyboard lighting**: every built-in mode with color wheel, brightness, speed and direction, and a
+  per-key color editor painted on an on-screen copy of the board. A full backup is taken before the
+  first change of a session and can be restored with one click.
 - **Desktop app**: live on-screen preview of the board, dark and light themes, tray menu,
-  start with Windows, settings remembered between runs, automatic reconnect.
+  start with Windows, settings remembered between runs, automatic reconnect, battery level.
 - **Diagnostics CLI**: device listing, device info, full read-only backup, LED effect changes
   with automatic backup, and test patterns for the live stream.
 
