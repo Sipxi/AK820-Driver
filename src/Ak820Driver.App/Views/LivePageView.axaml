@@ -1,0 +1,114 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ak820Driver.App.ViewModels"
+             xmlns:controls="using:Ak820Driver.App.Controls"
+             xmlns:live="using:Ak820Driver.App.Services.Live"
+             xmlns:music="using:Ak820Driver.Effects.Music"
+             x:Class="Ak820Driver.App.Views.LivePageView"
+             x:DataType="vm:LivePageViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <DockPanel>
+        <ToggleSwitch DockPanel.Dock="Right" VerticalAlignment="Center"
+                      IsChecked="{Binding Live.IsEnabled}"
+                      IsEnabled="{Binding Keyboard.IsConnected}"
+                      OnContent="Live on" OffContent="Live off" />
+        <StackPanel Spacing="4">
+          <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+          <TextBlock Classes="Muted" Text="Lighting that follows your PC. Turning it on turns music mode off." />
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="Card">
+        <StackPanel Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Ellipse Classes="StatusDot" Classes.Connected="{Binding Keyboard.IsConnected}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Keyboard.StatusText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding PreviewFrame}" MaxWidth="760"
+                                    KeyBrush="{DynamicResource KeycapBrush}" PlateBrush="{DynamicResource KeyboardPlateBrush}" LabelBrush="{DynamicResource KeycapLabelBrush}" />
+          <TextBlock Text="{Binding Live.Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,20,*">
+        <Border Grid.Column="0" Classes="Card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="SectionTitle" Text="Mode" />
+            <ListBox Classes="EffectPicker" AutoScrollToSelectedItem="False" ItemsSource="{Binding Live.Modes}" SelectedItem="{Binding Live.SelectedMode}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="live:LiveMode">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                    <TextBlock Classes="Muted" FontSize="12" Text="{Binding Description}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="Card">
+          <StackPanel Spacing="14">
+            <TextBlock Classes="SectionTitle" Text="Settings" />
+
+            <StackPanel Spacing="14" IsVisible="{Binding ShowsTimer}">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button MinWidth="70" HorizontalContentAlignment="Center" Content="{Binding Pomodoro.StartPauseText}" Command="{Binding Pomodoro.StartOrPauseCommand}" />
+                  <Button Content="Reset" Command="{Binding Pomodoro.ResetCommand}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="{Binding Pomodoro.RemainingText}" FontSize="30" FontWeight="SemiBold" />
+                  <TextBlock Classes="Muted" FontSize="12" Text="{Binding Pomodoro.PhaseText}" />
+                </StackPanel>
+              </DockPanel>
+              <StackPanel Spacing="2">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Pomodoro.FocusMinutes, StringFormat='{}{0:0} min'}" />
+                  <TextBlock Text="Focus" />
+                </DockPanel>
+                <Slider Minimum="{Binding Pomodoro.MinimumFocusMinutes}" Maximum="{Binding Pomodoro.MaximumFocusMinutes}"
+                        TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Pomodoro.FocusMinutes}" />
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Pomodoro.BreakMinutes, StringFormat='{}{0:0} min'}" />
+                  <TextBlock Text="Break" />
+                </DockPanel>
+                <Slider Minimum="{Binding Pomodoro.MinimumBreakMinutes}" Maximum="{Binding Pomodoro.MaximumBreakMinutes}"
+                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Pomodoro.BreakMinutes}" />
+              </StackPanel>
+            </StackPanel>
+
+            <DockPanel IsVisible="{Binding ShowsPalette}">
+              <ListBox DockPanel.Dock="Right" Classes="PalettePicker" AutoScrollToSelectedItem="False" ItemsSource="{Binding Palettes}" SelectedItem="{Binding Live.Palette}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="music:MusicPalette">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Colors" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <StackPanel Spacing="2">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding Live.Brightness, StringFormat='{}{0:P0}'}" />
+                <TextBlock Text="Brightness" />
+              </DockPanel>
+              <Slider Minimum="0.1" Maximum="1" Value="{Binding Live.Brightness}" />
+            </StackPanel>
+
+            <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Live.SelectedMode.Note}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

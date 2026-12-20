@@ -1,5 +1,6 @@
 using Ak820Driver.App.Services;
 using Ak820Driver.App.Services.Hotkeys;
+using Ak820Driver.App.Services.Live;
 using Ak820Driver.App.ViewModels;
 using Ak820Driver.App.Views;
 using Ak820Driver.Core.Layouts;
@@ -7,6 +8,7 @@ using Ak820Driver.Core.Settings;
 using Ak820Driver.Device.Backup;
 using Ak820Driver.Device.Discovery;
 using Ak820Driver.Effects;
+using Ak820Driver.Effects.Live;
 using Ak820Driver.Effects.Music;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,6 +23,7 @@ public sealed class App : Application
     private KeyboardService? keyboard;
     private MusicController? music;
     private HotkeyController? hotkeys;
+    private LiveController? live;
     private SettingsCoordinator? settingsCoordinator;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -46,10 +49,13 @@ public sealed class App : Application
                 AutostartRegistration.Set(true);
             }
 
+            var pomodoro = new PomodoroController(new PomodoroTimer(TimeProvider.System), settings.Live);
+            live = new LiveController(keyboard, music, layout, LiveModes.Create(layout, pomodoro.Timer), settings.Live);
+            var livePage = new LivePageViewModel(live, pomodoro, keyboard);
             hotkeys = new HotkeyController(music, settings.Hotkeys);
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
             var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, settingsPage, isLightTheme: settings.Theme == "Light");
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };
@@ -89,6 +95,7 @@ public sealed class App : Application
     {
         settingsCoordinator?.Flush();
         hotkeys?.Dispose();
+        live?.Dispose();
         music?.Dispose();
         keyboard?.Dispose();
     }

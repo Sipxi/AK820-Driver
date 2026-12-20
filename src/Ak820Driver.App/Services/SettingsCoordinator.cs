@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Ak820Driver.App.Services.Live;
 using Ak820Driver.App.ViewModels;
 using Ak820Driver.Core.Settings;
 using Ak820Driver.Effects.Music;
@@ -30,6 +31,8 @@ public sealed class SettingsCoordinator
         music.PropertyChanged += OnSettingChanged;
         mainWindow.PropertyChanged += OnSettingChanged;
         mainWindow.SettingsPage.PropertyChanged += OnSettingChanged;
+        mainWindow.LivePage.Live.PropertyChanged += OnLiveChanged;
+        mainWindow.LivePage.Pomodoro.PropertyChanged += OnPomodoroChanged;
         mainWindow.SettingsPage.Hotkeys.SettingsChanged += ScheduleSave;
     }
 
@@ -65,6 +68,22 @@ public sealed class SettingsCoordinator
         ScheduleSave();
     }
 
+    private void OnLiveChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is not (nameof(LiveController.IsRunning) or nameof(LiveController.Problem)))
+        {
+            ScheduleSave();
+        }
+    }
+
+    private void OnPomodoroChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(PomodoroController.FocusMinutes) or nameof(PomodoroController.BreakMinutes))
+        {
+            ScheduleSave();
+        }
+    }
+
     private void ScheduleSave()
     {
         saveTimer.Stop();
@@ -92,5 +111,14 @@ public sealed class SettingsCoordinator
             music.Background))
     {
         Hotkeys = mainWindow.SettingsPage.Hotkeys.Settings,
+        Live = CaptureLive(mainWindow.LivePage),
     };
+
+    private static LiveSettings CaptureLive(LivePageViewModel page) => new(
+        page.Live.IsEnabled,
+        page.Live.SelectedMode.Name,
+        page.Live.Brightness,
+        page.Live.Palette.Name,
+        (int)Math.Round(page.Pomodoro.FocusMinutes),
+        (int)Math.Round(page.Pomodoro.BreakMinutes));
 }

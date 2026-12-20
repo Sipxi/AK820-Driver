@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Ak820Driver.App.Controls;
 using Ak820Driver.App.Services;
+using Ak820Driver.App.Services.Live;
 using Ak820Driver.Core.Layouts;
 using Ak820Driver.Core.Lighting;
 using Ak820Driver.Protocol.Commands;
@@ -21,11 +22,12 @@ public sealed partial class LightingPageViewModel : PageViewModel
     [ObservableProperty]
     private IReadOnlyList<RgbColor>? customFrame;
 
-    public LightingPageViewModel(LightingController lighting, MusicController music, KeyboardService keyboard)
+    public LightingPageViewModel(LightingController lighting, MusicController music, LiveController live, KeyboardService keyboard)
         : base("Lighting", "◐")
     {
         Lighting = lighting;
         Music = music;
+        Live = live;
         Keyboard = keyboard;
         colorHex = lighting.Color.ToString();
         pickerColor = ToHsv(lighting.Color);
@@ -37,6 +39,8 @@ public sealed partial class LightingPageViewModel : PageViewModel
     public LightingController Lighting { get; }
 
     public MusicController Music { get; }
+
+    public LiveController Live { get; }
 
     public KeyboardService Keyboard { get; }
 

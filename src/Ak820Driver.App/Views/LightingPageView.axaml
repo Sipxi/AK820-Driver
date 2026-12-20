@@ -28,6 +28,11 @@
                    Text="Music mode is on, so the keyboard shows the music. Your lighting comes back when the music pauses." />
       </Border>
 
+      <Border Classes="Card" IsVisible="{Binding Live.IsRunning}">
+        <TextBlock Classes="Muted" TextWrapping="Wrap"
+                   Text="A live mode is on, so the keyboard shows that. Your lighting comes back when you turn it off on the Live page." />
+      </Border>
+
       <Border Classes="Card" IsVisible="{Binding IsCustomMode}">
         <StackPanel Spacing="12">
           <DockPanel>
