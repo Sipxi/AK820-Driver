@@ -28,6 +28,9 @@ public static class OpcodeAllowlists
     /// </summary>
     public static IReadOnlySet<Opcode> LedEffectWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetLedEffect };
 
+    /// <summary>Screen clock sync: only the command that sets the clock.</summary>
+    public static IReadOnlySet<Opcode> ScreenClockWrite { get; } = new HashSet<Opcode> { Opcode.SetTemporaryCommandData };
+
     /// <summary>
     /// Live frames: device info, the stored effect (to fade back to it) and the 2.4G per-key stream.
     /// Nothing that writes settings.

@@ -20,6 +20,7 @@ var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 var testFrameCommand = new SendTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
+var syncClockCommand = new SyncClockCommand(locator);
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
 using var cancellation = new CancellationTokenSource();
@@ -58,6 +59,8 @@ return arguments switch
         await RestoreEffectAsync(backupPath),
     { CommandName: "effect", Positionals: ["set"] } when arguments.UsesOnly(effectSetOptions) =>
         await SetEffectAsync(),
+    { CommandName: "clock", Positionals: ["sync"] } when arguments.UsesOnly(deviceOptions) =>
+        await syncClockCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
         await SendTestFrameAsync(),
     { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
@@ -269,6 +272,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Back up, then change the LED effect and verify it.");
     output.WriteLine("  ak820 effect restore <backup.json> [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then write the LED effect from a backup and verify it.");
+    output.WriteLine("  ak820 clock sync [--dongle] [--debug]");
+    output.WriteLine("                                    Set the clock on the keyboard screen to the PC time.");
     output.WriteLine("  ak820 frame --color RRGGBB --dongle [--no-wait] [--debug]");
     output.WriteLine("                                    Send one live frame, all keys one color. Writes no settings.");
     output.WriteLine("                                    --no-wait sends all chunks first, then lists the answers.");

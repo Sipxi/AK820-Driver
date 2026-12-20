@@ -92,7 +92,7 @@ public enum Opcode : byte
     /// <summary>0x33. Sends 128 × [ledId, 0, 0, 0] and gets current colors back. Side effects unknown.</summary>
     GetAllLightsRgb = 0x33,
 
-    /// <summary>0x34. Name suggests RAM-only data. Candidate for live frames.</summary>
+    /// <summary>0x34. Screen clock, see <see cref="Commands.SetScreenClockCommand"/>. Not a live-frame channel.</summary>
     SetTemporaryCommandData = 0x34,
 
     /// <summary>0x35. Music V1 21-band packet / generic wireless music (RESEARCH_NOTES §7.3).</summary>
