@@ -1,33 +1,70 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Ak820Driver.App.ViewModels"
+             xmlns:hotkeys="using:Ak820Driver.App.Services.Hotkeys"
              x:Class="Ak820Driver.App.Views.SettingsPageView"
              x:DataType="vm:SettingsPageViewModel">
-  <StackPanel Spacing="18">
-    <StackPanel Spacing="4">
-      <TextBlock Classes="PageTitle" Text="{Binding Title}" />
-      <TextBlock Classes="Muted" Text="How the app starts and behaves." />
-    </StackPanel>
-
-    <Border Classes="Card">
-      <StackPanel Spacing="14">
-        <DockPanel>
-          <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding StartWithWindows}" OnContent="" OffContent="" />
-          <StackPanel Spacing="2">
-            <TextBlock Text="Start with Windows" FontWeight="Medium" />
-            <TextBlock Classes="Muted" FontSize="12" Text="Starts hidden in the tray when you sign in." />
-          </StackPanel>
-        </DockPanel>
-        <DockPanel>
-          <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding StartMinimized}" OnContent="" OffContent="" />
-          <StackPanel Spacing="2">
-            <TextBlock Text="Start minimized" FontWeight="Medium" />
-            <TextBlock Classes="Muted" FontSize="12" Text="Open straight to the tray when started by hand too." />
-          </StackPanel>
-        </DockPanel>
-        <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
-                   Text="Closing the window keeps the app running in the tray. Use Quit in the tray menu to exit." />
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+        <TextBlock Classes="Muted" Text="How the app starts and behaves." />
       </StackPanel>
-    </Border>
-  </StackPanel>
+
+      <Border Classes="Card">
+        <StackPanel Spacing="14">
+          <DockPanel>
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding StartWithWindows}" OnContent="" OffContent="" />
+            <StackPanel Spacing="2">
+              <TextBlock Text="Start with Windows" FontWeight="Medium" />
+              <TextBlock Classes="Muted" FontSize="12" Text="Starts hidden in the tray when you sign in." />
+            </StackPanel>
+          </DockPanel>
+          <DockPanel>
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding StartMinimized}" OnContent="" OffContent="" />
+            <StackPanel Spacing="2">
+              <TextBlock Text="Start minimized" FontWeight="Medium" />
+              <TextBlock Classes="Muted" FontSize="12" Text="Open straight to the tray when started by hand too." />
+            </StackPanel>
+          </DockPanel>
+          <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                     Text="Closing the window keeps the app running in the tray. Use Quit in the tray menu to exit." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="Card">
+        <StackPanel Spacing="14">
+          <DockPanel>
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Hotkeys.IsEnabled}" OnContent="" OffContent="" />
+            <StackPanel Spacing="2">
+              <TextBlock Classes="SectionTitle" Text="Global hotkeys" />
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                         Text="Work in any program, also while the app is in the tray. Click a combination to change it." />
+            </StackPanel>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding Hotkeys.Bindings}" IsEnabled="{Binding Hotkeys.IsEnabled}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="hotkeys:HotkeyBinding">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" MinWidth="220" HorizontalContentAlignment="Center"
+                          Content="{Binding ButtonText}" Click="OnGestureClicked" LostFocus="OnGestureLostFocus" />
+                  <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}"
+                               Text="{Binding Problem}" IsVisible="{Binding HasProblem}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="Reset to defaults" Command="{Binding ResetHotkeysCommand}" HorizontalAlignment="Right" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

@@ -1,4 +1,5 @@
 using Ak820Driver.App.Services;
+using Ak820Driver.App.Services.Hotkeys;
 using Ak820Driver.App.ViewModels;
 using Ak820Driver.App.Views;
 using Ak820Driver.Core.Layouts;
@@ -19,6 +20,7 @@ public sealed class App : Application
     private MainWindow? mainWindow;
     private KeyboardService? keyboard;
     private MusicController? music;
+    private HotkeyController? hotkeys;
     private SettingsCoordinator? settingsCoordinator;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -44,7 +46,8 @@ public sealed class App : Application
                 AutostartRegistration.Set(true);
             }
 
-            var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized);
+            hotkeys = new HotkeyController(music, settings.Hotkeys);
+            var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
             var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
             var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
@@ -85,6 +88,7 @@ public sealed class App : Application
     private void ShutDownServices()
     {
         settingsCoordinator?.Flush();
+        hotkeys?.Dispose();
         music?.Dispose();
         keyboard?.Dispose();
     }

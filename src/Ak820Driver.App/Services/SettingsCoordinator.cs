@@ -30,6 +30,7 @@ public sealed class SettingsCoordinator
         music.PropertyChanged += OnSettingChanged;
         mainWindow.PropertyChanged += OnSettingChanged;
         mainWindow.SettingsPage.PropertyChanged += OnSettingChanged;
+        mainWindow.SettingsPage.Hotkeys.SettingsChanged += ScheduleSave;
     }
 
     /// <summary>Puts stored music settings into the controller. Music is switched on last.</summary>
@@ -61,6 +62,11 @@ public sealed class SettingsCoordinator
             return;
         }
 
+        ScheduleSave();
+    }
+
+    private void ScheduleSave()
+    {
         saveTimer.Stop();
         saveTimer.Start();
     }
@@ -83,5 +89,8 @@ public sealed class SettingsCoordinator
             music.Brightness,
             music.FramesPerSecond,
             music.Palette.Name,
-            music.Background));
+            music.Background))
+    {
+        Hotkeys = mainWindow.SettingsPage.Hotkeys.Settings,
+    };
 }

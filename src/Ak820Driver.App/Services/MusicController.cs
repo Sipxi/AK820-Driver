@@ -18,6 +18,8 @@ namespace Ak820Driver.App.Services;
 /// </summary>
 public sealed partial class MusicController : ObservableObject, IDisposable
 {
+    private const double MinimumBrightness = 0.1;
+
     private readonly KeyboardService keyboard;
     private readonly KeyboardLayout layout;
     private MusicSession? session;
@@ -74,6 +76,13 @@ public sealed partial class MusicController : ObservableObject, IDisposable
 
     public void Dispose() => StopSession();
 
+    public void SelectNextEffect() => SelectedEffect = NextAfter(Effects, SelectedEffect);
+
+    public void SelectNextPalette() => Palette = NextAfter(MusicPalette.All, Palette);
+
+    /// <summary>Changes the brightness by a step, within the range of the brightness slider.</summary>
+    public void AdjustBrightness(double step) => Brightness = Math.Clamp(Math.Round(Brightness + step, 2), MinimumBrightness, 1);
+
     /// <summary>Tells a running session what the keyboard now shows by itself, so silence fades to it.</summary>
     public void UpdateRestingLighting(LedEffect storedEffect, IReadOnlyList<RgbColor> customColorsByLedIndex)
     {
@@ -121,6 +130,13 @@ public sealed partial class MusicController : ObservableObject, IDisposable
         {
             session.Background = value;
         }
+    }
+
+    private static T NextAfter<T>(IReadOnlyList<T> items, T current)
+        where T : class
+    {
+        var position = items.TakeWhile(item => !ReferenceEquals(item, current)).Count();
+        return items[(position + 1) % items.Count];
     }
 
     private AnalyzerTuning Tuning => new(Sensitivity, TimeSpan.FromMilliseconds(ReleaseMilliseconds));
