@@ -59,7 +59,23 @@ public sealed class MusicRenderLoopTests
 
         loop.Run(CancellationToken.None);
 
-        Assert.All(sink.Frames.Single(), color => Assert.Equal(MusicPalette.Lofi.Background.Scale(0.5), color));
+        Assert.All(sink.Frames.Single(), color => Assert.Equal(MusicPalette.Lofi.Background!.Value.Scale(0.5), color));
+    }
+
+    [Fact]
+    public void Classic_palette_has_no_background_even_when_one_is_set()
+    {
+        var sink = new RecordingSink();
+        var quietBands = TestFrames.Audio(new float[16]);
+        var loop = new MusicRenderLoop(TestFrames.AnsiLayout, new SpectrumColumnsEffect(), _ => quietBands, sink, new CountingClock(ticks: 1), Instant())
+        {
+            Palette = MusicPalette.Classic,
+            Background = 0.5,
+        };
+
+        loop.Run(CancellationToken.None);
+
+        Assert.All(sink.Frames.Single(), color => Assert.Equal(RgbColor.Black, color));
     }
 
     private static SilenceTransition Instant() =>

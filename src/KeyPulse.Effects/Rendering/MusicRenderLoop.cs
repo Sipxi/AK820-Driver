@@ -101,12 +101,12 @@ public sealed class MusicRenderLoop(
     private RgbColor[] WithBackground(RgbColor[] frame, IFrameEffect drawnBy)
     {
         var level = Background;
-        if (level <= 0 || drawnBy is IDrawsOwnBackground)
+        if (level <= 0 || drawnBy is IDrawsOwnBackground || Palette.Background is not { } backgroundColor)
         {
             return frame;
         }
 
-        var glow = Palette.Background.Scale(level);
+        var glow = backgroundColor.Scale(level);
         return Array.ConvertAll(frame, color => new RgbColor(
             Math.Max(color.Red, glow.Red), Math.Max(color.Green, glow.Green), Math.Max(color.Blue, glow.Blue)));
     }

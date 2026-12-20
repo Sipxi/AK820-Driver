@@ -10,16 +10,21 @@ namespace KeyPulse.Effects.Music;
 /// <param name="Title">Name shown in the app.</param>
 /// <param name="Gradient">Colors from low (quiet, bottom, center) to high (loud, top, edge).</param>
 /// <param name="CyclesThroughRainbow">Time-based effects walk the whole hue wheel instead of the gradient.</param>
-/// <param name="Background">Color of the background glow behind the effect.</param>
-public sealed record MusicPalette(string Name, string Title, IReadOnlyList<RgbColor> Gradient, bool CyclesThroughRainbow, RgbColor Background)
+/// <param name="Background">Color of the background glow behind the effect, or null when the palette has none.</param>
+/// <param name="ToneBrightness">Overall brightness of the effect tones, 0..1.</param>
+public sealed record MusicPalette(
+    string Name, string Title, IReadOnlyList<RgbColor> Gradient, bool CyclesThroughRainbow, RgbColor? Background, double ToneBrightness = 1)
 {
-    /// <summary>Bright, rainbow colors: green to yellow to red, sparks in icy blue.</summary>
+    /// <summary>Whether the palette offers a background glow.</summary>
+    public bool HasBackground => Background is not null;
+
+    /// <summary>Bright, rainbow colors: green to yellow to red, sparks in icy blue. No background glow.</summary>
     public static MusicPalette Classic { get; } = new(
         "classic",
         "Classic",
         [new(0x00, 0xFF, 0x00), new(0xFF, 0xFF, 0x00), new(0xFF, 0x00, 0x00)],
         CyclesThroughRainbow: true,
-        Background: new RgbColor(0x30, 0x50, 0xFF));
+        Background: null);
 
     /// <summary>Warm and calm: dark ember through deep amber and orange to peach cream.</summary>
     public static MusicPalette Lofi { get; } = new(
@@ -27,7 +32,8 @@ public sealed record MusicPalette(string Name, string Title, IReadOnlyList<RgbCo
         "Lo-fi",
         [new(0x4A, 0x14, 0x02), new(0x8A, 0x2A, 0x08), new(0xD9, 0x54, 0x1A), new(0xFF, 0x8A, 0x2E), new(0xFF, 0xC0, 0x7A)],
         CyclesThroughRainbow: false,
-        Background: new RgbColor(0xFF, 0x5A, 0x10));
+        Background: new RgbColor(0xFF, 0x5A, 0x10),
+        ToneBrightness: 0.8);
 
     /// <summary>Every palette, default first.</summary>
     public static IReadOnlyList<MusicPalette> All { get; } = [Classic, Lofi];
@@ -61,11 +67,4 @@ public sealed record MusicPalette(string Name, string Title, IReadOnlyList<RgbCo
         var phase = (hueDegrees % 360 + 360) % 360 / 180;
         return AtLevel(phase <= 1 ? phase : 2 - phase);
     }
-
-    /// <summary>Color of a spark that has faded to the given intensity.</summary>
-    /// <param name="intensity">1 = fresh, 0 = gone.</param>
-    /// <returns>The spark color, already dimmed.</returns>
-    public RgbColor Spark(double intensity) => CyclesThroughRainbow
-        ? RgbColor.FromHsv(210, 1 - intensity * 0.8, intensity)
-        : AtLevel(intensity).Scale(intensity);
 }

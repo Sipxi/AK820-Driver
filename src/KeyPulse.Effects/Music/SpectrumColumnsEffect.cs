@@ -10,11 +10,6 @@ namespace KeyPulse.Effects.Music;
 /// </summary>
 public sealed class SpectrumColumnsEffect : IFrameEffect, IDrawsOwnBackground
 {
-    /// <summary>At full background the bars use only this lower share of the palette.</summary>
-    private const double ToneRangeAtFullBackground = 0.35;
-
-    /// <summary>At full background the bar tones are dimmed to this share.</summary>
-    private const double ToneBrightnessAtFullBackground = 0.6;
 
     /// <inheritdoc />
     public string Name => "spectrum";
@@ -37,15 +32,7 @@ public sealed class SpectrumColumnsEffect : IFrameEffect, IDrawsOwnBackground
         var barHeight = bandValue * rowCount;
         var fill = Math.Clamp(barHeight - rowFromBottom, 0, 1);
         var heightShare = (double)rowFromBottom / Math.Max(1, rowCount - 1);
-        return RgbColor.Mix(context.BackgroundGlow, BarTone(heightShare, context), fill);
-    }
-
-    private static RgbColor BarTone(double heightShare, EffectFrameContext context)
-    {
-        var background = Math.Clamp(context.Background, 0, 1);
-        var toneRange = 1 - (1 - ToneRangeAtFullBackground) * background;
-        var toneBrightness = 1 - (1 - ToneBrightnessAtFullBackground) * background;
-        return context.Colors.AtLevel(heightShare * toneRange).Scale(toneBrightness);
+        return context.OverBackground(context.ToneAtLevel(heightShare), fill);
     }
 
     private static double BandValueForColumn(IReadOnlyList<float> bands, int column, int columnCount)

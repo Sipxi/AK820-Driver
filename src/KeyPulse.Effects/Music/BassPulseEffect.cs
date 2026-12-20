@@ -6,7 +6,7 @@ namespace KeyPulse.Effects.Music;
 /// The whole board breathes with the bass and flashes on each beat. The hue drifts slowly and is
 /// pushed along by the highs, so busy tracks cycle colors faster.
 /// </summary>
-public sealed class BassPulseEffect : IFrameEffect
+public sealed class BassPulseEffect : IFrameEffect, IDrawsOwnBackground
 {
     private const double BaseHueDegreesPerSecond = 12;
     private const double HighsHueDegreesPerSecond = 90;
@@ -36,7 +36,7 @@ public sealed class BassPulseEffect : IFrameEffect
         }
 
         var brightness = audio.IsSilent ? 0 : Math.Max(MinimumBrightness, Math.Max(audio.Bass, flash));
-        var color = Whiten(context.Colors.AtPhase(hue), 0.4 * flash).Scale(brightness);
+        var color = context.OverBackground(Whiten(context.ToneAtPhase(hue), 0.4 * flash), brightness);
         return Enumerable.Repeat(color, context.Layout.Keys.Count).ToArray();
     }
 

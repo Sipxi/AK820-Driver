@@ -6,10 +6,11 @@ namespace KeyPulse.Effects.Music;
 /// Random keys flash and fade like sparks; the more treble, the more sparks. A beat throws a burst.
 /// </summary>
 /// <param name="random">Source of randomness; pass a seeded one for repeatable output.</param>
-public sealed class SparkleEffect(Random random) : IFrameEffect
+public sealed class SparkleEffect(Random random) : IFrameEffect, IDrawsOwnBackground
 {
     private const double MaxSparksPerSecond = 120;
     private const int SparksPerBeat = 10;
+    private const double SparkHue = 210;
     private static readonly TimeSpan SparkFade = TimeSpan.FromMilliseconds(350);
 
     private double[] intensities = [];
@@ -42,9 +43,13 @@ public sealed class SparkleEffect(Random random) : IFrameEffect
             intensities[random.Next(keyCount)] = 1;
         }
 
-        var palette = context.Colors;
-        return intensities.Select(palette.Spark).ToArray();
+        return intensities.Select(intensity => context.OverBackground(SparkTone(context, intensity), intensity)).ToArray();
     }
+
+    // Fresh sparks are the palette's hottest tone and cool toward its low end as they fade.
+    private static RgbColor SparkTone(EffectFrameContext context, double intensity) => context.Colors.CyclesThroughRainbow
+        ? RgbColor.FromHsv(SparkHue, 1 - intensity * 0.8, context.ToneBrightness)
+        : context.ToneAtLevel(intensity);
 
     private void FadeAll(TimeSpan elapsed)
     {

@@ -6,7 +6,7 @@ namespace KeyPulse.Effects.Music;
 /// On every beat a ring of light expands from the spacebar across the board and fades out.
 /// Each new ring shifts the hue, and the bass keeps a faint glow underneath.
 /// </summary>
-public sealed class BeatRippleEffect : IFrameEffect
+public sealed class BeatRippleEffect : IFrameEffect, IDrawsOwnBackground
 {
     private const string OriginKeyName = "Spacebar";
     private const double ColumnsPerSecond = 14;
@@ -52,7 +52,7 @@ public sealed class BeatRippleEffect : IFrameEffect
             }
         }
 
-        return context.Colors.AtPhase(hue).Scale(Math.Max(brightest, context.Audio.Bass * BassGlow));
+        return context.OverBackground(context.ToneAtPhase(hue), Math.Max(brightest, context.Audio.Bass * BassGlow));
     }
 
     private static double Distance(int column, int row, int originColumn, int originRow) =>
