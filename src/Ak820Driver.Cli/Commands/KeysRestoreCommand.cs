@@ -11,12 +11,13 @@ namespace Ak820Driver.Cli.Commands;
 /// </summary>
 internal sealed class KeysRestoreCommand(ControlCollectionLocator locator, BackupStore store)
 {
-    public Task<int> ExecuteAsync(string backupPath, ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
+    public Task<int> ExecuteAsync(string backupPath, Protocol.Keys.KeyLayer layer, ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
         byte[] savedTable;
         try
         {
-            var region = BackupStore.Load(backupPath).Regions.Single(candidate => candidate.Name == KeyboardMemoryRegions.KeyMatrix.Name);
+            var regionName = layer == Protocol.Keys.KeyLayer.Fn ? KeyboardMemoryRegions.FnKeyMatrix.Name : KeyboardMemoryRegions.KeyMatrix.Name;
+            var region = BackupStore.Load(backupPath).Regions.Single(candidate => candidate.Name == regionName);
             savedTable = Convert.FromHexString(region.DataHex.Replace(" ", string.Empty, StringComparison.Ordinal));
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException or FormatException or System.Text.Json.JsonException or UnauthorizedAccessException)
@@ -25,10 +26,10 @@ internal sealed class KeysRestoreCommand(ControlCollectionLocator locator, Backu
             return Task.FromResult(1);
         }
 
-        return KeyTableSession.RunAsync(locator, store, target, Protocol.Keys.KeyLayer.Normal, current =>
+        return KeyTableSession.RunAsync(locator, store, target, layer, current =>
         {
             var changedSlots = Enumerable.Range(0, current.Length / 4).Count(slot => !current.AsSpan(slot * 4, 4).SequenceEqual(savedTable.AsSpan(slot * 4, 4)));
-            output.WriteLine($"Restoring the key table from {Path.GetFileName(backupPath)}: {changedSlots} slot(s) differ from now.");
+            output.WriteLine($"Restoring the {(layer == Protocol.Keys.KeyLayer.Fn ? "Fn layer" : "key table")} from {Path.GetFileName(backupPath)}: {changedSlots} slot(s) differ from now.");
             return savedTable;
         }, packetLog, output, cancellationToken);
     }

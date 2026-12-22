@@ -28,6 +28,7 @@ var screenTestInfoCommand = new ScreenTestInfoCommand(locator);
 var keysShowCommand = new KeysShowCommand(locator, KnownLayouts.Ak820ProAnsi);
 var macrosShowCommand = new MacrosShowCommand(locator, KnownLayouts.Ak820ProAnsi);
 var macrosRewriteCommand = new MacrosRewriteCommand(locator, backupStore);
+var macrosTestCommands = new MacrosTestCommands(locator, backupStore, KnownLayouts.Ak820ProAnsi);
 var keysRewriteCommand = new KeysRewriteCommand(locator, backupStore);
 var keysSetCommand = new KeysSetCommand(locator, backupStore, KnownLayouts.Ak820ProAnsi);
 var keysRestoreCommand = new KeysRestoreCommand(locator, backupStore);
@@ -74,6 +75,18 @@ return arguments switch
         await SyncClockAsync(),
     { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "macros", Positionals: ["add-test"] } when arguments.UsesOnly("--slot", "--dongle", "--debug")
+        && int.TryParse(arguments.Values.GetValueOrDefault("--slot", "1"), out var testSlot) && testSlot is >= 0 and < 100 =>
+        await macrosTestCommands.AddTestMacroAsync(testSlot, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "macros", Positionals: ["restore", var macrosBackupPath] } when arguments.UsesOnly("--dongle", "--debug") =>
+        await macrosTestCommands.RestoreMacrosAsync(macrosBackupPath, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "keys", Positionals: ["bind-macro"] } when arguments.UsesOnly("--key", "--fn", "--macro", "--mode", "--count", "--dongle", "--debug")
+        && arguments.Values.TryGetValue("--key", out var bindKey)
+        && int.TryParse(arguments.Values.GetValueOrDefault("--macro"), out var bindMacro) && bindMacro is >= 0 and < 100
+        && int.TryParse(arguments.Values.GetValueOrDefault("--mode", "0"), out var bindMode) && bindMode is >= 0 and <= 2
+        && int.TryParse(arguments.Values.GetValueOrDefault("--count", "0"), out var bindCount) && bindCount is >= 0 and <= 255 =>
+        await macrosTestCommands.BindMacroAsync(bindKey, arguments.Flags.Contains("--fn") ? Ak820Driver.Protocol.Keys.KeyLayer.Fn : Ak820Driver.Protocol.Keys.KeyLayer.Normal,
+            bindMacro, bindMode, bindCount, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "macros", Positionals: ["rewrite"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await macrosRewriteCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "macros", Positionals: ["show"] } when arguments.UsesOnly("--dongle", "--debug") =>
@@ -85,8 +98,8 @@ return arguments switch
     { CommandName: "keys", Positionals: ["set"] } when arguments.UsesOnly("--key", "--to", "--dongle", "--debug")
         && arguments.Values.TryGetValue("--key", out var keyName) && arguments.Values.TryGetValue("--to", out var targetKeyName) =>
         await keysSetCommand.ExecuteAsync(keyName, targetKeyName, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
-    { CommandName: "keys", Positionals: ["restore", var keysBackupPath] } when arguments.UsesOnly("--dongle", "--debug") =>
-        await keysRestoreCommand.ExecuteAsync(keysBackupPath, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "keys", Positionals: ["restore", var keysBackupPath] } when arguments.UsesOnly("--fn", "--dongle", "--debug") =>
+        await keysRestoreCommand.ExecuteAsync(keysBackupPath, arguments.Flags.Contains("--fn") ? Ak820Driver.Protocol.Keys.KeyLayer.Fn : Ak820Driver.Protocol.Keys.KeyLayer.Normal, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["test-info"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await screenTestInfoCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["home"] } when arguments.UsesOnly("--debug") =>
@@ -341,14 +354,20 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Show the stored macros, their steps and the keys bound to them. Reads only.");
     output.WriteLine("  ak820 macros rewrite [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then write the stored macros back unchanged and compare.");
+    output.WriteLine("  ak820 macros add-test [--slot 1] [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then store a macro that types \"hi\" in a free slot.");
+    output.WriteLine("  ak820 macros restore BACKUP.json [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then write the macros from a backup file.");
+    output.WriteLine("  ak820 keys bind-macro --key NAME [--fn] --macro N [--mode 0|1|2] [--count N] [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then put a macro on a key with a repeat mode.");
     output.WriteLine("  ak820 keys show [--dongle] [--debug]");
     output.WriteLine("                                    Show what every key does, with and without Fn. Reads only.");
     output.WriteLine("  ak820 keys rewrite [--fn] [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then write the key table (or with --fn the Fn layer) back unchanged and compare.");
     output.WriteLine("  ak820 keys set --key NAME --to NAME [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then make one key send another key, e.g. --key Caps --to Esc.");
-    output.WriteLine("  ak820 keys restore BACKUP.json [--dongle] [--debug]");
-    output.WriteLine("                                    Back up, then write the key table from a backup file.");
+    output.WriteLine("  ak820 keys restore BACKUP.json [--fn] [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then write the key table (or with --fn the Fn layer) from a backup file.");
     output.WriteLine("  ak820 screen test-info [--dongle] [--debug]");
     output.WriteLine("                                    Send the driver's screen system info once: CPU 42% 55°, GPU 17% 48°, 21° outside.");
     output.WriteLine("  ak820 screen home [--debug]");
