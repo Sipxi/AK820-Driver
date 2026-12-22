@@ -403,3 +403,16 @@ Conclusions:
   Caps Lock again.
 - Conclusion: remapping works by changing one slot and writing the whole table; restoring from a
   backup works the same way.
+
+## SET_FN_KEY (0x26): Fn layer written back unchanged
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 keys rewrite --fn --dongle --debug` (allowlist: backup queries + SET_FN_KEY), full backup
+  first (`backup-20261222-145943-FEFA.json`)
+- Sent: the 512-byte Fn table just read, unchanged (factory reset on Fn+Space included, as it was), in
+  10 frames `AA 26 …`.
+- Received: `55 26` echoing every frame, about 40 ms each (SET_KEY answers in 3–4 ms; the Fn layer is
+  probably written to flash per frame). The table read back was byte for byte the same.
+- Keyboard did: Fn+Del showed the GIF, Fn+↑/↓ changed the brightness, Fn+PgUp put a 3840×1080 screenshot
+  on the clipboard (PrtSc), plain keys unchanged (checked by the user and the clipboard).
+- Conclusion: SET_FN_KEY works over the dongle, whole table at once.
