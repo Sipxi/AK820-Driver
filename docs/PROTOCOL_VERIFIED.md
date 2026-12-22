@@ -374,3 +374,19 @@ Conclusions:
 - Slots outside the layout: a numpad on the Fn layer (slots 29–31, 45–47, 61–63, 77–79, 93–95, 109–110),
   slot 15 Fn → function 46 "knob mode", slot 96 Fn → Calculator.
 - Not yet confirmed on the keyboard: that the decoded functions do what their names say.
+
+## SET_KEY (0x22): key table written back unchanged
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 keys rewrite --dongle --debug` (allowlist: backup queries + SET_KEY), full backup first
+  (`backup-20261222-145027-FEFA.json`)
+- Sent: the 512-byte table just read, unchanged, in 10 frames `AA 22 38 00 00 00 00 00` …
+  `AA 22 08 F8 01 00 01 00`.
+- Received: `55 22` echoing every frame in 3–4 ms (the last one in 40 ms); the table read back afterwards
+  was byte for byte the same.
+- Keyboard did: nothing visible; letters, digits, Esc, arrows, modifiers, `,`, right Alt and the Fn
+  combinations worked as before (checked by the user).
+- The table ends in `AA 55` (slot 127 = `00 00 AA 55`). The same tail comes back over the cable and in the
+  custom LED table after zeros were written there: a firmware marker at the end of a stored block, like
+  bytes 14–15 of the LED effect. Writing it back is harmless.
+- Conclusion: SET_KEY works over the dongle, whole table at once, as the driver does it.
