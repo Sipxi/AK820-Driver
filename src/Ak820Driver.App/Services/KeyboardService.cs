@@ -18,11 +18,20 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     private static readonly TimeSpan SearchInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan AsleepRetryInterval = TimeSpan.FromSeconds(10);
 
+    /// <summary>Right after connecting the keyboard sometimes reports 0 % battery; ask again soon after.</summary>
+    private static readonly TimeSpan FirstInfoRefresh = TimeSpan.FromSeconds(5);
+
+    /// <summary>The battery drains and charges while the app runs; device info is read again this often.</summary>
+    private static readonly TimeSpan InfoRefreshInterval = TimeSpan.FromMinutes(1);
+
+    private static readonly ResponsePolicy InfoRefreshPolicy = ResponsePolicy.Default with { MaxRetries = 0 };
+
     private readonly ControlCollectionLocator locator;
     private readonly ConnectionChoice choice;
     private readonly IHidTransportOpener opener = new GuardedHidTransportOpener(NullPacketLog.Instance);
     private readonly CancellationTokenSource stop = new();
     private LiveStreamConnection? connection;
+    private DateTimeOffset nextInfoRefresh;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnected))]
@@ -32,6 +41,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     private string statusText = "Looking for the keyboard…";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BatteryText))]
     private DeviceInfo? deviceInfo;
 
     public KeyboardService(ControlCollectionLocator locator)
@@ -48,6 +58,14 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     public event Action? Disconnected;
 
     public bool IsConnected => State == KeyboardConnectionState.Connected;
+
+    /// <summary>Battery level for display. A running keyboard is never at 0 %, so 0 means it was not reported.</summary>
+    public string BatteryText => DeviceInfo switch
+    {
+        null => string.Empty,
+        { BatteryLevel: 0 } => "Not reported yet",
+        var info => $"{info.BatteryLevel}%",
+    };
 
     /// <summary>The open stream connection, or null.</summary>
     public LiveStreamConnection? Connection => connection;
@@ -66,7 +84,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     {
         while (!cancellationToken.IsCancellationRequested)
         {
-            var wait = connection is null ? await TryConnectAsync(cancellationToken) : CheckStillAttached();
+            var wait = connection is null ? await TryConnectAsync(cancellationToken) : await CheckConnectionAsync(cancellationToken);
             try
             {
                 await Task.Delay(wait, cancellationToken);
@@ -121,14 +139,44 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
         return AsleepRetryInterval;
     }
 
-    private TimeSpan CheckStillAttached()
+    private async Task<TimeSpan> CheckConnectionAsync(CancellationToken cancellationToken)
     {
-        if (connection is { Target: var target } && !choice.ShouldKeep(target))
+        if (connection is not { } current)
+        {
+            return SearchInterval;
+        }
+
+        if (!choice.ShouldKeep(current.Target))
         {
             Dispatcher.UIThread.Post(DropConnection);
         }
+        else if (DateTimeOffset.UtcNow >= nextInfoRefresh)
+        {
+            nextInfoRefresh = DateTimeOffset.UtcNow + InfoRefreshInterval;
+            await RefreshInfoAsync(current, cancellationToken);
+        }
 
         return SearchInterval;
+    }
+
+    /// <summary>Reads device info again for the battery level. A missed answer is not a lost connection; the streams decide that.</summary>
+    private async Task RefreshInfoAsync(LiveStreamConnection current, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var info = (await new KeyboardQueries(current.Client).GetDeviceInfoAsync(InfoRefreshPolicy, cancellationToken)).Info;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (connection == current)
+                {
+                    DeviceInfo = info;
+                }
+            });
+        }
+        catch (Exception exception) when (exception is DeviceTimeoutException or IOException or ObjectDisposedException or InvalidDataException)
+        {
+            AppLog.Write($"Device info refresh failed: {exception.Message}");
+        }
     }
 
     private static string Describe(ConnectionTarget target) => target == ConnectionTarget.Wired ? "cable" : "2.4G";
@@ -136,6 +184,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     private void OnOpened(LiveStreamConnection opened)
     {
         connection = opened;
+        nextInfoRefresh = DateTimeOffset.UtcNow + FirstInfoRefresh;
         AppLog.Write($"Keyboard connected over {Describe(opened.Target)}, firmware {opened.Info.FirmwareVersion}, battery {opened.Info.BatteryLevel}%");
         DeviceInfo = opened.Info;
         State = KeyboardConnectionState.Connected;

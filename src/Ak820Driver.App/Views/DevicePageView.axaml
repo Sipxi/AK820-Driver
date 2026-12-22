@@ -20,7 +20,7 @@
           <TextBlock Grid.Row="0" Classes="Muted" Text="Firmware" />
           <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Keyboard.DeviceInfo.FirmwareVersion}" />
           <TextBlock Grid.Row="1" Classes="Muted" Text="Battery" />
-          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Keyboard.DeviceInfo.BatteryLevel, StringFormat='{}{0}%'}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Keyboard.BatteryText}" />
           <TextBlock Grid.Row="2" Classes="Muted" Text="Layout" />
           <TextBlock Grid.Row="2" Grid.Column="1" Text="ANSI, 81 lit keys" />
         </Grid>
