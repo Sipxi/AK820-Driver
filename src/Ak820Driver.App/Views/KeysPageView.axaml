@@ -77,6 +77,27 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
+              <StackPanel Spacing="8" IsVisible="{Binding IsMacroCategory}">
+                <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                           Text="Only macros saved on the keyboard are listed. Make them on the Macros page." />
+                <ListBox Classes="PalettePicker" AutoScrollToSelectedItem="False"
+                         ItemsSource="{Binding RepeatOptions}" SelectedItem="{Binding SelectedRepeat}">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MacroRepeatOption">
+                      <TextBlock Text="{Binding Title}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding TakesCount}">
+                  <TextBlock Text="Times" VerticalAlignment="Center" />
+                  <NumericUpDown Value="{Binding MacroCount}" Minimum="1" Maximum="255" FormatString="0" Width="120" />
+                </StackPanel>
+              </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding TakesModifiers}">
                 <TextBlock Classes="Muted" Text="Hold with it:" VerticalAlignment="Center" />
                 <CheckBox Content="Ctrl" IsChecked="{Binding WithCtrl}" />

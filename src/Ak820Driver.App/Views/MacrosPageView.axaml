@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ak820Driver.App.ViewModels"
+             x:Class="Ak820Driver.App.Views.MacrosPageView"
+             x:DataType="vm:MacrosPageViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+        <TextBlock Classes="Muted" TextWrapping="Wrap"
+                   Text="Record key sequences the keyboard plays by itself. Put them on a key on the Keys page." />
+      </StackPanel>
+
+      <Border Classes="Card">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Classes="Muted" Text="{Binding SpaceText}" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Ellipse Classes="StatusDot" Classes.Connected="{Binding Keyboard.IsConnected}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Macros.StatusText}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="520" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="280,20,*" IsVisible="{Binding IsReady}">
+        <Border Grid.Column="0" Classes="Card">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="New" Command="{Binding NewCommand}" IsEnabled="{Binding IsIdle}" />
+              <TextBlock Classes="SectionTitle" Text="Macros" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Classes="Muted" Text="No macros yet." IsVisible="{Binding !MacroItems.Count}" />
+            <ListBox Classes="EffectPicker" ItemsSource="{Binding MacroItems}" SelectedItem="{Binding SelectedMacro}"
+                     IsEnabled="{Binding IsIdle}" AutoScrollToSelectedItem="False">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:MacroItem">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                    <TextBlock Classes="Muted" FontSize="12" Text="{Binding Summary}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2" Spacing="18">
+          <Border Classes="Card" IsVisible="{Binding HasSelection}">
+            <StackPanel Spacing="12">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsIdle}" />
+                <TextBox Text="{Binding SelectedName}" Watermark="Name" Margin="0,0,10,0" IsEnabled="{Binding IsIdle}" />
+              </DockPanel>
+              <TextBlock Text="{Binding DeleteWarning}" IsVisible="{Binding HasDeleteWarning}" TextWrapping="Wrap"
+                         Foreground="{DynamicResource AccentBrush}" />
+
+              <Border Name="RecordingBox" Focusable="True" CornerRadius="10" Padding="14" MinHeight="64"
+                      Background="{DynamicResource KeyboardPlateBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                      BorderThickness="1.5" IsVisible="{Binding IsRecording}">
+                <StackPanel Spacing="4">
+                  <TextBlock FontWeight="Medium" TextWrapping="Wrap"
+                             Text="Recording: type the sequence now. Pauses are kept as they happen." />
+                  <TextBlock Classes="Muted" Text="{Binding RecordedStepCount, StringFormat='{}{0} step(s) so far'}" />
+                </StackPanel>
+              </Border>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Record" Command="{Binding StartRecordingCommand}" IsVisible="{Binding IsIdle}" />
+                <Button Content="Stop recording" Command="{Binding StopRecordingCommand}" IsVisible="{Binding IsRecording}" />
+              </StackPanel>
+
+              <ListBox ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" MaxHeight="260" IsEnabled="{Binding IsIdle}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MacroStepItem">
+                    <TextBlock Text="{Binding Text}" FontFamily="Consolas,Cascadia Mono,monospace" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <WrapPanel Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,8">
+                  <TextBlock Text="Wait after this step" VerticalAlignment="Center" />
+                  <NumericUpDown Value="{Binding SelectedStepDelay}" Minimum="0" Maximum="65535" Increment="5"
+                                 FormatString="0" Width="130" IsEnabled="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="Muted" Text="ms" VerticalAlignment="Center" />
+                  <Button Content="Remove step" Command="{Binding RemoveStepCommand}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                  <Button Content="Same wait everywhere" Command="{Binding EvenDelaysCommand}" />
+                  <NumericUpDown Value="{Binding EvenDelay}" Minimum="0" Maximum="65535" Increment="5" FormatString="0" Width="130" />
+                  <TextBlock Classes="Muted" Text="ms" VerticalAlignment="Center" />
+                </StackPanel>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="Card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="SectionTitle" Text="Changes" />
+              <TextBlock Classes="Muted" Text="No changes yet." IsVisible="{Binding !HasChanges}" />
+              <ItemsControl ItemsSource="{Binding ChangeLines}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border IsVisible="{Binding IsConfirming}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5"
+                      CornerRadius="10" Padding="14">
+                <StackPanel Spacing="10">
+                  <TextBlock TextWrapping="Wrap" FontWeight="Medium"
+                             Text="Write all macros to the keyboard? Every macro is rewritten at once; a full backup is taken before the first write of this session." />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Content="Write to keyboard" Command="{Binding ConfirmSaveCommand}" />
+                    <Button Content="Cancel" Command="{Binding CancelSaveCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !IsConfirming}">
+                <Button Content="Save…" Command="{Binding AskToSaveCommand}" IsEnabled="{Binding CanSave}" />
+                <Button Content="Discard" Command="{Binding DiscardCommand}" IsEnabled="{Binding HasChanges}" />
+              </StackPanel>
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                         Text="Macros without steps are not stored. Names stay in this app; the keyboard keeps only the steps." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

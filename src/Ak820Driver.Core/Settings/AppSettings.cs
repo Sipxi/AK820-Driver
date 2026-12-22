@@ -18,6 +18,9 @@ public sealed record AppSettings(string Theme, bool StartWithWindows, bool Start
 
     /// <summary>Screen page settings.</summary>
     public ScreenSettings Screen { get; init; } = ScreenSettings.Default;
+
+    /// <summary>Macro names.</summary>
+    public MacroSettings Macros { get; init; } = MacroSettings.Default;
 }
 
 /// <summary>Music mode settings.</summary>

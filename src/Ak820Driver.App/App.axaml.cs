@@ -64,8 +64,11 @@ public sealed class App : Application
             var wiredScreen = CreateWiredScreen();
             var nowPlaying = new NowPlayingController(wiredScreen, keyboard, new MediaSessionReader(), TimeProvider.System, settings.Screen);
             var screenPage = new ScreenPageViewModel(new WiredScreenWatcher(wiredScreen, keyboard), nowPlaying, settings.Screen);
-            var keysPage = new KeysPageViewModel(new KeysController(keyboard, sessionBackup), keyboard, layout);
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, keysPage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
+            var keys = new KeysController(keyboard, sessionBackup);
+            var macros = new MacrosController(keyboard, sessionBackup, settings.Macros);
+            var keysPage = new KeysPageViewModel(keys, macros, keyboard, layout);
+            var macrosPage = new MacrosPageViewModel(macros, keys, keyboard, layout);
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, keysPage, macrosPage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };

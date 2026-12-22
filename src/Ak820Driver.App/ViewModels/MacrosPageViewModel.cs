@@ -1,0 +1,362 @@
+using System.Diagnostics;
+using Ak820Driver.App.Services;
+using Ak820Driver.Core.Layouts;
+using Ak820Driver.Protocol.Keys;
+using Ak820Driver.Protocol.Macros;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Ak820Driver.App.ViewModels;
+
+/// <summary>A macro in the list.</summary>
+/// <param name="Id">Slot.</param>
+/// <param name="Title">Name.</param>
+/// <param name="Summary">Steps, keys bound to it, unsaved state.</param>
+public sealed record MacroItem(int Id, string Title, string Summary);
+
+/// <summary>A step in the editor.</summary>
+/// <param name="Position">Index in the macro.</param>
+/// <param name="Text">What it does and how long it waits.</param>
+public sealed record MacroStepItem(int Position, string Text);
+
+public sealed partial class MacrosPageViewModel : PageViewModel
+{
+    private const int DefaultEvenDelay = 20;
+
+    private readonly Stopwatch recordingClock = new();
+    private MacroRecorder? recorder;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand), nameof(StartRecordingCommand), nameof(EvenDelaysCommand), nameof(RemoveStepCommand))]
+    private MacroItem? selectedMacro;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveStepCommand))]
+    private MacroStepItem? selectedStep;
+
+    [ObservableProperty]
+    private IReadOnlyList<MacroItem> macroItems = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<MacroStepItem> steps = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<string> changeLines = [];
+
+    [ObservableProperty]
+    private string selectedName = string.Empty;
+
+    [ObservableProperty]
+    private decimal evenDelay = DefaultEvenDelay;
+
+    [ObservableProperty]
+    private decimal? selectedStepDelay;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    private bool isRecording;
+
+    [ObservableProperty]
+    private int recordedStepCount;
+
+    [ObservableProperty]
+    private bool isConfirming;
+
+    [ObservableProperty]
+    private string deleteWarning = string.Empty;
+
+    public MacrosPageViewModel(MacrosController macros, KeysController keys, KeyboardService keyboard, KeyboardLayout layout)
+        : base("Macros", "⏺")
+    {
+        Macros = macros;
+        Keys = keys;
+        Keyboard = keyboard;
+        Layout = layout;
+        macros.Changed += Refresh;
+        macros.PropertyChanged += (_, eventArgs) =>
+        {
+            if (eventArgs.PropertyName is nameof(MacrosController.Draft) or nameof(MacrosController.IsBusy))
+            {
+                Refresh();
+            }
+        };
+        keys.DraftChanged += Refresh;
+        Refresh();
+    }
+
+    public MacrosController Macros { get; }
+
+    public KeysController Keys { get; }
+
+    public KeyboardService Keyboard { get; }
+
+    public KeyboardLayout Layout { get; }
+
+    public bool IsReady => Macros.Draft is not null;
+
+    public bool HasSelection => SelectedMacro is not null;
+
+    public bool HasChanges => Macros.Draft?.HasChanges == true;
+
+    public bool IsIdle => !IsRecording;
+
+    public bool HasDeleteWarning => DeleteWarning.Length > 0;
+
+    public string SpaceText => Macros.Draft is { } draft
+        ? $"{draft.BytesUsed} of {draft.BytesAvailable} bytes used" + (draft.Fits ? string.Empty : ": too much, remove steps before saving")
+        : string.Empty;
+
+    public bool CanSave => Macros.Draft is { HasChanges: true, Fits: true } && !IsRecording;
+
+    /// <summary>Called by the view for every key that goes down while recording.</summary>
+    public void RecordPress(byte hidUsage)
+    {
+        recorder?.Press(hidUsage, recordingClock.Elapsed);
+        RecordedStepCount = recorder?.StepCount ?? 0;
+    }
+
+    /// <summary>Called by the view for every key that goes up while recording.</summary>
+    public void RecordRelease(byte hidUsage)
+    {
+        recorder?.Release(hidUsage, recordingClock.Elapsed);
+        RecordedStepCount = recorder?.StepCount ?? 0;
+    }
+
+    /// <summary>
+    /// The list is rebuilt after every edit, so the same macro comes back as a new item; the name box and the
+    /// delete warning are reset only when a different macro is chosen, or typing a space would be undone.
+    /// </summary>
+    partial void OnSelectedMacroChanged(MacroItem? oldValue, MacroItem? newValue)
+    {
+        if (oldValue?.Id != newValue?.Id)
+        {
+            DeleteWarning = string.Empty;
+            OnPropertyChanged(nameof(HasDeleteWarning));
+            SelectedName = newValue is null ? string.Empty : Macros.NameOf(newValue.Id);
+        }
+
+        RefreshSteps();
+    }
+
+    partial void OnSelectedNameChanged(string value)
+    {
+        if (SelectedMacro is { } macro && value.Trim() != Macros.NameOf(macro.Id))
+        {
+            Macros.Rename(macro.Id, value);
+        }
+    }
+
+    partial void OnSelectedStepChanged(MacroStepItem? value) =>
+        SelectedStepDelay = value is not null && CurrentSteps() is { } current ? current[value.Position].DelayMilliseconds : null;
+
+    partial void OnSelectedStepDelayChanged(decimal? value)
+    {
+        if (value is not { } delay || SelectedStep is not { } step || CurrentSteps() is not { } current || current[step.Position].DelayMilliseconds == (int)delay)
+        {
+            return;
+        }
+
+        var edited = current.ToArray();
+        edited[step.Position] = edited[step.Position] with { DelayMilliseconds = (int)Math.Clamp(delay, 0, ushort.MaxValue) };
+        SetSteps(edited, keepStep: step.Position);
+    }
+
+    [RelayCommand]
+    private void New()
+    {
+        if (Macros.Draft is not { } draft || draft.FreeId() is null)
+        {
+            return;
+        }
+
+        var id = draft.Add();
+        Macros.NotifyEdited();
+        SelectedMacro = MacroItems.FirstOrDefault(item => item.Id == id);
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void Delete()
+    {
+        if (SelectedMacro is not { } macro || Macros.Draft is not { } draft)
+        {
+            return;
+        }
+
+        var boundTo = BoundKeys(macro.Id);
+        if (boundTo.Count > 0 && DeleteWarning.Length == 0)
+        {
+            DeleteWarning = $"{Macros.NameOf(macro.Id)} runs on {string.Join(", ", boundTo)}. After deleting it that key does nothing until you change it on the Keys page. Press Delete again to delete anyway.";
+            OnPropertyChanged(nameof(HasDeleteWarning));
+            return;
+        }
+
+        draft.Remove(macro.Id);
+        SelectedMacro = null;
+        Macros.NotifyEdited();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void StartRecording()
+    {
+        recorder = new MacroRecorder();
+        RecordedStepCount = 0;
+        recordingClock.Restart();
+        IsRecording = true;
+        OnPropertyChanged(nameof(CanSave));
+    }
+
+    [RelayCommand]
+    private void StopRecording()
+    {
+        if (recorder is not null && SelectedMacro is not null)
+        {
+            SetSteps(recorder.Finish(), keepStep: null);
+        }
+
+        recorder = null;
+        recordingClock.Stop();
+        IsRecording = false;
+        OnPropertyChanged(nameof(CanSave));
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void EvenDelays()
+    {
+        if (CurrentSteps() is not { Count: > 0 } current)
+        {
+            return;
+        }
+
+        var delay = (int)Math.Clamp(EvenDelay, 0, ushort.MaxValue);
+        SetSteps(current.Select((step, position) => step with { DelayMilliseconds = position == current.Count - 1 ? 0 : delay }).ToArray(), keepStep: null);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveStep))]
+    private void RemoveStep()
+    {
+        if (SelectedStep is not { } step || CurrentSteps() is not { } current)
+        {
+            return;
+        }
+
+        SetSteps(current.Where((_, position) => position != step.Position).ToArray(), keepStep: null);
+    }
+
+    private bool CanRemoveStep() => SelectedMacro is not null && SelectedStep is not null;
+
+    [RelayCommand]
+    private void AskToSave() => IsConfirming = CanSave;
+
+    [RelayCommand]
+    private void CancelSave() => IsConfirming = false;
+
+    [RelayCommand]
+    private async Task ConfirmSaveAsync()
+    {
+        IsConfirming = false;
+        await Macros.SaveAsync();
+    }
+
+    [RelayCommand]
+    private void Discard()
+    {
+        Macros.Draft?.Discard();
+        Macros.NotifyEdited();
+    }
+
+    private IReadOnlyList<MacroAction>? CurrentSteps() => SelectedMacro is { } macro ? Macros.Draft?.Steps(macro.Id) : null;
+
+    private void SetSteps(IReadOnlyList<MacroAction> newSteps, int? keepStep)
+    {
+        if (SelectedMacro is not { } macro || Macros.Draft is not { } draft)
+        {
+            return;
+        }
+
+        draft.SetSteps(macro.Id, newSteps);
+        Macros.NotifyEdited();
+        if (keepStep is { } position && position < Steps.Count)
+        {
+            SelectedStep = Steps[position];
+        }
+    }
+
+    /// <summary>Keys that run a macro, as the keyboard holds them now.</summary>
+    private List<string> BoundKeys(int macroId)
+    {
+        var bound = new List<string>();
+        if (Keys.Draft is not { } keyDraft)
+        {
+            return bound;
+        }
+
+        foreach (var layer in new[] { KeyLayer.Normal, KeyLayer.Fn })
+        {
+            foreach (var key in Layout.Keys)
+            {
+                var action = keyDraft.Stored(layer, key.LedIndex);
+                if (action.Page == KeyActionPage.Macro && action.Param1 == macroId)
+                {
+                    bound.Add(layer == KeyLayer.Fn ? $"Fn+{key.Name}" : key.Name);
+                }
+            }
+        }
+
+        return bound;
+    }
+
+    private void Refresh()
+    {
+        OnPropertyChanged(nameof(IsReady));
+        OnPropertyChanged(nameof(HasChanges));
+        OnPropertyChanged(nameof(SpaceText));
+        OnPropertyChanged(nameof(CanSave));
+        var selectedId = SelectedMacro?.Id;
+        MacroItems = Macros.Draft?.Macros.Select(Describe).ToArray() ?? [];
+        var stillThere = MacroItems.FirstOrDefault(item => item.Id == selectedId);
+        if (stillThere != SelectedMacro)
+        {
+            SelectedMacro = stillThere;
+        }
+
+        RefreshSteps();
+        ChangeLines = Macros.Draft is { } draft ? draft.ChangedIds.Select(id => DescribeChange(draft, id)).ToArray() : [];
+        if (!CanSave)
+        {
+            IsConfirming = false;
+        }
+    }
+
+    private void RefreshSteps()
+    {
+        var position = SelectedStep?.Position;
+        Steps = CurrentSteps()?.Select((step, index) => new MacroStepItem(index, DescribeStep(step))).ToArray() ?? [];
+        SelectedStep = position is { } kept && kept < Steps.Count ? Steps[kept] : null;
+    }
+
+    private MacroItem Describe(Macro macro)
+    {
+        var bound = BoundKeys(macro.Id);
+        var summary = $"{macro.Actions.Count} step(s)" + (bound.Count > 0 ? $" · on {string.Join(", ", bound)}" : string.Empty);
+        if (Macros.Draft is { } draft && draft.ChangedIds.Contains(macro.Id))
+        {
+            summary += " · not saved";
+        }
+
+        return new MacroItem(macro.Id, Macros.NameOf(macro.Id), summary);
+    }
+
+    private string DescribeChange(MacroDraft draft, int id) =>
+        draft.Steps(id) is not { } current ? $"{Macros.NameOf(id)}: delete"
+        : !draft.IsStored(id) ? $"{Macros.NameOf(id)}: new, {current.Count} step(s)"
+        : $"{Macros.NameOf(id)}: {current.Count} step(s)";
+
+    private string DescribeStep(MacroAction step)
+    {
+        var name = step.Kind == MacroActionKind.Keyboard
+            ? Layout.Keys.FirstOrDefault(key => key.HidUsage == step.Code)?.Name ?? HidUsageNames.Find(step.Code) ?? $"HID 0x{step.Code:X2}"
+            : $"{step.Kind} 0x{step.Code:X2}";
+        return $"{(step.IsPress ? "↓" : "↑")} {name}   {step.DelayMilliseconds} ms";
+    }
+}

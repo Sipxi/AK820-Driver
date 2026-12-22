@@ -25,6 +25,7 @@ public sealed class SettingsStoreTests : IDisposable
             Music = MusicSettings.Default with { Enabled = true, Effect = "ripple", Sensitivity = 1.75, FramesPerSecond = 60, Palette = "lofi", Background = 0.4 },
             Hotkeys = new HotkeySettings(Enabled: false, ToggleMusic: "Ctrl+Win+F9"),
             Live = new LiveSettings(Enabled: true, Mode: "timer", FocusMinutes: 50),
+            Macros = new MacroSettings(new Dictionary<int, string> { [0] = "Q W E", [5] = "Подпись" }),
         };
 
         store.Save(settings);

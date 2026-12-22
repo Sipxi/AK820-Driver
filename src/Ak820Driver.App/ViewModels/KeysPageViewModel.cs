@@ -12,7 +12,21 @@ namespace Ak820Driver.App.ViewModels;
 /// <param name="Title">Name on the page.</param>
 /// <param name="Choices">The actions.</param>
 /// <param name="TakesModifiers">True when Ctrl, Shift, Alt and Win can be added.</param>
-public sealed record ActionCategory(string Title, IReadOnlyList<KeyActionChoice> Choices, bool TakesModifiers = false);
+/// <param name="IsMacro">True for the macro category, whose choices come from the stored macros.</param>
+public sealed record ActionCategory(string Title, IReadOnlyList<KeyActionChoice> Choices, bool TakesModifiers = false, bool IsMacro = false);
+
+/// <summary>A macro repeat mode as the page lists it.</summary>
+/// <param name="Repeat">The mode.</param>
+/// <param name="Title">Its name on the page.</param>
+public sealed record MacroRepeatOption(MacroRepeat Repeat, string Title)
+{
+    public static IReadOnlyList<MacroRepeatOption> All { get; } =
+    [
+        new(MacroRepeat.Once, "Once"),
+        new(MacroRepeat.Times, "Several times"),
+        new(MacroRepeat.Toggle, "Until pressed again"),
+    ];
+}
 
 public sealed partial class KeysPageViewModel : PageViewModel
 {
@@ -40,8 +54,15 @@ public sealed partial class KeysPageViewModel : PageViewModel
     private IReadOnlyList<RgbColor>? previewFrame;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Choices), nameof(TakesModifiers))]
+    [NotifyPropertyChangedFor(nameof(Choices), nameof(TakesModifiers), nameof(IsMacroCategory))]
     private ActionCategory selectedCategory;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TakesCount))]
+    private MacroRepeatOption selectedRepeat = MacroRepeatOption.All[0];
+
+    [ObservableProperty]
+    private decimal macroCount = 3;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AssignCommand))]
@@ -68,10 +89,11 @@ public sealed partial class KeysPageViewModel : PageViewModel
     [ObservableProperty]
     private IReadOnlyList<string> changeLines = [];
 
-    public KeysPageViewModel(KeysController keys, KeyboardService keyboard, KeyboardLayout layout)
+    public KeysPageViewModel(KeysController keys, MacrosController macros, KeyboardService keyboard, KeyboardLayout layout)
         : base("Keys", "⇧")
     {
         Keys = keys;
+        Macros = macros;
         Keyboard = keyboard;
         Layout = layout;
         Categories =
@@ -80,7 +102,13 @@ public sealed partial class KeysPageViewModel : PageViewModel
             new ActionCategory("Media", KeyActionCatalog.Media),
             new ActionCategory("Mouse", KeyActionCatalog.Mouse),
             new ActionCategory("Keyboard function", KeyActionCatalog.Functions),
+            new ActionCategory("Macro", [], IsMacro: true),
         ];
+        macros.Changed += () =>
+        {
+            OnPropertyChanged(nameof(Choices));
+            Refresh();
+        };
         selectedCategory = Categories[0];
         keys.DraftChanged += Refresh;
         keys.PropertyChanged += (_, eventArgs) =>
@@ -95,13 +123,24 @@ public sealed partial class KeysPageViewModel : PageViewModel
 
     public KeysController Keys { get; }
 
+    public MacrosController Macros { get; }
+
+    public IReadOnlyList<MacroRepeatOption> RepeatOptions => MacroRepeatOption.All;
+
+    public bool IsMacroCategory => SelectedCategory.IsMacro;
+
+    public bool TakesCount => SelectedRepeat.Repeat == MacroRepeat.Times;
+
     public KeyboardService Keyboard { get; }
 
     public KeyboardLayout Layout { get; }
 
     public IReadOnlyList<ActionCategory> Categories { get; }
 
-    public IReadOnlyList<KeyActionChoice> Choices => SelectedCategory.Choices;
+    /// <summary>The actions of the chosen category; for macros, the ones stored on the keyboard (save new macros first).</summary>
+    public IReadOnlyList<KeyActionChoice> Choices => SelectedCategory.IsMacro
+        ? Macros.Draft?.StoredMacros.Select(macro => new KeyActionChoice(Macros.NameOf(macro.Id), KeyActionCatalog.Macro(macro.Id, MacroRepeat.Once))).ToArray() ?? []
+        : SelectedCategory.Choices;
 
     public bool TakesModifiers => SelectedCategory.TakesModifiers;
 
@@ -161,7 +200,7 @@ public sealed partial class KeysPageViewModel : PageViewModel
             return;
         }
 
-        draft.Set(Layer, key.LedIndex, WithModifiers(choice.Action));
+        draft.Set(Layer, key.LedIndex, WithOptions(choice.Action));
         Keys.NotifyDraftEdited();
     }
 
@@ -225,8 +264,13 @@ public sealed partial class KeysPageViewModel : PageViewModel
 
     private static string KeyTitle(LayoutKey key) => string.IsNullOrWhiteSpace(key.Label) ? key.Name : key.Label;
 
-    private KeyAction WithModifiers(KeyAction action)
+    private KeyAction WithOptions(KeyAction action)
     {
+        if (IsMacroCategory)
+        {
+            return KeyActionCatalog.Macro(action.Param1, SelectedRepeat.Repeat, (int)MacroCount);
+        }
+
         if (!TakesModifiers)
         {
             return action;
@@ -237,7 +281,7 @@ public sealed partial class KeysPageViewModel : PageViewModel
     }
 
     private string Describe(KeyAction action) =>
-        KeyActionNames.Describe(action, usage => Layout.Keys.FirstOrDefault(key => key.HidUsage == usage) is { } key ? KeyTitle(key) : HidUsageNames.Find(usage));
+        KeyActionNames.Describe(action, usage => Layout.Keys.FirstOrDefault(key => key.HidUsage == usage) is { } key ? KeyTitle(key) : HidUsageNames.Find(usage), Macros.NameOf);
 
     private void Refresh()
     {

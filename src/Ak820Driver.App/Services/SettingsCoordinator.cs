@@ -37,6 +37,7 @@ public sealed class SettingsCoordinator
         mainWindow.SettingsPage.Hotkeys.SettingsChanged += ScheduleSave;
         mainWindow.ScreenPage.NowPlaying.PropertyChanged += OnNowPlayingChanged;
         mainWindow.ScreenPage.PropertyChanged += OnScreenPageChanged;
+        mainWindow.MacrosPage.Macros.PropertyChanged += OnMacrosChanged;
     }
 
     /// <summary>Puts stored music settings into the controller. Music is switched on last.</summary>
@@ -95,6 +96,14 @@ public sealed class SettingsCoordinator
         }
     }
 
+    private void OnMacrosChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(MacrosController.Settings))
+        {
+            ScheduleSave();
+        }
+    }
+
     private void OnScreenPageChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
         if (eventArgs.PropertyName is nameof(ScreenPageViewModel.LastPicturePath))
@@ -136,6 +145,7 @@ public sealed class SettingsCoordinator
             mainWindow.ScreenPage.NowPlaying.IntervalSeconds,
             mainWindow.ScreenPage.LastPicturePath,
             mainWindow.ScreenPage.LastPictureFit.ToString()),
+        Macros = mainWindow.MacrosPage.Macros.Settings,
     };
 
     private static LiveSettings CaptureLive(LivePageViewModel page) => new(
