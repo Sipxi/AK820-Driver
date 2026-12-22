@@ -352,3 +352,24 @@ color (different LED mapping). Not a solution, but confirms per-key protocols di
   on 0xFF60 (64-byte reports). workMode 2, battery 100 over 2.4G. **VERIFIED**.
 - §6 SET_LED_EFFECT: GET_LED_EFFECT reads brightness 6 / speed 6, so the wire range on this board is
   1–6 like the UI config. Read-back check bytes are 0. **[OBS]**
+
+---
+
+## 11. USB live stream `0x32`, details from the driver (2026-12-22) **[JS]**
+
+Read from `ZCe` / `tj` / `nj` in the bundle (docs/driver-excerpts/README.md, lines 133510–133664 and 134599–134690):
+- Payload: one `[value, r, g, b]` per lit key in keyList order, `value` being the key's `value` in the
+  config. For the ANSI board this is exactly our layout's `ledIndex` (checked: same 81 values in the same
+  order, wired 0x880D and dongle product 70 share the keyList). 81 keys = 324 bytes.
+- Report length 64 on 0xFF68, so 56-byte chunks: 6 per frame. Each chunk is its own transfer:
+  `AA 32 len addrLo addrHi level 00 00` + data, zero padded; the last one is `AA 32 len addrLo addrHi level 01 00`
+  (otherHeader `[level, 0]` on the others keeps byte 6 at 0; `[level]` on the last lets the
+  last-packet flag through). Same framing as our 0x3C frames.
+- The driver **waits for an answer with opcode 0x32 after every chunk**: 50 ms timeout (2000 ms when
+  frameVersion is 1; ours is 0), 3 retries. After the retries it forgets the device, so the firmware
+  must answer 0x32 on USB; unlike 0x3C on the dongle, which never answers.
+- The music page calls it every 50 ms (20 FPS), latest frame wins. Nothing is sent before streaming
+  (no mode switch), and nothing after.
+- RAM or flash: not stated anywhere. Hints for RAM: streamed at 20 FPS by the vendor, named GET_LED_DATA,
+  same scheme as 0x3C, which is verified RAM-only. **Verify like 0x3C**: hold a color for a few
+  seconds, stop, the stored effect must come back, and stay after a replug.
