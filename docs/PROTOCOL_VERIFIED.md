@@ -416,3 +416,14 @@ Conclusions:
 - Keyboard did: Fn+Del showed the GIF, Fn+↑/↓ changed the brightness, Fn+PgUp put a 3840×1080 screenshot
   on the clipboard (PrtSc), plain keys unchanged (checked by the user and the clipboard).
 - Conclusion: SET_FN_KEY works over the dongle, whole table at once.
+
+## SET_KEY: page 0 means the factory action
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 keys set --key Caps --to default --dongle --debug`, then `ak820 keys restore` from
+  `backup-20261222-150740-FEFA.json`
+- Sent: the whole table with slot 48 changed from `02 00 39 00` to `00 00 00 00`; then the backup.
+- Keyboard did: Caps Lock still worked as Caps Lock (capitals and indicator) with page 0; restored
+  afterwards, verified by reading back.
+- Conclusion: page 0 hands the key back to the firmware's own mapping, like `,` and right Alt already
+  are. A "reset key" in the app can write page 0.
