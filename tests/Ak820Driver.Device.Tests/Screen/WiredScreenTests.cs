@@ -69,12 +69,12 @@ public sealed class WiredScreenTests
         var simulatedScreen = new SimulatedScreen(ScreenReportLength);
         var opener = CreateOpener(DeviceInfoPayload(maxFrames: 132, byteOrder: 0), simulatedScreen);
         var screen = CreateScreen(new FixedCollectionEnumerator(WiredKeyboard), opener);
-        var sent = await screen.UploadAsync([BlackFrame()], null, CancellationToken.None);
+        var sent = await screen.UploadAsync([BlackFrame()], KnownInfo, null, CancellationToken.None);
 
         Assert.Equal(9, sent);
         Assert.Equal(9, simulatedScreen.WrittenReports.Count);
         Assert.All(simulatedScreen.WrittenReports, report => Assert.Equal((byte)Opcode.SetTftUserAnimation, report[1]));
-        Assert.Equal((ScreenPage, OpcodeAllowlists.ScreenUpload), opener.Opened[^1]);
+        Assert.Equal([(ScreenPage, OpcodeAllowlists.ScreenUpload)], opener.Opened);
     }
 
     [Fact]
@@ -83,10 +83,12 @@ public sealed class WiredScreenTests
         var simulatedScreen = new SimulatedScreen(ScreenReportLength);
         var screen = CreateScreen(new FixedCollectionEnumerator(WiredKeyboard), CreateOpener(DeviceInfoPayload(maxFrames: 2, byteOrder: 0), simulatedScreen));
 
-        await Assert.ThrowsAsync<ArgumentException>(() => screen.UploadAsync([BlackFrame(), BlackFrame(), BlackFrame()], null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => screen.UploadAsync([BlackFrame(), BlackFrame(), BlackFrame()], KnownInfo with { MaxFrames = 2 }, null, CancellationToken.None));
 
         Assert.Empty(simulatedScreen.WrittenReports);
     }
+
+    private static WiredScreenInfo KnownInfo => new("1.20", 132, ScreenByteOrder.LowByteFirst);
 
     private static WiredScreen CreateScreen(IHidCollectionEnumerator enumerator, IHidTransportOpener opener) =>
         new(new ControlCollectionLocator(enumerator), new ScreenCollectionLocator(enumerator), opener);

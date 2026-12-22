@@ -165,7 +165,7 @@ public sealed partial class ScreenPageViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(CanUpload))]
     private async Task UploadAsync()
     {
-        if (Image is not { } upload)
+        if (Image is not { } upload || Watcher.Info is not { } screenInfo)
         {
             return;
         }
@@ -176,7 +176,7 @@ public sealed partial class ScreenPageViewModel : PageViewModel
         var progress = new Progress<double>(share => UploadPercent = share * 100);
         try
         {
-            var reports = await Watcher.Screen.UploadAsync(upload.Frames, progress, CancellationToken.None);
+            var reports = await Watcher.Screen.UploadAsync(upload.Frames, screenInfo, progress, CancellationToken.None);
             UploadPercent = 100;
             UploadStatus = "Done. If the screen still shows the clock, press Fn + the knob and pick the picture: it is the first entry.";
             AppLog.Write($"Screen upload of {FileName}: {upload.Frames.Count} frames, {reports} reports");
@@ -192,11 +192,11 @@ public sealed partial class ScreenPageViewModel : PageViewModel
         }
     }
 
-    private bool CanUpload() => Image is not null && Watcher.IsCableConnected && !IsLoading && !IsUploading;
+    private bool CanUpload() => Image is not null && Watcher.IsCableConnected && Watcher.Info is not null && !IsLoading && !IsUploading;
 
     private void OnWatcherChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
-        if (eventArgs.PropertyName == nameof(WiredScreenWatcher.IsCableConnected))
+        if (eventArgs.PropertyName is nameof(WiredScreenWatcher.IsCableConnected) or nameof(WiredScreenWatcher.Info))
         {
             UploadCommand.NotifyCanExecuteChanged();
         }

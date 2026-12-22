@@ -129,7 +129,7 @@ public sealed partial class LiveController : ObservableObject, IDisposable
             return;
         }
 
-        var started = new LiveEffectSession(Layout, run.Effect, new Dongle24GFrameSink(connection.Client), SelectedMode.FramesPerSecond)
+        var started = new LiveEffectSession(Layout, run.Effect, connection.CreateFrameSink(Layout, TimeProvider.System), SelectedMode.FramesPerSecond)
         {
             Brightness = Brightness,
             Palette = Palette,

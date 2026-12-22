@@ -60,7 +60,7 @@ public sealed class App : Application
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
             var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
             var devicePage = new DevicePageViewModel(keyboard, new ScreenClockController(keyboard, TimeProvider.System));
-            var screenPage = new ScreenPageViewModel(new WiredScreenWatcher(CreateWiredScreen()));
+            var screenPage = new ScreenPageViewModel(new WiredScreenWatcher(CreateWiredScreen(), keyboard));
             var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 

@@ -1,4 +1,5 @@
 using Ak820Driver.Device.Commands;
+using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Screen;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,8 +7,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace Ak820Driver.App.Services.Screen;
 
 /// <summary>
-/// Watches for the keyboard on the cable while the Screen page is open, and reads what its screen can
-/// show once it appears. Runs on the UI thread; the checks themselves run in the background.
+/// Watches for the keyboard on the cable while the Screen page is open, and learns what its screen can
+/// show once it appears: from the app's own cable connection when there is one, otherwise by asking the
+/// keyboard. Runs on the UI thread; the checks themselves run in the background.
 /// </summary>
 public sealed partial class WiredScreenWatcher : ObservableObject
 {
@@ -16,6 +18,7 @@ public sealed partial class WiredScreenWatcher : ObservableObject
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
 
     private readonly DispatcherTimer timer;
+    private readonly KeyboardService keyboard;
     private bool isChecking;
 
     [ObservableProperty]
@@ -27,9 +30,10 @@ public sealed partial class WiredScreenWatcher : ObservableObject
     [ObservableProperty]
     private string statusText = NoCableText;
 
-    public WiredScreenWatcher(WiredScreen screen)
+    public WiredScreenWatcher(WiredScreen screen, KeyboardService keyboard)
     {
         Screen = screen;
+        this.keyboard = keyboard;
         timer = new DispatcherTimer(CheckInterval, DispatcherPriority.Background, async (_, _) => await CheckAsync());
     }
 
@@ -76,7 +80,9 @@ public sealed partial class WiredScreenWatcher : ObservableObject
     {
         try
         {
-            var screenInfo = await Screen.ReadInfoAsync(CancellationToken.None);
+            var screenInfo = keyboard.Connection is { Target: ConnectionTarget.Wired } cableConnection
+                ? WiredScreenInfo.FromDeviceInfo(cableConnection.Info)
+                : await Screen.ReadInfoAsync(CancellationToken.None);
             Info = screenInfo;
             StatusText = $"Connected by cable · firmware {screenInfo.FirmwareVersion} · up to {screenInfo.MaxFrames} frames";
             AppLog.Write($"Screen over cable: firmware {screenInfo.FirmwareVersion}, {screenInfo.MaxFrames} frames, {screenInfo.ByteOrder}");

@@ -178,7 +178,7 @@ public sealed partial class MusicController : ObservableObject, IDisposable
 
     private void StartSession(LiveStreamConnection connection, RgbColor[] restingFrame)
     {
-        session = new MusicSession(layout, new Dongle24GFrameSink(connection.Client), restingFrame, SelectedEffect, FramesPerSecond)
+        session = new MusicSession(layout, connection.CreateFrameSink(layout, TimeProvider.System), restingFrame, SelectedEffect, FramesPerSecond)
         {
             Tuning = Tuning,
             Brightness = Brightness,

@@ -63,7 +63,7 @@
                 <TextBlock Text="{Binding Watcher.StatusText}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="420" />
               </StackPanel>
               <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
-                         Text="Uploading replaces the picture stored on the keyboard. The old one can't be read back, so keep its file if you want it again. While the cable is in, live lighting and music pause: for now the app streams over the 2.4G dongle only." />
+                         Text="Uploading replaces the picture stored on the keyboard. The old one can't be read back, so keep its file if you want it again." />
               <DockPanel>
                 <Button DockPanel.Dock="Left" Content="Upload to keyboard" Command="{Binding UploadCommand}" Margin="0,0,12,0" />
                 <TextBlock Classes="Muted" FontSize="12" Text="{Binding UploadEstimate}" VerticalAlignment="Center" />

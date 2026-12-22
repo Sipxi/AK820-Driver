@@ -69,6 +69,15 @@ public static class OpcodeAllowlists
     };
 
     /// <summary>
+    /// The desktop app over the USB cable: the same as <see cref="DesktopApp"/>, with the cable's live
+    /// stream <see cref="Opcode.GetLedData"/> in place of the 2.4G one.
+    /// </summary>
+    public static IReadOnlySet<Opcode> DesktopAppWired { get; } = new HashSet<Opcode>(BackupQueries)
+    {
+        Opcode.SetLedEffect, Opcode.SetCustomLedData, Opcode.GetLedData, Opcode.SetTemporaryCommandData,
+    };
+
+    /// <summary>
     /// Phase 1: plain queries only. Deliberately excludes <see cref="Opcode.GetLedData"/> (it streams
     /// colors) and the <c>GetAllLightsRgb*</c> family (their request carries LED data; side effects unknown).
     /// </summary>

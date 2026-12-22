@@ -1,6 +1,7 @@
 using Ak820Driver.Core.Lighting;
 using Ak820Driver.Device.Backup;
 using Ak820Driver.Device.Commands;
+using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Streaming;
 using Ak820Driver.Protocol.Commands;
 using Avalonia.Threading;
@@ -313,7 +314,7 @@ public sealed partial class LightingController : ObservableObject
 
     private async Task<KeyboardBackup> TakeBackupAsync(LiveStreamConnection connection)
     {
-        var source = new BackupSource("Dongle", connection.ControlCollection.VendorId, connection.ControlCollection.ProductId);
+        var source = new BackupSource(connection.Target == ConnectionTarget.Wired ? "Wired" : "Dongle", connection.ControlCollection.VendorId, connection.ControlCollection.ProductId);
         var backup = await new KeyboardBackupReader(new KeyboardQueries(connection.Client), ResponsePolicy.Default)
             .ReadAsync(source, CancellationToken.None);
         await Task.Run(() => backupStore.Save(backup));

@@ -38,28 +38,28 @@ public sealed class WiredScreen(ControlCollectionLocator controlLocator, ScreenC
         }
     }
 
-    /// <summary>Reads the screen info, checks the frames against it and uploads them.</summary>
-    /// <param name="frames">The frames, at most the keyboard's limit.</param>
+    /// <summary>Checks the frames against the screen info and uploads them over the screen collection only.</summary>
+    /// <param name="frames">The frames, at most <see cref="WiredScreenInfo.MaxFrames"/>.</param>
+    /// <param name="info">Screen info read over the cable, by <see cref="ReadInfoAsync(CancellationToken)"/> or from an open cable connection.</param>
     /// <param name="progress">Receives the share of reports sent, 0 to 1.</param>
     /// <param name="cancellationToken">Cancels between reports; the screen is then left incomplete.</param>
     /// <returns>How many reports were sent.</returns>
     /// <exception cref="CableNotConnectedException">No cable.</exception>
     /// <exception cref="ArgumentException">More frames than the keyboard takes.</exception>
     /// <exception cref="DeviceTimeoutException">The keyboard stopped answering; the upload is incomplete.</exception>
-    public async Task<int> UploadAsync(IReadOnlyList<ScreenFrame> frames, IProgress<double>? progress, CancellationToken cancellationToken)
+    public async Task<int> UploadAsync(IReadOnlyList<ScreenFrame> frames, WiredScreenInfo info, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(frames);
+        ArgumentNullException.ThrowIfNull(info);
+        if (frames.Count > info.MaxFrames)
+        {
+            throw new ArgumentException($"The keyboard takes at most {info.MaxFrames} frames, got {frames.Count}.", nameof(frames));
+        }
+
         await oneAtATime.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var collections = RequireCollections();
-            var info = await ReadInfoAsync(collections.Control, cancellationToken).ConfigureAwait(false);
-            if (frames.Count > info.MaxFrames)
-            {
-                throw new ArgumentException($"The keyboard takes at most {info.MaxFrames} frames, got {frames.Count}.", nameof(frames));
-            }
-
-            using var screenTransport = opener.Open(collections.Screen, OpcodeAllowlists.ScreenUpload);
+            using var screenTransport = opener.Open(RequireCollections().Screen, OpcodeAllowlists.ScreenUpload);
             var uploader = new ScreenUploader(new CommandClient(screenTransport));
             return await uploader.UploadAsync(frames, info.ByteOrder, screenTransport.OutputReportLength, progress, cancellationToken).ConfigureAwait(false);
         }

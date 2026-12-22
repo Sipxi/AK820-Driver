@@ -28,7 +28,7 @@ internal sealed class ScreenTestUploadCommand(ControlCollectionLocator controlLo
             }
 
             var progress = new Progress<double>(share => output.Write($"\rUploading… {share:P0}   "));
-            var sent = await screen.UploadAsync(frames, progress, cancellationToken);
+            var sent = await screen.UploadAsync(frames, info, progress, cancellationToken);
             output.WriteLine();
             output.WriteLine($"Sent {sent} reports, each answered.");
             return 0;

@@ -2,16 +2,16 @@ using Ak820Driver.Device.Commands;
 using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Logging;
 using Ak820Driver.Device.Streaming;
+using Ak820Driver.Device.Transport;
 using Ak820Driver.Protocol.Commands;
-using Ak820Driver.Protocol.Safety;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Ak820Driver.App.Services;
 
 /// <summary>
-/// Keeps a connection to the keyboard in the background: finds the dongle, opens the live stream,
-/// notices when it disappears and reconnects. Properties change on the UI thread.
+/// Keeps a connection to the keyboard in the background: prefers the cable, falls back to the dongle,
+/// switches when the cable is plugged in or pulled, and reconnects. Properties change on the UI thread.
 /// </summary>
 public sealed partial class KeyboardService : ObservableObject, IDisposable
 {
@@ -19,6 +19,8 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     private static readonly TimeSpan AsleepRetryInterval = TimeSpan.FromSeconds(10);
 
     private readonly ControlCollectionLocator locator;
+    private readonly ConnectionChoice choice;
+    private readonly IHidTransportOpener opener = new GuardedHidTransportOpener(NullPacketLog.Instance);
     private readonly CancellationTokenSource stop = new();
     private LiveStreamConnection? connection;
 
@@ -35,6 +37,7 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
     public KeyboardService(ControlCollectionLocator locator)
     {
         this.locator = locator;
+        choice = new ConnectionChoice(locator);
         _ = Task.Run(() => WatchAsync(stop.Token));
     }
 
@@ -77,37 +80,50 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
 
     private async Task<TimeSpan> TryConnectAsync(CancellationToken cancellationToken)
     {
-        if (locator.Find(ConnectionTarget.Dongle) is null)
+        var attached = choice.AttachedInOrder();
+        if (attached.Count == 0)
         {
-            var wired = locator.Find(ConnectionTarget.Wired) is not null;
-            SetState(
-                wired ? KeyboardConnectionState.WiredOnly : KeyboardConnectionState.Searching,
-                wired ? "Connected by cable. Live lighting needs the 2.4G dongle for now." : "Looking for the keyboard…");
+            SetState(KeyboardConnectionState.Searching, "Looking for the keyboard…");
             return SearchInterval;
         }
 
-        try
+        string? unsupportedReason = null;
+        foreach (var target in attached)
         {
-            var result = await LiveStreamConnection.TryOpenAsync(locator, NullPacketLog.Instance, cancellationToken, OpcodeAllowlists.DesktopApp);
-            if (result.Connection is { } opened)
+            try
             {
-                Dispatcher.UIThread.Post(() => OnOpened(opened));
-                return SearchInterval;
-            }
+                var result = await LiveStreamConnection.TryOpenAsync(target, locator, opener, StreamPermissions.DesktopApp, cancellationToken);
+                if (result.Connection is { } opened)
+                {
+                    Dispatcher.UIThread.Post(() => OnOpened(opened));
+                    return SearchInterval;
+                }
 
-            SetState(KeyboardConnectionState.Unsupported, result.FailureReason ?? "Unsupported keyboard.");
-            return AsleepRetryInterval;
+                unsupportedReason ??= result.FailureReason;
+            }
+            catch (Exception exception) when (exception is DeviceTimeoutException or IOException)
+            {
+                AppLog.Write($"No answer over {Describe(target)}: {exception.Message}");
+            }
         }
-        catch (Exception exception) when (exception is DeviceTimeoutException or IOException)
+
+        if (unsupportedReason is not null)
         {
-            SetState(KeyboardConnectionState.Asleep, "Dongle found, keyboard is asleep. Press any key.");
-            return AsleepRetryInterval;
+            SetState(KeyboardConnectionState.Unsupported, unsupportedReason);
         }
+        else
+        {
+            SetState(KeyboardConnectionState.Asleep, attached[0] == ConnectionTarget.Wired
+                ? "Cable found, but the keyboard did not answer. Trying again…"
+                : "Dongle found, keyboard is asleep. Press any key.");
+        }
+
+        return AsleepRetryInterval;
     }
 
     private TimeSpan CheckStillAttached()
     {
-        if (locator.Find(ConnectionTarget.Dongle) is null)
+        if (connection is { Target: var target } && !choice.ShouldKeep(target))
         {
             Dispatcher.UIThread.Post(DropConnection);
         }
@@ -115,13 +131,17 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
         return SearchInterval;
     }
 
+    private static string Describe(ConnectionTarget target) => target == ConnectionTarget.Wired ? "cable" : "2.4G";
+
     private void OnOpened(LiveStreamConnection opened)
     {
         connection = opened;
-        AppLog.Write($"Keyboard connected over 2.4G, firmware {opened.Info.FirmwareVersion}, battery {opened.Info.BatteryLevel}%");
+        AppLog.Write($"Keyboard connected over {Describe(opened.Target)}, firmware {opened.Info.FirmwareVersion}, battery {opened.Info.BatteryLevel}%");
         DeviceInfo = opened.Info;
         State = KeyboardConnectionState.Connected;
-        StatusText = $"Connected over 2.4G · firmware {opened.Info.FirmwareVersion}";
+        StatusText = opened.Target == ConnectionTarget.Wired
+            ? $"Connected by cable · firmware {opened.Info.FirmwareVersion}"
+            : $"Connected over 2.4G · firmware {opened.Info.FirmwareVersion}";
         OnPropertyChanged(nameof(Connection));
         Connected?.Invoke(opened);
     }
