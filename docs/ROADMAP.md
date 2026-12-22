@@ -72,7 +72,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [x] Per-key custom lighting editor (click keys, paint colors, save to board). Lighting page in the app.
 - [ ] Side light / light box if the board has them.
 - [ ] TFT screen: built-in presets, upload image/GIF (≤ frame limit from device info; still image and animation verified over the cable via the CLI;
-      Screen page in the app built, waiting for the hardware check), clock sync (done: on connect and by button, over 2.4G),
+      Screen page in the app verified with a GIF on 2026-12-22), clock sync (done: on connect and by button, over 2.4G),
       screen page switch.
 - [ ] **Full USB cable support in the app**: everything the dongle does (live stream over `0x32`, lighting,
       clock) also over the cable, so plugging it in no longer pauses the app.

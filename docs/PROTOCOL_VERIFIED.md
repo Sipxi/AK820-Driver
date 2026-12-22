@@ -289,3 +289,12 @@ Conclusions:
 - Keyboard did: nothing visible; the uploaded test animation stayed on screen, the clock did not come back.
 - Conclusion: page 0 is not "go back to the clock" on this board, or the command needs something else.
   Other page numbers are unknown and were not tried.
+
+## SET_TFT_USER_ANIMATION (0x50): GIF upload from the desktop app
+- Date: 2026-12-22
+- Connection: USB cable, firmware 1.20; the app read device info on 0xFF68 (132 frames, byte order 0)
+- Tool: AK820 Pro Driver, Screen page, a 37-frame pixel-art GIF, Crop
+- Sent: 297 reports on 0xFF67 (256-byte header + 37 frames), every one answered with `55 41`.
+- Keyboard did: showed and played the GIF.
+- Conclusion: the app's upload path (Imaging → WiredScreen → ScreenUploader) works end to end.
+  Still not measured: how long the last frame stays before the loop restarts.
