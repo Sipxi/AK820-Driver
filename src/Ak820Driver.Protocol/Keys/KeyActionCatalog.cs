@@ -15,6 +15,7 @@ public static class KeyActionCatalog
 {
     private const byte MouseButton = 1;
     private const byte MouseWheel = 3;
+    private const int MacroSlotCount = 100;
 
     /// <summary>Media and application keys.</summary>
     public static IReadOnlyList<KeyActionChoice> Media { get; } =
@@ -71,8 +72,22 @@ public static class KeyActionCatalog
         KeyActionPage.Keyboard => action.Param3 == 0,
         KeyActionPage.ConsumerKey or KeyActionPage.Mouse => Media.Concat(Mouse).Any(choice => choice.Action == action),
         KeyActionPage.Function => Functions.Any(choice => choice.Action == action),
+        KeyActionPage.Macro => action.Param1 < MacroSlotCount && Enum.IsDefined((MacroRepeat)action.Param2) && (action.Param2 == (byte)MacroRepeat.Times || action.Param3 == 0),
         _ => false,
     };
+
+    /// <summary>A key that runs a macro.</summary>
+    /// <param name="macroId">Macro slot 0–99.</param>
+    /// <param name="repeat">How the macro repeats.</param>
+    /// <param name="count">How many times, for <see cref="MacroRepeat.Times"/>; 1–255.</param>
+    /// <returns>The action.</returns>
+    public static KeyAction Macro(int macroId, MacroRepeat repeat, int count = 0)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(macroId);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(macroId, MacroSlotCount);
+        var times = repeat == MacroRepeat.Times ? Math.Clamp(count, 1, byte.MaxValue) : 0;
+        return new KeyAction((byte)KeyActionPage.Macro, (byte)macroId, (byte)repeat, (byte)times);
+    }
 
     private static KeyActionChoice Consumer(string title, int usage) =>
         new(title, new KeyAction((byte)KeyActionPage.ConsumerKey, (byte)usage, (byte)(usage >> 8), 0));

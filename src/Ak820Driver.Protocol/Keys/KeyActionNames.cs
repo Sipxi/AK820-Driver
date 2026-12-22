@@ -152,8 +152,16 @@ public static class KeyActionNames
     /// <param name="action">The slot.</param>
     /// <param name="hidUsageName">Name of a HID keyboard usage, or null when unknown.</param>
     /// <returns>A short description, such as "Esc", "L-Ctrl+C", "Volume up" or "Function 75: Open driver".</returns>
-    public static string Describe(KeyAction action, Func<int, string?> hidUsageName)
+    public static string Describe(KeyAction action, Func<int, string?> hidUsageName) => Describe(action, hidUsageName, id => $"Macro {id}");
+
+    /// <summary>Describes an action, naming macros with the given names.</summary>
+    /// <param name="action">The slot.</param>
+    /// <param name="hidUsageName">Name of a HID keyboard usage, or null when unknown.</param>
+    /// <param name="macroName">Name of a macro by id.</param>
+    /// <returns>A short description.</returns>
+    public static string Describe(KeyAction action, Func<int, string?> hidUsageName, Func<int, string> macroName)
     {
+        ArgumentNullException.ThrowIfNull(macroName);
         ArgumentNullException.ThrowIfNull(hidUsageName);
         if (action.PageType >= KeyAction.FunctionV2Flag)
         {
@@ -167,7 +175,13 @@ public static class KeyActionNames
             KeyActionPage.ConsumerKey => ConsumerNames.TryGetValue(action.ConsumerUsage, out var media) ? media : $"Media 0x{action.ConsumerUsage:X3}",
             KeyActionPage.Mouse => MouseNames.TryGetValue((action.Param1, action.Param2), out var mouse) ? mouse : $"Mouse {Hex(action)}",
             KeyActionPage.Function => DescribeFunction(action.FunctionNumber),
-            KeyActionPage.Macro => $"Macro {action.Param1}",
+            KeyActionPage.Macro => macroName(action.Param1) + (MacroRepeat)action.Param2 switch
+            {
+                MacroRepeat.Once => string.Empty,
+                MacroRepeat.Times => $" ×{action.Param3}",
+                MacroRepeat.Toggle => ", toggle",
+                _ => $" (mode {action.Param2})",
+            },
             { } page => $"{page} {Hex(action)}",
             null => $"Unknown {Hex(action)}",
         };

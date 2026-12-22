@@ -72,6 +72,24 @@ public sealed class KeyMapDraftTests
     }
 
     [Fact]
+    public void Macros_can_be_put_on_keys_in_the_three_verified_modes()
+    {
+        var draft = NewDraft();
+
+        draft.Set(KeyLayer.Fn, CapsSlot, KeyActionCatalog.Macro(1, MacroRepeat.Times, 3));
+        draft.Set(KeyLayer.Fn, DelSlot, KeyActionCatalog.Macro(2, MacroRepeat.Toggle));
+
+        Assert.Equal(new KeyAction(0x06, 1, 1, 3), draft.Current(KeyLayer.Fn, CapsSlot));
+        Assert.Equal(new KeyAction(0x06, 2, 2, 0), draft.Current(KeyLayer.Fn, DelSlot));
+    }
+
+    [Fact]
+    public void Unknown_macro_modes_are_refused()
+    {
+        Assert.Throws<ArgumentException>(() => NewDraft().Set(KeyLayer.Fn, CapsSlot, new KeyAction(0x06, 1, 3, 0)));
+    }
+
+    [Fact]
     public void Discard_drops_every_change()
     {
         var draft = NewDraft();

@@ -46,7 +46,9 @@ public sealed class KeyActionTests
     [InlineData(0x01, 0x03, 0xFF, 0x00, "Wheel down")]
     [InlineData(0x0D, 0x00, 0x00, 0x4B, "Function 75: Open driver")]
     [InlineData(0x0D, 0x00, 0x00, 0x01, "Function 1: Factory reset")]
-    [InlineData(0x06, 0x03, 0x01, 0x00, "Macro 3")]
+    [InlineData(0x06, 0x03, 0x00, 0x00, "Macro 3")]
+    [InlineData(0x06, 0x03, 0x01, 0x05, "Macro 3 ×5")]
+    [InlineData(0x06, 0x03, 0x02, 0x00, "Macro 3, toggle")]
     [InlineData(0x81, 0x02, 0x00, 0x05, "Function (new format) 81 02 00 05")]
     [InlineData(0x30, 0x00, 0x00, 0x00, "Unknown 30 00 00 00")]
     public void Actions_are_described_by_name(byte page, byte param1, byte param2, byte param3, string expected)
