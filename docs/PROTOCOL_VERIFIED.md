@@ -451,3 +451,14 @@ Conclusions:
 - Space: device info does not report the macro space (byte 1 = 0), so the driver assumes 512 bytes for
   blocks; this macro takes 28.
 - Encoding the decoded macro again gives the same bytes (unit test).
+
+## SET_MACRO (0x25): macros written back unchanged
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 macros rewrite --dongle --debug` (allowlist: backup queries + SET_MACRO), full backup first
+  (`backup-20261222-153258-FEFA.json`)
+- Sent: the 400-byte index in 8 frames `AA 25 38 00 00 00 00 00` … `AA 25 08 88 01 00 00 00` (no
+  last-packet flag), then the block in one frame `AA 25 1C 90 01 00 01 00` + `0C 00 00 00 55 00 14 B0 …`.
+- Received: every frame echoed; index frames in 3–4 ms, the block frame in about 300 ms (the storage is
+  probably committed to flash then). The macros read back encode to exactly the same bytes.
+- Conclusion: SET_MACRO works over the dongle the way the driver writes it.
