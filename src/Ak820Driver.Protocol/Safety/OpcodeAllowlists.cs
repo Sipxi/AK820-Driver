@@ -49,6 +49,17 @@ public static class OpcodeAllowlists
     };
 
     /// <summary>
+    /// Live frames over the USB cable: device info, the stored effect and the per-key stream
+    /// <see cref="Opcode.GetLedData"/>. Nothing that writes settings.
+    /// </summary>
+    public static IReadOnlySet<Opcode> WiredLiveFrameStream { get; } = new HashSet<Opcode>
+    {
+        Opcode.GetDeviceInfo,
+        Opcode.GetLedEffect,
+        Opcode.GetLedData,
+    };
+
+    /// <summary>
     /// The desktop app: everything needed to back up, change the stored LED effect and per-key colors,
     /// stream live frames and set the screen clock. Key, macro and Fn-layer writes are not part of it.
     /// </summary>

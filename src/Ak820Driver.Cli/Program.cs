@@ -19,6 +19,7 @@ var infoCommand = new ShowDeviceInfoCommand(locator, new DeviceInfoFormatter());
 var backupCommand = new BackupCommand(locator, backupStore);
 var applyEffectCommand = new ApplyLedEffectCommand(locator, backupStore);
 var testFrameCommand = new SendTestFrameCommand(locator);
+var wiredTestFrameCommand = new SendWiredTestFrameCommand(locator);
 var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
 var syncClockCommand = new SyncClockCommand(locator);
@@ -70,7 +71,7 @@ return arguments switch
         await screenHomeCommand.ExecuteAsync(CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["test-animation"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync(ScreenTestAnimation.Create(TimeSpan.FromMilliseconds(500)), CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
-    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--debug") =>
+    { CommandName: "frame", Positionals: [] } when arguments.UsesOnly("--color", "--no-wait", "--hold", "--dongle", "--cable", "--debug") =>
         await SendTestFrameAsync(),
     { CommandName: "chase", Positionals: [] } when arguments.UsesOnly("--step-ms", "--keys", "--dongle", "--debug") =>
         await ChaseAsync(),
@@ -219,9 +220,16 @@ async Task<int> ChaseAsync()
 
 async Task<int> SendTestFrameAsync()
 {
-    if (!arguments.Flags.Contains("--dongle"))
+    var overCable = arguments.Flags.Contains("--cable");
+    if (overCable == arguments.Flags.Contains("--dongle"))
     {
-        Console.Out.WriteLine("Only the 2.4G stream is implemented: pass --dongle.");
+        Console.Out.WriteLine("Pass either --dongle (2.4G stream) or --cable (USB stream).");
+        return 2;
+    }
+
+    if (overCable && arguments.Flags.Contains("--no-wait"))
+    {
+        Console.Out.WriteLine("--no-wait is for the dongle only: over the cable every chunk waits for its answer.");
         return 2;
     }
 
@@ -241,6 +249,11 @@ async Task<int> SendTestFrameAsync()
         }
 
         hold = TimeSpan.FromSeconds(holdSeconds);
+    }
+
+    if (overCable)
+    {
+        return await wiredTestFrameCommand.ExecuteAsync(color, hold, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
     }
 
     return await testFrameCommand.ExecuteAsync(color, waitForEachChunk: !arguments.Flags.Contains("--no-wait"), hold, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token);
@@ -311,6 +324,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    --no-wait sends all chunks first, then lists the answers.");
     output.WriteLine("  ak820 frame --color RRGGBB --dongle --hold SECONDS [--debug]");
     output.WriteLine("                                    Repeat the frame every 50 ms for 1-10 seconds.");
+    output.WriteLine("  ak820 frame --color RRGGBB --cable [--hold SECONDS] [--debug]");
+    output.WriteLine("                                    The same over the USB cable (0x32); every chunk waits for its answer.");
     output.WriteLine("  ak820 chase --dongle [--keys Esc,F1,...] [--step-ms 300] [--debug]");
     output.WriteLine("                                    Light one key at a time, in layout order or the given order.");
     output.WriteLine("  ak820 sweep --dongle [--fps 30] [--seconds 5] [--debug]");
