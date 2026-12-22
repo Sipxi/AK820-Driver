@@ -20,13 +20,12 @@ public sealed partial class LightingController : ObservableObject
 
     private readonly KeyboardService keyboard;
     private readonly MusicController music;
-    private readonly BackupStore backupStore;
+    private readonly SessionBackup sessionBackup;
     private readonly DispatcherTimer writeTimer;
     private readonly DispatcherTimer customColorsTimer;
     private LedEffect? storedEffect;
     private RgbColor[] customColors = new RgbColor[CustomLedDataCodec.SlotCount];
     private RgbColor[] storedCustomColors = new RgbColor[CustomLedDataCodec.SlotCount];
-    private KeyboardBackup? sessionBackup;
     private bool isLoading;
     private bool strokeErases;
 
@@ -54,14 +53,16 @@ public sealed partial class LightingController : ObservableObject
     [ObservableProperty]
     private string statusText = string.Empty;
 
-    [ObservableProperty]
-    private bool canRestore;
 
-    public LightingController(KeyboardService keyboard, MusicController music, BackupStore backupStore)
+    /// <summary>True once this session has a backup to go back to.</summary>
+    public bool CanRestore => sessionBackup.Exists;
+
+    public LightingController(KeyboardService keyboard, MusicController music, SessionBackup sessionBackup)
     {
         this.keyboard = keyboard;
         this.music = music;
-        this.backupStore = backupStore;
+        this.sessionBackup = sessionBackup;
+        sessionBackup.PropertyChanged += (_, _) => OnPropertyChanged(nameof(CanRestore));
         writeTimer = new DispatcherTimer(WriteDelay, DispatcherPriority.Background, async (_, _) => await WritePendingAsync());
         writeTimer.Stop();
         customColorsTimer = new DispatcherTimer(WriteDelay, DispatcherPriority.Background, async (_, _) => await WriteCustomColorsAsync());
@@ -134,18 +135,16 @@ public sealed partial class LightingController : ObservableObject
     /// <summary>Writes the effect from the backup taken before this session's first change.</summary>
     public async Task RestoreAsync()
     {
-        if (sessionBackup is null || keyboard.Connection is not { } connection)
+        if (!sessionBackup.Exists || keyboard.Connection is not { } connection)
         {
             return;
         }
 
         writeTimer.Stop();
         customColorsTimer.Stop();
-        var customRegion = sessionBackup.Regions.First(candidate => candidate.Name == KeyboardMemoryRegions.CustomLedData.Name);
-        customColors = CustomLedDataCodec.Decode(Convert.FromHexString(customRegion.DataHex));
+        customColors = CustomLedDataCodec.Decode(sessionBackup.Region(KeyboardMemoryRegions.CustomLedData.Name));
         await WriteCustomColorsAsync();
-        var effectRegion = sessionBackup.Regions.First(candidate => candidate.Name == KeyboardMemoryRegions.LedEffect.Name);
-        await WriteAsync(connection, LedEffectCodec.Decode(Convert.FromHexString(effectRegion.DataHex)), "Restored the lighting from before this session.");
+        await WriteAsync(connection, LedEffectCodec.Decode(sessionBackup.Region(KeyboardMemoryRegions.LedEffect.Name)), "Restored the lighting from before this session.");
         ShowEffect(storedEffect!);
         CustomColorsChanged?.Invoke();
     }
@@ -281,14 +280,12 @@ public sealed partial class LightingController : ObservableObject
 
     private async Task EnsureSessionBackupAsync(LiveStreamConnection connection)
     {
-        if (sessionBackup is not null)
+        if (!sessionBackup.Exists)
         {
-            return;
+            StatusText = "Backing up the keyboard before the first change…";
         }
 
-        StatusText = "Backing up the keyboard before the first change…";
-        sessionBackup = await TakeBackupAsync(connection);
-        CanRestore = true;
+        await sessionBackup.EnsureAsync(connection);
     }
 
     private async Task WriteAsync(LiveStreamConnection connection, LedEffect effect, string successText)
@@ -310,14 +307,5 @@ public sealed partial class LightingController : ObservableObject
             StatusText = $"Could not save: {exception.Message}";
             keyboard.ReportConnectionLost();
         }
-    }
-
-    private async Task<KeyboardBackup> TakeBackupAsync(LiveStreamConnection connection)
-    {
-        var source = new BackupSource(connection.Target == ConnectionTarget.Wired ? "Wired" : "Dongle", connection.ControlCollection.VendorId, connection.ControlCollection.ProductId);
-        var backup = await new KeyboardBackupReader(new KeyboardQueries(connection.Client), ResponsePolicy.Default)
-            .ReadAsync(source, CancellationToken.None);
-        await Task.Run(() => backupStore.Save(backup));
-        return backup;
     }
 }

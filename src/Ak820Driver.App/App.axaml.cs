@@ -58,12 +58,14 @@ public sealed class App : Application
             var livePage = new LivePageViewModel(live, pomodoro, keyboard);
             hotkeys = new HotkeyController(music, settings.Hotkeys);
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
-            var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
+            var sessionBackup = new SessionBackup(new BackupStore(AppDataPaths.BackupDirectory));
+            var lighting = new LightingController(keyboard, music, sessionBackup);
             var devicePage = new DevicePageViewModel(keyboard, new ScreenClockController(keyboard, TimeProvider.System));
             var wiredScreen = CreateWiredScreen();
             var nowPlaying = new NowPlayingController(wiredScreen, keyboard, new MediaSessionReader(), TimeProvider.System, settings.Screen);
             var screenPage = new ScreenPageViewModel(new WiredScreenWatcher(wiredScreen, keyboard), nowPlaying, settings.Screen);
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
+            var keysPage = new KeysPageViewModel(new KeysController(keyboard, sessionBackup), keyboard, layout);
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, keysPage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };

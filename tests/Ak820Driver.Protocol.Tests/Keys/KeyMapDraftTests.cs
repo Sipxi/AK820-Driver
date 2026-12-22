@@ -108,6 +108,40 @@ public sealed class KeyMapDraftTests
     }
 
     [Fact]
+    public void Resetting_a_key_on_the_key_table_writes_the_default_page()
+    {
+        var draft = NewDraft();
+
+        draft.ResetSlot(KeyLayer.Normal, CapsSlot);
+
+        Assert.Equal(default, draft.Current(KeyLayer.Normal, CapsSlot));
+    }
+
+    [Fact]
+    public void Resetting_a_key_on_the_fn_layer_brings_back_its_factory_action_even_outside_the_catalog()
+    {
+        var bluetooth1 = new KeyAction(0x0D, 0, 0, 2);
+        var factory = KeyAction.WithSlot(new byte[KeyAction.TableLength], CapsSlot, bluetooth1);
+        var draft = new KeyMapDraft(KeyTable(), new byte[KeyAction.TableLength], factory);
+
+        draft.ResetSlot(KeyLayer.Fn, CapsSlot);
+
+        Assert.Equal(bluetooth1, draft.Current(KeyLayer.Fn, CapsSlot));
+    }
+
+    [Fact]
+    public void Resetting_fn_space_never_brings_back_factory_reset()
+    {
+        var factory = KeyAction.WithSlot(new byte[KeyAction.TableLength], SpaceSlot, FactoryReset);
+        var fnLayer = KeyAction.WithSlot(new byte[KeyAction.TableLength], SpaceSlot, VolumeUp);
+        var draft = new KeyMapDraft(KeyTable(), fnLayer, factory);
+
+        draft.ResetSlot(KeyLayer.Fn, SpaceSlot);
+
+        Assert.Equal(VolumeUp, draft.Current(KeyLayer.Fn, SpaceSlot));
+    }
+
+    [Fact]
     public void Loading_a_backup_that_adds_factory_reset_is_refused()
     {
         var draft = NewDraft();

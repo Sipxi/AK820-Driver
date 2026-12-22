@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ak820Driver.App.ViewModels"
+             xmlns:controls="using:Ak820Driver.App.Controls"
+             xmlns:keys="using:Ak820Driver.Protocol.Keys"
+             x:Class="Ak820Driver.App.Views.KeysPageView"
+             x:DataType="vm:KeysPageViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+        <TextBlock Classes="Muted" TextWrapping="Wrap"
+                   Text="Change what keys do, alone or with Fn. Nothing reaches the keyboard until you save and confirm." />
+      </StackPanel>
+
+      <Border Classes="Card">
+        <StackPanel Spacing="14">
+          <DockPanel>
+            <ToggleSwitch DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding IsFnLayer}"
+                          OnContent="With Fn held" OffContent="Pressed alone" IsEnabled="{Binding IsReady}" />
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Ellipse Classes="StatusDot" Classes.Connected="{Binding Keyboard.IsConnected}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Keys.StatusText}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="520" />
+            </StackPanel>
+          </DockPanel>
+          <controls:KeyboardPreview Layout="{Binding Layout}" Frame="{Binding PreviewFrame}" MaxWidth="760"
+                                    KeyBrush="{DynamicResource KeycapBrush}" PlateBrush="{DynamicResource KeyboardPlateBrush}" LabelBrush="{DynamicResource KeycapLabelBrush}"
+                                    KeyPaintCommand="{Binding SelectKeyCommand}" Cursor="Hand" IsEnabled="{Binding IsReady}" />
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="12" Height="12" CornerRadius="3" Background="#6A8F9E" VerticalAlignment="Center" />
+              <TextBlock Classes="Muted" FontSize="12" Text="changed from factory" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="12" Height="12" CornerRadius="3" Background="#D9976F" VerticalAlignment="Center" />
+              <TextBlock Classes="Muted" FontSize="12" Text="not saved yet" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="12" Height="12" CornerRadius="3" Background="#FFF4E0" VerticalAlignment="Center" />
+              <TextBlock Classes="Muted" FontSize="12" Text="selected" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,20,*" IsVisible="{Binding IsReady}">
+        <Border Grid.Column="0" Classes="Card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="SectionTitle" Text="{Binding LayerTitle}" />
+            <TextBlock Text="{Binding SelectedKeyText}" TextWrapping="Wrap" FontWeight="Medium" />
+            <StackPanel Spacing="12" IsVisible="{Binding HasSelectedKey}">
+              <ListBox Classes="PalettePicker" AutoScrollToSelectedItem="False"
+                       ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ActionCategory">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" MaxHeight="240">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="keys:KeyActionChoice">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding TakesModifiers}">
+                <TextBlock Classes="Muted" Text="Hold with it:" VerticalAlignment="Center" />
+                <CheckBox Content="Ctrl" IsChecked="{Binding WithCtrl}" />
+                <CheckBox Content="Shift" IsChecked="{Binding WithShift}" />
+                <CheckBox Content="Alt" IsChecked="{Binding WithAlt}" />
+                <CheckBox Content="Win" IsChecked="{Binding WithWin}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Content="Set" Command="{Binding AssignCommand}" />
+                <Button Content="Back to factory" Command="{Binding ResetKeyCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="Card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="SectionTitle" Text="Changes" />
+            <TextBlock Classes="Muted" Text="No changes yet." IsVisible="{Binding !HasChanges}" />
+            <ItemsControl ItemsSource="{Binding ChangeLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border IsVisible="{Binding IsConfirming}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5"
+                    CornerRadius="10" Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock TextWrapping="Wrap" FontWeight="Medium"
+                           Text="Write these changes to the keyboard? A full backup is taken before the first write of this session." />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Button Content="Write to keyboard" Command="{Binding ConfirmSaveCommand}" />
+                  <Button Content="Cancel" Command="{Binding CancelSaveCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !IsConfirming}">
+              <Button Content="Save…" Command="{Binding AskToSaveCommand}" IsEnabled="{Binding HasChanges}" />
+              <Button Content="Discard" Command="{Binding DiscardCommand}" IsEnabled="{Binding HasChanges}" />
+            </StackPanel>
+            <WrapPanel Orientation="Horizontal">
+              <Button Content="Factory Fn layer" Command="{Binding UseFactoryFnLayerCommand}" Margin="0,0,10,10" />
+              <Button Content="Undo this session's changes" Command="{Binding UndoSessionCommand}"
+                      IsVisible="{Binding Keys.CanUndoSession}" Margin="0,0,10,10" />
+            </WrapPanel>
+            <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                       Text="Fn+Space is the keyboard's factory reset. The app never puts it on a key and never brings it back once you change it. Functions that switch the connection (Bluetooth, 2.4G, USB) are not offered." />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

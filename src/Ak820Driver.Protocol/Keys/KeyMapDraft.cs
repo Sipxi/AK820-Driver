@@ -79,6 +79,17 @@ public sealed class KeyMapDraft
     }
 
     /// <summary>
+    /// Gives a slot back its factory action: page 0 on the key table (the firmware decides), the factory
+    /// action on the Fn layer. Factory reset is never brought back; that slot keeps what it holds now.
+    /// </summary>
+    public void ResetSlot(KeyLayer layer, int slot)
+    {
+        var factory = layer == KeyLayer.Fn ? FactoryFn(slot) : default;
+        var safe = IsFactoryReset(factory) ? Stored(layer, slot) : factory;
+        pending[layer] = KeyAction.WithSlot(pending[layer], slot, safe);
+    }
+
+    /// <summary>
     /// Puts the factory Fn layer in the draft. A slot where the factory layer has factory reset keeps
     /// what the keyboard holds now, so restoring never adds it back.
     /// </summary>
@@ -87,8 +98,7 @@ public sealed class KeyMapDraft
         var table = factoryFnLayer.ToArray();
         for (var slot = 0; slot < KeyAction.SlotCount; slot++)
         {
-            var factory = Slot(factoryFnLayer, slot);
-            if (factory.Page == KeyActionPage.Function && factory.FunctionNumber == KeyActionNames.FactoryResetFunction)
+            if (IsFactoryReset(Slot(factoryFnLayer, slot)))
             {
                 table = KeyAction.WithSlot(table, slot, Stored(KeyLayer.Fn, slot));
             }
@@ -117,6 +127,9 @@ public sealed class KeyMapDraft
         stored[layer] = readBack.ToArray();
         pending[layer] = readBack.ToArray();
     }
+
+    private static bool IsFactoryReset(KeyAction action) =>
+        action.Page == KeyActionPage.Function && action.FunctionNumber == KeyActionNames.FactoryResetFunction;
 
     private static KeyAction Slot(byte[] table, int slot)
     {
