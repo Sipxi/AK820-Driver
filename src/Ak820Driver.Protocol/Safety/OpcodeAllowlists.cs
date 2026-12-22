@@ -34,7 +34,7 @@ public static class OpcodeAllowlists
     /// <summary>Screen page switch: only the command that picks the page.</summary>
     public static IReadOnlySet<Opcode> ScreenPageWrite { get; } = new HashSet<Opcode> { Opcode.SetTftScreenPage };
 
-    /// <summary>Screen clock sync: only the command that sets the clock.</summary>
+    /// <summary>Screen clock and system info: only the temporary data command that carries them.</summary>
     public static IReadOnlySet<Opcode> ScreenClockWrite { get; } = new HashSet<Opcode> { Opcode.SetTemporaryCommandData };
 
     /// <summary>

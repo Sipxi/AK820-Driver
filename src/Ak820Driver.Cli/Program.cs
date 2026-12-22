@@ -24,6 +24,7 @@ var chaseCommand = new LedChaseCommand(locator);
 var sweepCommand = new SweepCommand(locator);
 var syncClockCommand = new SyncClockCommand(locator);
 var screenHomeCommand = new ScreenHomeCommand(locator);
+var screenTestInfoCommand = new ScreenTestInfoCommand(locator);
 var screenTestUploadCommand = new ScreenTestUploadCommand(locator, new ScreenCollectionLocator(enumerator));
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
@@ -67,6 +68,8 @@ return arguments switch
         await SyncClockAsync(),
     { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "screen", Positionals: ["test-info"] } when arguments.UsesOnly("--dongle", "--debug") =>
+        await screenTestInfoCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["home"] } when arguments.UsesOnly("--debug") =>
         await screenHomeCommand.ExecuteAsync(CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["test-animation"] } when arguments.UsesOnly("--debug") =>
@@ -315,6 +318,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
     output.WriteLine("  ak820 screen test-pattern [--debug]");
     output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
+    output.WriteLine("  ak820 screen test-info [--dongle] [--debug]");
+    output.WriteLine("                                    Send the driver's screen system info once: CPU 42% 55°, GPU 17% 48°, 21° outside.");
     output.WriteLine("  ak820 screen home [--debug]");
     output.WriteLine("                                    Over the cable, switch the screen to its home page (page 0).");
     output.WriteLine("  ak820 screen test-animation [--debug]");
