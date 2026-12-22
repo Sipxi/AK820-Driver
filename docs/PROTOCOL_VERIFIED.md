@@ -333,4 +333,7 @@ Conclusions:
 - Conclusion: the app works over the cable. The same opcodes and framing serve both connections.
 - Cable pulled while music played: the stream failed with "device is not connected", the app dropped
   the connection and was on the dongle with music running again about 90 ms later.
-  Not checked yet: plugging the cable back in while running on the dongle.
+- Cable plugged back in while on the dongle: the app dropped the dongle and was on the cable with music
+  running about 2 s later (one search interval).
+- Oddity: device info read right after plugging the cable in reported battery **0%**; the first cable
+  connection of the session had reported 93%. Probably not known yet at that moment. Not investigated.

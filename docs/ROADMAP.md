@@ -74,9 +74,10 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] TFT screen: built-in presets, upload image/GIF (≤ frame limit from device info; still image and animation verified over the cable via the CLI;
       Screen page in the app verified with a GIF on 2026-12-22), clock sync (done: on connect and by button, over 2.4G),
       screen page switch.
-- [ ] **Full USB cable support in the app**: everything the dongle does (live stream over `0x32`, lighting,
+- [x] **Full USB cable support in the app**: everything the dongle does (live stream over `0x32`, lighting,
       clock) also over the cable, so plugging it in no longer pauses the app. Done and verified 2026-12-22,
-      including the fall-back to the dongle when the cable is pulled (about 90 ms). Back to the cable: unchecked.
+      including switching on the fly: to the dongle when the cable is pulled (about 90 ms), back when it is
+      plugged in (about 2 s). Open: battery reads 0% right after plugging in.
 - [ ] Bluetooth support (later, after USB).
 - [ ] Profiles (`SET_PROFILE`).
 - [ ] Game mode.
