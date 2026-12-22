@@ -15,6 +15,9 @@ public sealed record AppSettings(string Theme, bool StartWithWindows, bool Start
 
     /// <summary>Live modes without music. Files written before they existed get the defaults.</summary>
     public LiveSettings Live { get; init; } = LiveSettings.Default;
+
+    /// <summary>Screen page settings.</summary>
+    public ScreenSettings Screen { get; init; } = ScreenSettings.Default;
 }
 
 /// <summary>Music mode settings.</summary>
