@@ -390,3 +390,16 @@ Conclusions:
   custom LED table after zeros were written there: a firmware marker at the end of a stored block, like
   bytes 14–15 of the LED effect. Writing it back is harmless.
 - Conclusion: SET_KEY works over the dongle, whole table at once, as the driver does it.
+
+## SET_KEY (0x22): one key remapped and restored
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 keys set --key Caps --to Esc --dongle --debug`, then
+  `ak820 keys restore backup-20261222-145349-FEFA.json --dongle --debug`; a full backup before each write
+- Sent: the whole table with only slot 48 changed from `02 00 39 00` (Caps) to `02 00 29 00` (Esc);
+  then the backed-up table, which differed in that one slot.
+- Received: every frame echoed; the table read back matched what was written, both times.
+- Keyboard did: Caps Lock worked as Esc at once (no reconnect, no restart); after the restore it was
+  Caps Lock again.
+- Conclusion: remapping works by changing one slot and writing the whole table; restoring from a
+  backup works the same way.
