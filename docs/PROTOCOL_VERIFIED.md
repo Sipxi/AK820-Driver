@@ -462,3 +462,22 @@ Conclusions:
 - Received: every frame echoed; index frames in 3–4 ms, the block frame in about 300 ms (the storage is
   probably committed to flash then). The macros read back encode to exactly the same bytes.
 - Conclusion: SET_MACRO works over the dongle the way the driver writes it.
+
+## Macro on a key: the three repeat modes
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 macros add-test --slot 1` (macro 1 types "hi": press/release H, press/release I, 20 ms),
+  then `ak820 keys bind-macro --key T --fn --macro 1 --mode M [--count N]` for each mode, then
+  `ak820 keys restore … --fn` and `ak820 macros restore …` from `backup-20261222-155236-FEFA.json`.
+  A full backup before every write.
+- Key slot written: `06 01 MM NN` (page 6, macro 1, mode, count) on the Fn layer at T (slot 37).
+
+| Mode (param 2) | Count (param 3) | Short press | Held 2–3 s |
+|---|---|---|---|
+| 0 | 0 | `hi` | `hi` (once) |
+| 1 | 3 | `hihihi` | `hihihi` |
+| 2 | 0 | repeats `hi` until Fn+T is pressed again | the same; releasing does not stop it |
+
+- Conclusion: mode 0 = run once per press, mode 1 = run N times (count in param 3), mode 2 = toggle:
+  repeat until the key is pressed again. Holding the key changes nothing in any mode.
+- Afterwards: Fn+T is T again and only macro 0 ("Q W E") is stored, checked with `keys show` and `macros show`.

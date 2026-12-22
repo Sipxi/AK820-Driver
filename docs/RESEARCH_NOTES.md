@@ -415,3 +415,5 @@ at ~130010/130519/130793.
 
 **Read over the cable (2026-12-22, `ak820 keys show`):** see PROTOCOL_VERIFIED.md. The factory Fn layer
 puts **function 1 (factory reset) on Fn+Space**. Unused slots hold a hidden numpad layer on Fn.
+- **VERIFIED 2026-12-22:** macro key slot `[6, macro id, mode, count]`: mode 0 once, mode 1 count times,
+  mode 2 toggle (repeat until pressed again). See PROTOCOL_VERIFIED.md.
