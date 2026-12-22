@@ -427,3 +427,13 @@ Conclusions:
   afterwards, verified by reading back.
 - Conclusion: page 0 hands the key back to the firmware's own mapping, like `,` and right Alt already
   are. A "reset key" in the app can write page 0.
+
+## Keys page in the desktop app
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: AK820 Pro Driver, Keys page (allowlist `DesktopApp` now includes SET_KEY and SET_FN_KEY; every
+  save goes through a confirm panel and the factory-reset check)
+- What ran: Caps set to Esc and saved (session backup `backup-20261222-152616-FEFA.json` first, then
+  "Keys saved: 1 change"); then "Undo this session's changes" and saved again ("1 change").
+- Keyboard did: Caps worked as Esc, then as Caps Lock again; `ak820 keys show` confirms Caps → Caps.
+- Not checked yet: an Fn-layer change from the app, the factory Fn layer button.
