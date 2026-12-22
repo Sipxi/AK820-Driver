@@ -3,24 +3,26 @@ using Ak820Driver.Protocol.Framing;
 namespace Ak820Driver.Protocol.Keys;
 
 /// <summary>
-/// Builds <c>SET_KEY</c> (0x22): the whole 512-byte key table, as the official driver always writes it
+/// Builds <c>SET_KEY</c> (0x22) or <c>SET_FN_KEY</c> (0x26): a whole 512-byte table, as the official driver always writes it
 /// (RESEARCH_NOTES §13). A table is refused when it puts the factory-reset function on a slot that did
 /// not hold it before.
 /// </summary>
 public static class KeyTableWrite
 {
-    /// <summary>The transfer that writes the key table.</summary>
+    /// <summary>The transfer that writes a table.</summary>
+    /// <param name="layer">The key table or the Fn layer.</param>
     /// <param name="currentTable">The table as read from the keyboard just before.</param>
     /// <param name="newTable">The table to write.</param>
     /// <returns>The transfer request.</returns>
     /// <exception cref="ArgumentException">A table has the wrong length.</exception>
     /// <exception cref="InvalidOperationException">The new table adds the factory-reset function.</exception>
-    public static TransferRequest Request(ReadOnlySpan<byte> currentTable, ReadOnlySpan<byte> newTable)
+    public static TransferRequest Request(KeyLayer layer, ReadOnlySpan<byte> currentTable, ReadOnlySpan<byte> newTable)
     {
         RequireTableLength(currentTable, nameof(currentTable));
         RequireTableLength(newTable, nameof(newTable));
         EnsureNoNewFactoryReset(KeyAction.ParseTable(currentTable), KeyAction.ParseTable(newTable));
-        return new TransferRequest(Opcode.SetKey, KeyAction.TableLength) { Payload = newTable.ToArray() };
+        var opcode = layer == KeyLayer.Fn ? Opcode.SetFnKey : Opcode.SetKey;
+        return new TransferRequest(opcode, KeyAction.TableLength) { Payload = newTable.ToArray() };
     }
 
     /// <summary>Refuses a table that puts the factory-reset function where it was not before.</summary>

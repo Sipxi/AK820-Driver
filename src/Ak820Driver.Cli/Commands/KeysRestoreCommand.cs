@@ -25,7 +25,7 @@ internal sealed class KeysRestoreCommand(ControlCollectionLocator locator, Backu
             return Task.FromResult(1);
         }
 
-        return KeyTableSession.RunAsync(locator, store, target, current =>
+        return KeyTableSession.RunAsync(locator, store, target, Protocol.Keys.KeyLayer.Normal, current =>
         {
             var changedSlots = Enumerable.Range(0, current.Length / 4).Count(slot => !current.AsSpan(slot * 4, 4).SequenceEqual(savedTable.AsSpan(slot * 4, 4)));
             output.WriteLine($"Restoring the key table from {Path.GetFileName(backupPath)}: {changedSlots} slot(s) differ from now.");

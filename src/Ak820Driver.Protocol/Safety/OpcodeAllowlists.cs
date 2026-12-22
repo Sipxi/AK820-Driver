@@ -34,6 +34,9 @@ public static class OpcodeAllowlists
     /// </summary>
     public static IReadOnlySet<Opcode> KeyTableWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetKey };
 
+    /// <summary>Fn layer write: the backup queries plus <see cref="Opcode.SetFnKey"/>. The key table and macros stay out of reach.</summary>
+    public static IReadOnlySet<Opcode> FnLayerWrite { get; } = new HashSet<Opcode>(BackupQueries) { Opcode.SetFnKey };
+
     /// <summary>Screen picture upload on the wired 0xFF67 collection: only the upload opcode.</summary>
     public static IReadOnlySet<Opcode> ScreenUpload { get; } = new HashSet<Opcode> { Opcode.SetTftUserAnimation };
 

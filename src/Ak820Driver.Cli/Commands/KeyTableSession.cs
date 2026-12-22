@@ -3,6 +3,7 @@ using Ak820Driver.Device.Commands;
 using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Logging;
 using Ak820Driver.Device.Transport;
+using Ak820Driver.Protocol.Keys;
 using Ak820Driver.Protocol.Safety;
 
 namespace Ak820Driver.Cli.Commands;
@@ -21,6 +22,7 @@ internal static class KeyTableSession
         ControlCollectionLocator locator,
         BackupStore store,
         ConnectionTarget target,
+        KeyLayer layer,
         Func<byte[], byte[]> deriveNewTable,
         IPacketLog packetLog,
         TextWriter output,
@@ -34,7 +36,7 @@ internal static class KeyTableSession
 
         try
         {
-            using var transport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.KeyTableWrite), packetLog);
+            using var transport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(layer == KeyLayer.Fn ? OpcodeAllowlists.FnLayerWrite : OpcodeAllowlists.KeyTableWrite), packetLog);
             var client = new CommandClient(transport);
             var queries = new KeyboardQueries(client);
 
@@ -42,7 +44,7 @@ internal static class KeyTableSession
             var backup = await new KeyboardBackupReader(queries, ResponsePolicy.Default).ReadAsync(source, cancellationToken);
             output.WriteLine($"Current state saved to {store.Save(backup)}");
 
-            var writer = new KeyTableWriter(client, queries);
+            var writer = new KeyTableWriter(client, queries, layer);
             var current = await writer.ReadAsync(cancellationToken);
             var wanted = deriveNewTable(current);
             var readBack = await writer.WriteAndReadBackAsync(current, wanted, cancellationToken);

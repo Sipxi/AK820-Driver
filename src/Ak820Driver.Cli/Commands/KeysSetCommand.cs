@@ -21,7 +21,7 @@ internal sealed class KeysSetCommand(ControlCollectionLocator locator, BackupSto
         }
 
         var action = KeyAction.Keyboard(targetKey.HidUsage);
-        return KeyTableSession.RunAsync(locator, store, target, current =>
+        return KeyTableSession.RunAsync(locator, store, target, KeyLayer.Normal, current =>
         {
             var before = KeyAction.ParseTable(current)[key.LedIndex];
             output.WriteLine($"Slot {key.LedIndex} ({key.Name}): {Describe(before)} -> {Describe(action)}");

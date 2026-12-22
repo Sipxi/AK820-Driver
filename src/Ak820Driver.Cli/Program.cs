@@ -74,8 +74,8 @@ return arguments switch
         await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "keys", Positionals: ["show"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await keysShowCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
-    { CommandName: "keys", Positionals: ["rewrite"] } when arguments.UsesOnly("--dongle", "--debug") =>
-        await keysRewriteCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "keys", Positionals: ["rewrite"] } when arguments.UsesOnly("--fn", "--dongle", "--debug") =>
+        await keysRewriteCommand.ExecuteAsync(target, arguments.Flags.Contains("--fn") ? Ak820Driver.Protocol.Keys.KeyLayer.Fn : Ak820Driver.Protocol.Keys.KeyLayer.Normal, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "keys", Positionals: ["set"] } when arguments.UsesOnly("--key", "--to", "--dongle", "--debug")
         && arguments.Values.TryGetValue("--key", out var keyName) && arguments.Values.TryGetValue("--to", out var targetKeyName) =>
         await keysSetCommand.ExecuteAsync(keyName, targetKeyName, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
@@ -333,8 +333,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
     output.WriteLine("  ak820 keys show [--dongle] [--debug]");
     output.WriteLine("                                    Show what every key does, with and without Fn. Reads only.");
-    output.WriteLine("  ak820 keys rewrite [--dongle] [--debug]");
-    output.WriteLine("                                    Back up, then write the key table back unchanged and compare. Fn layer untouched.");
+    output.WriteLine("  ak820 keys rewrite [--fn] [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then write the key table (or with --fn the Fn layer) back unchanged and compare.");
     output.WriteLine("  ak820 keys set --key NAME --to NAME [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then make one key send another key, e.g. --key Caps --to Esc.");
     output.WriteLine("  ak820 keys restore BACKUP.json [--dongle] [--debug]");
