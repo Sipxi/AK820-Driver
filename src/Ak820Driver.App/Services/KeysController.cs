@@ -1,5 +1,6 @@
 using Ak820Driver.Device.Commands;
 using Ak820Driver.Device.Streaming;
+using Ak820Driver.Protocol.Safety;
 using Ak820Driver.Protocol.Commands;
 using Ak820Driver.Protocol.Keys;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -73,7 +74,7 @@ public sealed partial class KeysController : ObservableObject
             StatusText = $"Saved {changeCount} change(s) to the keyboard.";
             AppLog.Write($"Keys saved: {changeCount} change(s)");
         }
-        catch (Exception exception) when (exception is DeviceTimeoutException or IOException or InvalidDataException or InvalidOperationException)
+        catch (Exception exception) when (exception is UnsafePacketException or DeviceTimeoutException or IOException or InvalidDataException or InvalidOperationException)
         {
             StatusText = $"Could not save: {exception.Message} Reconnecting to show what the keyboard holds.";
             AppLog.Write($"Keys save failed: {exception.Message}");

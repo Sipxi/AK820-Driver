@@ -1,6 +1,7 @@
 using Ak820Driver.Core.Settings;
 using Ak820Driver.Device.Commands;
 using Ak820Driver.Device.Streaming;
+using Ak820Driver.Protocol.Safety;
 using Ak820Driver.Protocol.Macros;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -97,7 +98,7 @@ public sealed partial class MacrosController : ObservableObject
             StatusText = $"Saved {readBack.Count} macro(s), {current.BytesUsed} of {current.BytesAvailable} bytes.";
             AppLog.Write($"Macros saved: {readBack.Count}, {current.BytesUsed} bytes");
         }
-        catch (Exception exception) when (exception is DeviceTimeoutException or IOException or InvalidDataException or ArgumentException)
+        catch (Exception exception) when (exception is UnsafePacketException or DeviceTimeoutException or IOException or InvalidDataException or ArgumentException)
         {
             StatusText = $"Could not save: {exception.Message} Reconnecting to show what the keyboard holds.";
             AppLog.Write($"Macros save failed: {exception.Message}");

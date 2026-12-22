@@ -73,13 +73,13 @@ public static class OpcodeAllowlists
 
     /// <summary>
     /// The desktop app: everything needed to back up, change the stored LED effect and per-key colors,
-    /// stream live frames, set the screen clock, and write the key table and Fn layer (only after the user
-    /// confirms, through the factory-reset check of <see cref="Keys.KeyTableWrite"/>). Macro writes are not part of it.
+    /// stream live frames, set the screen clock, and write the key table, the Fn layer and the macros (only
+    /// after the user confirms; key tables through the factory-reset check of <see cref="Keys.KeyTableWrite"/>).
     /// </summary>
     public static IReadOnlySet<Opcode> DesktopApp { get; } = new HashSet<Opcode>(BackupQueries)
     {
         Opcode.SetLedEffect, Opcode.SetCustomLedData, Opcode.SetMusicData24G64Byte, Opcode.SetTemporaryCommandData,
-        Opcode.SetKey, Opcode.SetFnKey,
+        Opcode.SetKey, Opcode.SetFnKey, Opcode.SetMacro,
     };
 
     /// <summary>
@@ -89,7 +89,7 @@ public static class OpcodeAllowlists
     public static IReadOnlySet<Opcode> DesktopAppWired { get; } = new HashSet<Opcode>(BackupQueries)
     {
         Opcode.SetLedEffect, Opcode.SetCustomLedData, Opcode.GetLedData, Opcode.SetTemporaryCommandData,
-        Opcode.SetKey, Opcode.SetFnKey,
+        Opcode.SetKey, Opcode.SetFnKey, Opcode.SetMacro,
     };
 
     /// <summary>

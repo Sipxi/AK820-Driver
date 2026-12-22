@@ -129,10 +129,9 @@ public sealed class OpcodeSafetyPolicyTests
     }
 
     [Theory]
-    [InlineData(Opcode.SetMacro)]
     [InlineData(Opcode.SetLedData)]
     [InlineData(Opcode.SetGameMode)]
-    public void Desktop_app_policy_cannot_write_macros_or_other_settings(Opcode opcode)
+    public void Desktop_app_policy_cannot_write_other_settings(Opcode opcode)
     {
         var policy = new OpcodeSafetyPolicy(OpcodeAllowlists.DesktopApp);
 
@@ -145,7 +144,8 @@ public sealed class OpcodeSafetyPolicyTests
     [Theory]
     [InlineData(Opcode.SetKey)]
     [InlineData(Opcode.SetFnKey)]
-    public void Desktop_app_policy_writes_the_key_table_and_the_fn_layer_on_both_connections(Opcode opcode)
+    [InlineData(Opcode.SetMacro)]
+    public void Desktop_app_policy_writes_keys_the_fn_layer_and_macros_on_both_connections(Opcode opcode)
     {
         Assert.True(new OpcodeSafetyPolicy(OpcodeAllowlists.DesktopApp).Evaluate(RequestFrame((byte)opcode)).IsAllowed);
         Assert.True(new OpcodeSafetyPolicy(OpcodeAllowlists.DesktopAppWired).Evaluate(RequestFrame((byte)opcode)).IsAllowed);
