@@ -59,10 +59,14 @@ public sealed partial class KeyboardService : ObservableObject, IDisposable
 
     public bool IsConnected => State == KeyboardConnectionState.Connected;
 
-    /// <summary>Battery level for display. A running keyboard is never at 0 %, so 0 means it was not reported.</summary>
+    /// <summary>
+    /// Battery level for display. A running keyboard is never at 0 %, so 0 means it was not reported:
+    /// over the cable the firmware stops reporting it while charging (seen 2026-12-22).
+    /// </summary>
     public string BatteryText => DeviceInfo switch
     {
         null => string.Empty,
+        { BatteryLevel: 0 } when connection?.Target == ConnectionTarget.Wired => "Charging, level not reported",
         { BatteryLevel: 0 } => "Not reported yet",
         var info => $"{info.BatteryLevel}%",
     };
