@@ -347,3 +347,15 @@ Conclusions:
 - Keyboard did: showed the cover; title and artist readable on the real screen.
 - Conclusion: works. Every update is a stored-picture write, so the app limits updates (5 s of play,
   same track never twice, at most every 30 s to 5 min).
+
+## SET_TEMPORARY_COMMAND_DATA (0x34): screen system info (`setTftScreenInfo`)
+- Date: 2026-12-22
+- Connection: USB cable, firmware 1.20, control collection 0xFF68
+- Tool: `ak820 screen test-info --debug`, one attempt
+- Sent: `AA 34 18 00 00 00 01 00` + 24 bytes, `5A` at byte 6, then from byte 12
+  `2A 37 11 30 15 19 0C 00 3F` (CPU 42 % 55°, GPU 17 % 48°, outside 21°, max 25°, min 12°, weather 0, humidity 63 %).
+- Received: `55 34 …` echoing the whole payload, as for the clock.
+- Keyboard did: nothing visible. The screen menu still offers only the uploaded GIF, the clock and settings;
+  none of the values shows anywhere.
+- Conclusion: the AK820 Pro on firmware 1.20 accepts the command but has no page that draws it. A live
+  system monitor on this screen is not possible this way; and a picture per update would wear the flash.

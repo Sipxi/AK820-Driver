@@ -388,3 +388,5 @@ from values in RAM, no picture upload. **Unknown** whether the AK820 Pro on firm
 its screen menu shows the GIF, the clock and settings. Test with one packet before building on it.
 - Pixel streaming has no such path: the only pixel commands are `0x50` (user animation) and `0x4D`
   (`SET_TFT_MATERIAL`, numbered assets with x/y/w/h, also stored). Both persist.
+- **WRONG for this board (2026-12-22):** firmware 1.20 echoes the packet but shows the values nowhere
+  (PROTOCOL_VERIFIED.md, "screen system info"). Other boards with that page may exist.
