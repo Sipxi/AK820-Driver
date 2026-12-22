@@ -375,3 +375,16 @@ Read from `ZCe` / `tj` / `nj` in the bundle (docs/driver-excerpts/README.md, lin
   seconds, stop, the stored effect must come back, and stay after a replug.
 - **VERIFIED 2026-12-22** (PROTOCOL_VERIFIED.md, "GET_LED_DATA (0x32)"): framing as above, every chunk
   answered with `55 32`, RAM only.
+
+## 12. Live data for the screen: `setTftScreenInfo` (2026-12-22) **[JS]**
+
+The driver has a second use of `0x34 SET_TEMPORARY_COMMAND_DATA` besides the clock (`Jj`, bundle ~135470;
+caller ~126440): 24 bytes, all zero except
+`[6] = 0x5A`, `[12]` CPU usage 0–100, `[13]` CPU temp (signed), `[14]` GPU usage 0–100, `[15]` GPU temp,
+`[16]` current outdoor temp, `[17]` max temp, `[18]` min temp (all signed), `[19]` weather code 0–23,
+`[20]` humidity 0–100. Sent every 8 s with 0 retries and a 500 ms timeout (frameVersion 0); the data comes
+from Music.exe's hardware API and an online weather lookup. So the firmware can draw a system-info page
+from values in RAM, no picture upload. **Unknown** whether the AK820 Pro on firmware 1.20 has that page;
+its screen menu shows the GIF, the clock and settings. Test with one packet before building on it.
+- Pixel streaming has no such path: the only pixel commands are `0x50` (user animation) and `0x4D`
+  (`SET_TFT_MATERIAL`, numbered assets with x/y/w/h, also stored). Both persist.
