@@ -359,3 +359,18 @@ Conclusions:
   none of the values shows anywhere.
 - Conclusion: the AK820 Pro on firmware 1.20 accepts the command but has no page that draws it. A live
   system monitor on this screen is not possible this way; and a picture per update would wear the flash.
+
+## GET_KEY / GET_FN_KEY / GET_DEFAULT_FN_KEY_MATRIX decoded
+- Date: 2026-12-22
+- Connection: USB cable, firmware 1.20, control collection 0xFF68
+- Tool: `ak820 keys show` (read-only allowlist)
+- Received: three 512-byte tables, decoded as in RESEARCH_NOTES §13.
+- What they say: every key maps to itself (page 2 with its HID usage), except `,` (slot 72) and R-Alt
+  (slot 84), which are page 0 (default). The Fn layer equals the default Fn layer everywhere and matches
+  the printed legends: Fn+Q/W/E Bluetooth 1–3, Fn+R 2.4G, Fn+X lighting off, Fn+↑/↓ brighter/dimmer,
+  Fn+Win lock Win, Fn+PgUp PrtSc, Fn+PgDn Pause, Fn+Esc function 75 "open driver", Fn+Del function 97
+  "show GIF", Fn+Home function 39 "screen off", Fn+C/V screen language, Fn+9 an unknown new-format
+  function `FE FF D9 FF`. **Fn+Space is function 1, factory reset.**
+- Slots outside the layout: a numpad on the Fn layer (slots 29–31, 45–47, 61–63, 77–79, 93–95, 109–110),
+  slot 15 Fn → function 46 "knob mode", slot 96 Fn → Calculator.
+- Not yet confirmed on the keyboard: that the decoded functions do what their names say.

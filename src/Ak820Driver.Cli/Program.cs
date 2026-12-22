@@ -25,6 +25,7 @@ var sweepCommand = new SweepCommand(locator);
 var syncClockCommand = new SyncClockCommand(locator);
 var screenHomeCommand = new ScreenHomeCommand(locator);
 var screenTestInfoCommand = new ScreenTestInfoCommand(locator);
+var keysShowCommand = new KeysShowCommand(locator, KnownLayouts.Ak820ProAnsi);
 var screenTestUploadCommand = new ScreenTestUploadCommand(locator, new ScreenCollectionLocator(enumerator));
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
@@ -68,6 +69,8 @@ return arguments switch
         await SyncClockAsync(),
     { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "keys", Positionals: ["show"] } when arguments.UsesOnly("--dongle", "--debug") =>
+        await keysShowCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["test-info"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await screenTestInfoCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["home"] } when arguments.UsesOnly("--debug") =>
@@ -318,6 +321,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
     output.WriteLine("  ak820 screen test-pattern [--debug]");
     output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
+    output.WriteLine("  ak820 keys show [--dongle] [--debug]");
+    output.WriteLine("                                    Show what every key does, with and without Fn. Reads only.");
     output.WriteLine("  ak820 screen test-info [--dongle] [--debug]");
     output.WriteLine("                                    Send the driver's screen system info once: CPU 42% 55°, GPU 17% 48°, 21° outside.");
     output.WriteLine("  ak820 screen home [--debug]");

@@ -390,3 +390,28 @@ its screen menu shows the GIF, the clock and settings. Test with one packet befo
   (`SET_TFT_MATERIAL`, numbered assets with x/y/w/h, also stored). Both persist.
 - **WRONG for this board (2026-12-22):** firmware 1.20 echoes the packet but shows the values nowhere
   (PROTOCOL_VERIFIED.md, "screen system info"). Other boards with that page may exist.
+
+## 13. Key remap, Fn layer and macros, details from the driver (2026-12-22) **[JS]**
+
+Bundle lines ~133120–133330 (`LA`, `RA` encode, `zA` decode), ~134130–134470 (`GET_KEY`/`SET_KEY`,
+`GET_FN_KEY`/`SET_FN_KEY`, default Fn matrix), ~134900–135030 (macros), key name tables `OA`/`kA`/`AA`
+at ~130010/130519/130793.
+- **Tables:** `GET_KEY` (0x12), `GET_FN_KEY` (0x16), `GET_DEFAULT_FN_KEY_MATRIX`: 512 bytes = 128 slots of
+  `[pageType, p1, p2, p3]`; slot N belongs to the key whose `value` is N (= our layout `ledIndex`).
+  `SET_KEY` (0x22) and `SET_FN_KEY` (0x26) always write the **whole 512-byte table** (1000 / 500 ms
+  timeout); slots the driver has no assignment for are written as zero. Single-slot reads exist
+  (custom header `AA 12 04 addr…`), single-slot writes do not.
+- **Page types:** 0 default (firmware decides), 1 mouse (`p1` 1 = button bits in `p2`: 1 left,
+  2 right, 4 middle, 8 back, 16 forward; `p1` 3 = wheel, `p2` 1 up / 255 down), 2 keyboard (`p1` modifier
+  bits: 1 LCtrl, 2 LShift, 4 LAlt, 8 LWin, 16 RCtrl, 32 RShift, 64 RAlt, 128 RWin; `p2` HID usage),
+  3 consumer (16-bit usage, `p1` low, `p2` high), 6 macro (`p1..p3` macro params), 13 firmware function
+  (24-bit number, `p1` high … `p3` low), ≥ 0x80 newer function format; 4, 5, 7–12, 14–16 for other
+  boards (magnetic switches, gamepad).
+- **Function 1 is factory reset.** It can be put on any key. Never write it, never offer it.
+- **Macros:** `GET_MACRO`/`SET_MACRO` (0x15/0x25): a 400-byte index of 100 little-endian offsets
+  (0 = empty), blocks from offset 400: `[count×2 (LE16), 0, 0]` then per action `[delay LE16, keyCode,
+  flags]`, flags 0xB0/0x30 keyboard press/release, 0x90/0x10 for action types 1 and 2 (mouse). The index
+  is written without the last-packet flag, then all blocks in one transfer with it.
+
+**Read over the cable (2026-12-22, `ak820 keys show`):** see PROTOCOL_VERIFIED.md. The factory Fn layer
+puts **function 1 (factory reset) on Fn+Space**. Unused slots hold a hidden numpad layer on Fn.
