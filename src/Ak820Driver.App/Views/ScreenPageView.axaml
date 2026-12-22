@@ -75,6 +75,51 @@
           </Border>
         </StackPanel>
       </Grid>
+
+      <Border Classes="Card">
+        <StackPanel Spacing="14">
+          <DockPanel>
+            <ToggleSwitch DockPanel.Dock="Right" VerticalAlignment="Center"
+                          IsChecked="{Binding NowPlaying.IsEnabled}" OnContent="On" OffContent="Off" />
+            <StackPanel Spacing="2">
+              <TextBlock Classes="SectionTitle" Text="Now Playing" />
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                         Text="Shows the cover, title and artist of whatever Windows sees playing. Needs the USB cable." />
+            </StackPanel>
+          </DockPanel>
+          <Grid ColumnDefinitions="Auto,20,*">
+            <Border Grid.Column="0" Width="128" Height="128" CornerRadius="8" ClipToBounds="True" VerticalAlignment="Top"
+                    Background="{DynamicResource KeyboardPlateBrush}">
+              <Image Source="{Binding NowPlaying.Preview.CurrentFrame}" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None" />
+            </Border>
+            <StackPanel Grid.Column="2" Spacing="10">
+              <TextBlock Text="{Binding NowPlaying.TrackText}" TextWrapping="Wrap" FontWeight="Medium" />
+              <TextBlock Classes="Muted" Text="{Binding NowPlaying.StatusText}" TextWrapping="Wrap" />
+              <TextBlock Classes="Muted" FontSize="12" Text="{Binding NowPlaying.UploadsToday, StringFormat='Screen updates today: {0}'}" />
+              <DockPanel>
+                <ListBox DockPanel.Dock="Right" Classes="PalettePicker" AutoScrollToSelectedItem="False"
+                         ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding SelectedInterval}">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="6" />
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IntervalOption">
+                      <TextBlock Text="{Binding Title}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="Update at most every" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                         Text="Every update rewrites the picture stored on the keyboard, so the screen changes only after a new track has played for 5 seconds, and never more often than chosen here. Pausing and skipping cost nothing." />
+              <Button Content="Turn off and put my picture back" Command="{Binding RestoreLastPictureCommand}"
+                      IsVisible="{Binding CanRestoreLastPicture}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

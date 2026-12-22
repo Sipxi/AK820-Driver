@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Ak820Driver.App.Services.Live;
+using Ak820Driver.App.Services.Screen;
 using Ak820Driver.App.ViewModels;
 using Ak820Driver.Core.Settings;
 using Ak820Driver.Effects.Music;
@@ -34,6 +35,8 @@ public sealed class SettingsCoordinator
         mainWindow.LivePage.Live.PropertyChanged += OnLiveChanged;
         mainWindow.LivePage.Pomodoro.PropertyChanged += OnPomodoroChanged;
         mainWindow.SettingsPage.Hotkeys.SettingsChanged += ScheduleSave;
+        mainWindow.ScreenPage.NowPlaying.PropertyChanged += OnNowPlayingChanged;
+        mainWindow.ScreenPage.PropertyChanged += OnScreenPageChanged;
     }
 
     /// <summary>Puts stored music settings into the controller. Music is switched on last.</summary>
@@ -84,6 +87,22 @@ public sealed class SettingsCoordinator
         }
     }
 
+    private void OnNowPlayingChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(NowPlayingController.IsEnabled) or nameof(NowPlayingController.IntervalSeconds))
+        {
+            ScheduleSave();
+        }
+    }
+
+    private void OnScreenPageChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(ScreenPageViewModel.LastPicturePath))
+        {
+            ScheduleSave();
+        }
+    }
+
     private void ScheduleSave()
     {
         saveTimer.Stop();
@@ -112,6 +131,11 @@ public sealed class SettingsCoordinator
     {
         Hotkeys = mainWindow.SettingsPage.Hotkeys.Settings,
         Live = CaptureLive(mainWindow.LivePage),
+        Screen = new ScreenSettings(
+            mainWindow.ScreenPage.NowPlaying.IsEnabled,
+            mainWindow.ScreenPage.NowPlaying.IntervalSeconds,
+            mainWindow.ScreenPage.LastPicturePath,
+            mainWindow.ScreenPage.LastPictureFit.ToString()),
     };
 
     private static LiveSettings CaptureLive(LivePageViewModel page) => new(

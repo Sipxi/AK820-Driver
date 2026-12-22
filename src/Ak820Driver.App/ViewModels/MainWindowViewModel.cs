@@ -19,6 +19,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Keyboard = keyboard;
         SettingsPage = settingsPage;
         LivePage = livePage;
+        ScreenPage = screenPage;
         MusicPage = new MusicPageViewModel(music, keyboard);
         Pages = [MusicPage, livePage, new LightingPageViewModel(lighting, music, livePage.Live, keyboard), screenPage, devicePage, settingsPage];
         selectedPage = Pages[0];
@@ -28,6 +29,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public MusicPageViewModel MusicPage { get; }
 
     public LivePageViewModel LivePage { get; }
+
+    public ScreenPageViewModel ScreenPage { get; }
 
     public SettingsPageViewModel SettingsPage { get; }
 

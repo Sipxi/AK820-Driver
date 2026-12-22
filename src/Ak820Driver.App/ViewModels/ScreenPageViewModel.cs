@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Ak820Driver.App.Services;
 using Ak820Driver.App.Services.Screen;
+using Ak820Driver.Core.Settings;
 using Ak820Driver.Device.Commands;
 using Ak820Driver.Imaging;
 using Ak820Driver.Protocol.Screen;
@@ -57,14 +58,44 @@ public sealed partial class ScreenPageViewModel : PageViewModel
     [NotifyPropertyChangedFor(nameof(HasProblem))]
     private string problem = string.Empty;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRestoreLastPicture))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreLastPictureCommand))]
+    private string? lastPicturePath;
+
     private string? filePath;
 
-    public ScreenPageViewModel(WiredScreenWatcher watcher)
+    public ScreenPageViewModel(WiredScreenWatcher watcher, NowPlayingController nowPlaying, ScreenSettings settings)
         : base("Screen", "▣")
     {
         Watcher = watcher;
+        NowPlaying = nowPlaying;
+        lastPicturePath = settings.LastPicturePath;
+        LastPictureFit = Enum.TryParse<ScreenFit>(settings.LastPictureFit, out var fit) ? fit : ScreenFit.Crop;
         watcher.PropertyChanged += OnWatcherChanged;
     }
+
+    public NowPlayingController NowPlaying { get; }
+
+    public IReadOnlyList<IntervalOption> IntervalOptions { get; } = ScreenSettings.IntervalChoices.Select(IntervalOption.FromSeconds).ToArray();
+
+    public IntervalOption SelectedInterval
+    {
+        get => IntervalOptions.FirstOrDefault(option => option.Seconds == NowPlaying.IntervalSeconds) ?? IntervalOptions[0];
+        set
+        {
+            if (value is not null && value.Seconds != NowPlaying.IntervalSeconds)
+            {
+                NowPlaying.IntervalSeconds = value.Seconds;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>How the last uploaded picture was fitted, to upload it the same way again.</summary>
+    public ScreenFit LastPictureFit { get; private set; }
+
+    public bool CanRestoreLastPicture => LastPicturePath is not null;
 
     public WiredScreenWatcher Watcher { get; }
 
@@ -178,6 +209,8 @@ public sealed partial class ScreenPageViewModel : PageViewModel
         {
             var reports = await Watcher.Screen.UploadAsync(upload.Frames, screenInfo, progress, CancellationToken.None);
             UploadPercent = 100;
+            LastPictureFit = SelectedFit.Fit;
+            LastPicturePath = filePath;
             UploadStatus = "Done. If the screen still shows the clock, press Fn + the knob and pick the picture: it is the first entry.";
             AppLog.Write($"Screen upload of {FileName}: {upload.Frames.Count} frames, {reports} reports");
         }
@@ -189,6 +222,28 @@ public sealed partial class ScreenPageViewModel : PageViewModel
         finally
         {
             IsUploading = false;
+        }
+    }
+
+    /// <summary>Turns Now Playing off and uploads the picture the user uploaded last, the way it was fitted then.</summary>
+    [RelayCommand(CanExecute = nameof(CanRestoreLastPicture))]
+    private async Task RestoreLastPictureAsync()
+    {
+        if (LastPicturePath is not { } path)
+        {
+            return;
+        }
+
+        NowPlaying.IsEnabled = false;
+        SelectedFit = FitOptions.First(option => option.Fit == LastPictureFit);
+        await LoadFileAsync(path);
+        if (UploadCommand.CanExecute(null))
+        {
+            await UploadCommand.ExecuteAsync(null);
+        }
+        else if (!HasProblem)
+        {
+            UploadStatus = "Your picture is loaded. Plug in the cable and press Upload to put it back.";
         }
     }
 
