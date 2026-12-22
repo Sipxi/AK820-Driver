@@ -26,6 +26,7 @@ var syncClockCommand = new SyncClockCommand(locator);
 var screenHomeCommand = new ScreenHomeCommand(locator);
 var screenTestInfoCommand = new ScreenTestInfoCommand(locator);
 var keysShowCommand = new KeysShowCommand(locator, KnownLayouts.Ak820ProAnsi);
+var macrosShowCommand = new MacrosShowCommand(locator, KnownLayouts.Ak820ProAnsi);
 var keysRewriteCommand = new KeysRewriteCommand(locator, backupStore);
 var keysSetCommand = new KeysSetCommand(locator, backupStore, KnownLayouts.Ak820ProAnsi);
 var keysRestoreCommand = new KeysRestoreCommand(locator, backupStore);
@@ -72,6 +73,8 @@ return arguments switch
         await SyncClockAsync(),
     { CommandName: "screen", Positionals: ["test-pattern"] } when arguments.UsesOnly("--debug") =>
         await screenTestUploadCommand.ExecuteAsync([ScreenTestPattern.Create()], CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "macros", Positionals: ["show"] } when arguments.UsesOnly("--dongle", "--debug") =>
+        await macrosShowCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "keys", Positionals: ["show"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await keysShowCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "keys", Positionals: ["rewrite"] } when arguments.UsesOnly("--fn", "--dongle", "--debug") =>
@@ -331,6 +334,8 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Set the clock on the keyboard screen to the PC time or the given time.");
     output.WriteLine("  ak820 screen test-pattern [--debug]");
     output.WriteLine("                                    Over the cable, replace the screen picture with a color test image.");
+    output.WriteLine("  ak820 macros show [--dongle] [--debug]");
+    output.WriteLine("                                    Show the stored macros, their steps and the keys bound to them. Reads only.");
     output.WriteLine("  ak820 keys show [--dongle] [--debug]");
     output.WriteLine("                                    Show what every key does, with and without Fn. Reads only.");
     output.WriteLine("  ak820 keys rewrite [--fn] [--dongle] [--debug]");
