@@ -7,7 +7,7 @@ high-quality, audio-reactive lighting.
 
 > **Status: early development.** Audio-reactive lighting and the keyboard's own lighting work over
 > the USB cable and the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Pictures and GIFs go to the TFT screen
-> over the USB cable. Keys and the Fn layer can be remapped; macros are not implemented yet.
+> over the USB cable. Keys, the Fn layer and macros can be edited.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is planned.
 
 ## Features
@@ -28,6 +28,8 @@ high-quality, audio-reactive lighting.
 - **Key remapping**: make any key, alone or with Fn, send another key (with modifiers), a media or
   mouse action, or one of the keyboard's own functions. Changes are listed and confirmed before they are
   written, with a full backup first; factory reset and connection switching are never offered.
+- **Macros**: record key sequences with their timing, edit the pauses and put them on any key, to run
+  once, several times or until pressed again. The keyboard plays them by itself.
 - **Screen pictures**: put any PNG, JPG, BMP, WebP or GIF on the keyboard screen. Crop or fit to
   128×128, a preview in the screen's own colors and timing, and long GIFs thinned to the keyboard's
   132-frame limit without changing their speed. Uploading needs the USB cable.

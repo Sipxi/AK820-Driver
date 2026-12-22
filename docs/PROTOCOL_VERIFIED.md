@@ -481,3 +481,15 @@ Conclusions:
 - Conclusion: mode 0 = run once per press, mode 1 = run N times (count in param 3), mode 2 = toggle:
   repeat until the key is pressed again. Holding the key changes nothing in any mode.
 - Afterwards: Fn+T is T again and only macro 0 ("Q W E") is stored, checked with `keys show` and `macros show`.
+
+## Macros page and a macro on a key from the app
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: AK820 Pro Driver, Macros page (record in the window) and Keys page (Macro category, Once)
+- What ran: one macro recorded and saved ("Macros saved: 1, 52 bytes"), put on Fn+T and saved, then
+  Fn+T reset and saved. The first try crashed the app: SET_MACRO was missing from the app allowlist; the
+  guard refused it before anything was sent (fixed in 9a05934).
+- Keyboard did: Fn+T typed the recorded word. The stored steps are physical keys (G H B D T N, the word
+  "привет" typed on a Russian layout), so the text depends on the Windows layout at playback, as with
+  any key.
+- Afterwards: `ak820 macros show` reports exactly the 12 recorded steps; Fn+T is T again.

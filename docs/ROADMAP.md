@@ -82,7 +82,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Profiles (`SET_PROFILE`).
 - [ ] Game mode.
 - [x] Key remap + Fn layer (backup + explicit confirmation). Keys page verified 2026-12-22 (key table; Fn layer written by the CLI, not yet from the page).
-- [ ] Macros (backup + explicit confirmation).
+- [x] Macros (backup + explicit confirmation). Macros page and Macro keys verified 2026-12-22; no manual step editor or mouse steps yet.
 - [x] Battery level display (Keyboard page).
 - Not planned: firmware update / OTA, factory reset button (unless explicitly needed), calibration.
 

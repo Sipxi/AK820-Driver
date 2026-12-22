@@ -59,6 +59,8 @@
                 <StackPanel Spacing="4">
                   <TextBlock FontWeight="Medium" TextWrapping="Wrap"
                              Text="Recording: type the sequence now. Pauses are kept as they happen." />
+                  <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                             Text="The keyboard stores key positions, not letters: what a macro types depends on the Windows layout active when it plays, as with any key." />
                   <TextBlock Classes="Muted" Text="{Binding RecordedStepCount, StringFormat='{}{0} step(s) so far'}" />
                 </StackPanel>
               </Border>
