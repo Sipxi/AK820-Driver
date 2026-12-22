@@ -25,6 +25,7 @@ public sealed partial class KeysPageViewModel : PageViewModel
     private const byte LeftShift = 0x02;
     private const byte LeftAlt = 0x04;
     private const byte LeftWin = 0x08;
+    private const int SpaceUsage = 0x2C;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LayerTitle))]
@@ -112,7 +113,30 @@ public sealed partial class KeysPageViewModel : PageViewModel
 
     public string LayerTitle => IsFnLayer ? "With Fn held" : "Pressed alone";
 
+    /// <summary>
+    /// The last resort, as long as the keyboard still has it: the factory Fn layer puts factory reset on
+    /// Fn+Space. Once the user moves it elsewhere the app never brings it back, so the text says so.
+    /// </summary>
+    public string FactoryResetHint => HasFactoryResetOnFnSpace()
+        ? "Last resort: if the keys end up in a state you cannot fix here, Fn+Space resets the keyboard to factory settings " +
+          "(on some boards it has to be held for a few seconds). It wipes everything stored on the keyboard: keys, the Fn layer, " +
+          "lighting and the rest. Try \"Undo this session's changes\" or a backup from %APPDATA%\\AK820ProDriver\\backups first."
+        : "Fn+Space no longer resets the keyboard: it was changed. To go back, use \"Undo this session's changes\", " +
+          "\"Factory Fn layer\" or a backup from %APPDATA%\\AK820ProDriver\\backups.";
+
     private KeyLayer Layer => IsFnLayer ? KeyLayer.Fn : KeyLayer.Normal;
+
+    private bool HasFactoryResetOnFnSpace()
+    {
+        var space = Layout.Keys.FirstOrDefault(key => key.HidUsage == SpaceUsage);
+        if (Keys.Draft is not { } draft || space is null)
+        {
+            return true;
+        }
+
+        var action = draft.Stored(KeyLayer.Fn, space.LedIndex);
+        return action.Page == KeyActionPage.Function && action.FunctionNumber == KeyActionNames.FactoryResetFunction;
+    }
 
     partial void OnIsFnLayerChanged(bool value) => Refresh();
 
@@ -219,6 +243,7 @@ public sealed partial class KeysPageViewModel : PageViewModel
     {
         OnPropertyChanged(nameof(IsReady));
         OnPropertyChanged(nameof(HasChanges));
+        OnPropertyChanged(nameof(FactoryResetHint));
         PreviewFrame = BuildFrame();
         SelectedKeyText = DescribeSelectedKey();
         ChangeLines = Keys.Draft?.Changes.Select(DescribeChange).ToArray() ?? [];

@@ -43,6 +43,14 @@
         </StackPanel>
       </Border>
 
+      <Border Classes="Card" IsVisible="{Binding IsReady}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Left" Text="⚠" FontSize="20" Foreground="{DynamicResource AccentBrush}"
+                     VerticalAlignment="Top" Margin="0,0,12,0" />
+          <TextBlock Text="{Binding FactoryResetHint}" TextWrapping="Wrap" />
+        </DockPanel>
+      </Border>
+
       <Grid ColumnDefinitions="*,20,*" IsVisible="{Binding IsReady}">
         <Border Grid.Column="0" Classes="Card">
           <StackPanel Spacing="12">
@@ -118,7 +126,7 @@
                       IsVisible="{Binding Keys.CanUndoSession}" Margin="0,0,10,10" />
             </WrapPanel>
             <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
-                       Text="Fn+Space is the keyboard's factory reset. The app never puts it on a key and never brings it back once you change it. Functions that switch the connection (Bluetooth, 2.4G, USB) are not offered." />
+                       Text="The app never puts factory reset on a key and never brings it back once you change it. Functions that switch the connection (Bluetooth, 2.4G, USB) are not offered." />
           </StackPanel>
         </Border>
       </Grid>
