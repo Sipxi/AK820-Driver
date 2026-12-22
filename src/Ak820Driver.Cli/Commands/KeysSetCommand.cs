@@ -8,19 +8,24 @@ namespace Ak820Driver.Cli.Commands;
 
 /// <summary>
 /// Implements <c>ak820 keys set --key NAME --to NAME</c>: makes one key send what another key of the layout
-/// sends. Backs up first, changes only that slot, writes the whole table and verifies it. Fn layer untouched.
+/// sends, or with <c>--to default</c> clears its slot. Backs up first, changes only that slot, writes the whole table and verifies it. Fn layer untouched.
 /// </summary>
 internal sealed class KeysSetCommand(ControlCollectionLocator locator, BackupStore store, KeyboardLayout layout)
 {
+    /// <summary>The target name that clears the slot (page 0): the firmware decides what the key does.</summary>
+    private const string DefaultName = "default";
+
     public Task<int> ExecuteAsync(string keyName, string targetName, ConnectionTarget target, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
-        if (Find(keyName) is not { } key || Find(targetName) is not { } targetKey)
+        var isDefault = string.Equals(targetName, DefaultName, StringComparison.OrdinalIgnoreCase);
+        var targetKey = Find(targetName);
+        if (Find(keyName) is not { } key || (!isDefault && targetKey is null))
         {
-            output.WriteLine($"Unknown key '{(Find(keyName) is null ? keyName : targetName)}'. Use the names 'ak820 keys show' prints, e.g. Caps or Esc.");
+            output.WriteLine($"Unknown key '{(Find(keyName) is null ? keyName : targetName)}'. Use the names 'ak820 keys show' prints, e.g. Caps or Esc, or 'default'.");
             return Task.FromResult(2);
         }
 
-        var action = KeyAction.Keyboard(targetKey.HidUsage);
+        var action = isDefault ? default : KeyAction.Keyboard(targetKey!.HidUsage);
         return KeyTableSession.RunAsync(locator, store, target, KeyLayer.Normal, current =>
         {
             var before = KeyAction.ParseTable(current)[key.LedIndex];
