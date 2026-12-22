@@ -13,8 +13,6 @@ public static class ScreenImageLoader
     /// <summary>Pictures above this size are refused, so a stray huge file cannot eat the memory.</summary>
     public const long MaxSourcePixels = 64_000_000;
 
-    private const int BytesPerPixel = 4;
-
     /// <summary>Loads a file.</summary>
     /// <param name="path">The picture file.</param>
     /// <param name="fit">Crop or fit.</param>
@@ -84,35 +82,12 @@ public static class ScreenImageLoader
 
     private static RgbColor[] RenderToScreen(SKBitmap source, ScreenFit fit)
     {
-        var placement = ScreenPlacement.Compute(source.Width, source.Height, fit);
-        using var target = new SKBitmap(new SKImageInfo(ScreenGeometry.Width, ScreenGeometry.Height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        using var target = ScreenRasterizer.CreateScreenBitmap();
         using (var canvas = new SKCanvas(target))
         {
-            canvas.Clear(SKColors.Black);
-            using var image = SKImage.FromBitmap(source);
-            var sampling = placement.KeepsPixelsSharp
-                ? new SKSamplingOptions(SKFilterMode.Nearest)
-                : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
-            canvas.DrawImage(image, ToRect(placement.Source), ToRect(placement.Destination), sampling);
+            ScreenRasterizer.DrawPicture(canvas, source, fit);
         }
 
-        return ReadOpaquePixels(target);
+        return ScreenRasterizer.ReadOpaquePixels(target);
     }
-
-    /// <summary>The canvas was cleared to opaque black first, so every pixel has full alpha and premultiplying changed nothing.</summary>
-    private static RgbColor[] ReadOpaquePixels(SKBitmap bitmap)
-    {
-        var bytes = bitmap.GetPixelSpan();
-        var pixels = new RgbColor[ScreenGeometry.PixelCount];
-        for (var pixelIndex = 0; pixelIndex < pixels.Length; pixelIndex++)
-        {
-            var offset = pixelIndex * BytesPerPixel;
-            pixels[pixelIndex] = new RgbColor(bytes[offset], bytes[offset + 1], bytes[offset + 2]);
-        }
-
-        return pixels;
-    }
-
-    private static SKRect ToRect(PixelRectangle rectangle) =>
-        SKRect.Create(rectangle.Left, rectangle.Top, rectangle.Width, rectangle.Height);
 }
