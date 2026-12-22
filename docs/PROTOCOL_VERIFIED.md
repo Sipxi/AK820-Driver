@@ -320,3 +320,15 @@ Conclusions:
 - The stream lives in RAM: the stored effect comes back when frames stop and after a replug. Safe for
   continuous streaming (safety rule 8).
 - About 12.5 ms per frame leaves room for 30 and 60 FPS; not measured yet.
+
+## Desktop app over the USB cable
+- Date: 2026-12-22
+- Connection: USB cable `0C45:880D`, control collection 0xFF68, firmware 1.20, dongle also plugged in
+- Tool: AK820 Pro Driver (prefers the cable; allowlist `DesktopAppWired`)
+- What ran: connect (device info, battery 93%), screen clock `0x34`, music at 30 FPS and the live modes
+  (ripples at 60 FPS, monitor at 20 FPS, ambient at 30 FPS) through `0x32`, a Lighting page change with
+  the full backup read over the cable first (`backup-20261222-141638-880D.json`), and the Screen page
+  taking its info from the open cable connection.
+- Keyboard did: everything as over the dongle; music smooth by eye.
+- Conclusion: the app works over the cable. The same opcodes and framing serve both connections.
+  Not checked yet: switching between cable and dongle while the app runs.

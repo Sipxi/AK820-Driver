@@ -6,7 +6,7 @@ high-quality, audio-reactive lighting.
 ![Spectrum effect in Lo-fi colors, moving with the music](docs/images/spectrum-lofi.gif)
 
 > **Status: early development.** Audio-reactive lighting and the keyboard's own lighting work over
-> the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Pictures and GIFs go to the TFT screen
+> the USB cable and the 2.4 GHz dongle on the ANSI AK820 Pro (firmware 1.20). Pictures and GIFs go to the TFT screen
 > over the USB cable. Key remapping and macros are not implemented yet.
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md) for what is planned.
 
