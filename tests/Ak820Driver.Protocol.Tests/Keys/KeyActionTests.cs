@@ -76,3 +76,31 @@ public sealed class HidUsageNamesTests
         Assert.Null(HidUsageNames.Find(0x04));
     }
 }
+
+public sealed class KeyTableEditTests
+{
+    [Fact]
+    public void Replacing_a_slot_changes_only_its_four_bytes()
+    {
+        var table = Enumerable.Range(0, KeyAction.TableLength).Select(index => (byte)index).ToArray();
+
+        var edited = KeyAction.WithSlot(table, 48, KeyAction.Keyboard(0x29));
+
+        Assert.Equal(new byte[] { 0x02, 0x00, 0x29, 0x00 }, edited[192..196]);
+        Assert.Equal(table[..192], edited[..192]);
+        Assert.Equal(table[196..], edited[196..]);
+        Assert.Equal((byte)192, table[192]);
+    }
+
+    [Fact]
+    public void A_slot_outside_the_table_is_refused()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => KeyAction.WithSlot(new byte[KeyAction.TableLength], 128, KeyAction.Keyboard(0x29)));
+    }
+
+    [Fact]
+    public void A_keyboard_action_carries_usage_and_modifiers()
+    {
+        Assert.Equal(new KeyAction(0x02, 0x01, 0x06, 0x00), KeyAction.Keyboard(0x06, modifiers: 0x01));
+    }
+}

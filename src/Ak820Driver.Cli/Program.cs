@@ -27,6 +27,8 @@ var screenHomeCommand = new ScreenHomeCommand(locator);
 var screenTestInfoCommand = new ScreenTestInfoCommand(locator);
 var keysShowCommand = new KeysShowCommand(locator, KnownLayouts.Ak820ProAnsi);
 var keysRewriteCommand = new KeysRewriteCommand(locator, backupStore);
+var keysSetCommand = new KeysSetCommand(locator, backupStore, KnownLayouts.Ak820ProAnsi);
+var keysRestoreCommand = new KeysRestoreCommand(locator, backupStore);
 var screenTestUploadCommand = new ScreenTestUploadCommand(locator, new ScreenCollectionLocator(enumerator));
 IFrameEffect[] musicEffects = [new SpectrumColumnsEffect(), new BassPulseEffect(), new BeatRippleEffect(), new CenterVuEffect(), new SparkleEffect()];
 
@@ -74,6 +76,11 @@ return arguments switch
         await keysShowCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "keys", Positionals: ["rewrite"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await keysRewriteCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "keys", Positionals: ["set"] } when arguments.UsesOnly("--key", "--to", "--dongle", "--debug")
+        && arguments.Values.TryGetValue("--key", out var keyName) && arguments.Values.TryGetValue("--to", out var targetKeyName) =>
+        await keysSetCommand.ExecuteAsync(keyName, targetKeyName, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
+    { CommandName: "keys", Positionals: ["restore", var keysBackupPath] } when arguments.UsesOnly("--dongle", "--debug") =>
+        await keysRestoreCommand.ExecuteAsync(keysBackupPath, target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["test-info"] } when arguments.UsesOnly("--dongle", "--debug") =>
         await screenTestInfoCommand.ExecuteAsync(target, CreatePacketLog(arguments, Console.Out), Console.Out, cancellation.Token),
     { CommandName: "screen", Positionals: ["home"] } when arguments.UsesOnly("--debug") =>
@@ -328,6 +335,10 @@ static int PrintUsage(TextWriter output)
     output.WriteLine("                                    Show what every key does, with and without Fn. Reads only.");
     output.WriteLine("  ak820 keys rewrite [--dongle] [--debug]");
     output.WriteLine("                                    Back up, then write the key table back unchanged and compare. Fn layer untouched.");
+    output.WriteLine("  ak820 keys set --key NAME --to NAME [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then make one key send another key, e.g. --key Caps --to Esc.");
+    output.WriteLine("  ak820 keys restore BACKUP.json [--dongle] [--debug]");
+    output.WriteLine("                                    Back up, then write the key table from a backup file.");
     output.WriteLine("  ak820 screen test-info [--dongle] [--debug]");
     output.WriteLine("                                    Send the driver's screen system info once: CPU 42% 55°, GPU 17% 48°, 21° outside.");
     output.WriteLine("  ak820 screen home [--debug]");
