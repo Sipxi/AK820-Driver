@@ -75,8 +75,8 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       Screen page in the app verified with a GIF on 2026-12-22), clock sync (done: on connect and by button, over 2.4G),
       screen page switch.
 - [ ] **Full USB cable support in the app**: everything the dongle does (live stream over `0x32`, lighting,
-      clock) also over the cable, so plugging it in no longer pauses the app. Done and verified 2026-12-22
-      except the switch between cable and dongle while running.
+      clock) also over the cable, so plugging it in no longer pauses the app. Done and verified 2026-12-22,
+      including the fall-back to the dongle when the cable is pulled (about 90 ms). Back to the cable: unchecked.
 - [ ] Bluetooth support (later, after USB).
 - [ ] Profiles (`SET_PROFILE`).
 - [ ] Game mode.

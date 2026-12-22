@@ -331,4 +331,6 @@ Conclusions:
   taking its info from the open cable connection.
 - Keyboard did: everything as over the dongle; music smooth by eye.
 - Conclusion: the app works over the cable. The same opcodes and framing serve both connections.
-  Not checked yet: switching between cable and dongle while the app runs.
+- Cable pulled while music played: the stream failed with "device is not connected", the app dropped
+  the connection and was on the dongle with music running again about 90 ms later.
+  Not checked yet: plugging the cable back in while running on the dongle.
