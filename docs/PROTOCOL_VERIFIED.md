@@ -437,3 +437,17 @@ Conclusions:
   "Keys saved: 1 change"); then "Undo this session's changes" and saved again ("1 change").
 - Keyboard did: Caps worked as Esc, then as Caps Lock again; `ak820 keys show` confirms Caps → Caps.
 - Not checked yet: an Fn-layer change from the app, the factory Fn layer button.
+
+## GET_MACRO (0x15) decoded
+- Date: 2026-12-22
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: `ak820 macros show --dongle` (read-only allowlist)
+- Received: index with one entry, slot 0 at offset 400 (`90 01 00 00`); header `0C 00 00 00` (6 steps,
+  stored doubled); steps `55 00 14 B0`, `38 00 1A B0`, `14 00 08 B0`, `1E 00 14 30`, `21 00 1A 30`,
+  `00 00 08 30`.
+- Decoded: press Q (wait 85 ms), press W (56), press E (20), release Q (30), release W (33), release E (0).
+  Flags 0xB0/0x30 = keyboard press/release, as ak820pro-modder found. No key is bound to it (no slot of
+  page 6 in either key table). Probably a recording test from the official driver.
+- Space: device info does not report the macro space (byte 1 = 0), so the driver assumes 512 bytes for
+  blocks; this macro takes 28.
+- Encoding the decoded macro again gives the same bytes (unit test).
