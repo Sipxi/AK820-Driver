@@ -1,8 +1,8 @@
 using Ak820Driver.Device.Commands;
 using Ak820Driver.Device.Discovery;
 using Ak820Driver.Device.Logging;
+using Ak820Driver.Device.Screen;
 using Ak820Driver.Device.Transport;
-using Ak820Driver.Protocol.Safety;
 using Ak820Driver.Protocol.Screen;
 
 namespace Ak820Driver.Cli.Commands;
@@ -14,48 +14,29 @@ namespace Ak820Driver.Cli.Commands;
 /// </summary>
 internal sealed class ScreenTestUploadCommand(ControlCollectionLocator controlLocator, ScreenCollectionLocator screenLocator)
 {
-    private const byte NoScreen = 0xFF;
-
     public async Task<int> ExecuteAsync(IReadOnlyList<ScreenFrame> frames, IPacketLog packetLog, TextWriter output, CancellationToken cancellationToken)
     {
-        var controlCollection = controlLocator.Find(ConnectionTarget.Wired)?.ControlCollection;
-        var screenCollection = screenLocator.FindWired();
-        if (controlCollection is null || screenCollection is null)
-        {
-            output.WriteLine("Plug the keyboard in by cable: the screen takes pictures only over USB.");
-            return 1;
-        }
-
+        var screen = new WiredScreen(controlLocator, screenLocator, new GuardedHidTransportOpener(packetLog));
         try
         {
-            using var controlTransport = HidTransportFactory.Open(controlCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.DeviceInfoOnly), packetLog);
-            var info = (await new KeyboardQueries(new CommandClient(controlTransport)).GetDeviceInfoAsync(ResponsePolicy.Default, cancellationToken)).Info;
-            if (info.TftDirection == NoScreen || info.TftColorByteOrder > (byte)ScreenByteOrder.HighByteFirst)
+            var info = await screen.ReadInfoAsync(cancellationToken);
+            output.WriteLine($"Firmware {info.FirmwareVersion}, up to {info.MaxFrames} frames, byte order {info.ByteOrder}.");
+            if (frames.Count > info.MaxFrames)
             {
-                output.WriteLine($"Unexpected screen info: direction {info.TftDirection}, byte order {info.TftColorByteOrder}. Nothing sent.");
+                output.WriteLine($"The keyboard takes at most {info.MaxFrames} frames, got {frames.Count}. Nothing sent.");
                 return 1;
             }
 
-            var byteOrder = (ScreenByteOrder)info.TftColorByteOrder;
-            output.WriteLine($"Firmware {info.FirmwareVersion}, up to {info.TftMaxFrames} frames, byte order {byteOrder}.");
-            if (frames.Count > info.TftMaxFrames)
-            {
-                output.WriteLine($"The keyboard takes at most {info.TftMaxFrames} frames, got {frames.Count}. Nothing sent.");
-                return 1;
-            }
-
-            using var screenTransport = HidTransportFactory.Open(screenCollection, new OpcodeSafetyPolicy(OpcodeAllowlists.ScreenUpload), packetLog);
-            var uploader = new ScreenUploader(new CommandClient(screenTransport));
             var progress = new Progress<double>(share => output.Write($"\rUploading… {share:P0}   "));
-            var sent = await uploader.UploadAsync(frames, byteOrder, screenTransport.OutputReportLength, progress, cancellationToken);
+            var sent = await screen.UploadAsync(frames, progress, cancellationToken);
             output.WriteLine();
             output.WriteLine($"Sent {sent} reports, each answered.");
             return 0;
         }
-        catch (Exception exception) when (exception is DeviceTimeoutException or IOException)
+        catch (Exception exception) when (exception is DeviceTimeoutException or IOException or InvalidDataException)
         {
             output.WriteLine();
-            output.WriteLine($"Failed: {exception.Message}");
+            output.WriteLine($"Failed: {exception.Message} Nothing more sent.");
             return 1;
         }
     }
