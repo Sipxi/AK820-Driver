@@ -17,6 +17,17 @@ public static class ScreenUploadFrames
     private const byte TrailerLow = 0x50;
     private const byte TrailerHigh = 0x06;
 
+    /// <summary>How many reports an upload of the given size takes.</summary>
+    /// <param name="contentLength">Length of the upload content.</param>
+    /// <param name="reportLength">The collection's output report length.</param>
+    /// <returns>The report count.</returns>
+    public static int CountReports(int contentLength, int reportLength = ReportLength)
+    {
+        var chunkCapacity = reportLength - HeaderLength;
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(chunkCapacity, 0, nameof(reportLength));
+        return (contentLength + chunkCapacity - 1) / chunkCapacity;
+    }
+
     /// <summary>Encodes the content into reports.</summary>
     /// <param name="content">Output of <see cref="ScreenAnimationEncoder.Encode"/>.</param>
     /// <param name="reportLength">The collection's output report length.</param>
@@ -25,9 +36,7 @@ public static class ScreenUploadFrames
     {
         ArgumentOutOfRangeException.ThrowIfZero(content.Length, nameof(content));
         var chunkCapacity = reportLength - HeaderLength;
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(chunkCapacity, 0, nameof(reportLength));
-
-        var reportCount = (content.Length + chunkCapacity - 1) / chunkCapacity;
+        var reportCount = CountReports(content.Length, reportLength);
         var reports = new List<byte[]>(reportCount);
         for (var reportIndex = 0; reportIndex < reportCount; reportIndex++)
         {

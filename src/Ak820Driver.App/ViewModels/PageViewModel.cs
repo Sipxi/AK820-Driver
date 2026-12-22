@@ -8,4 +8,14 @@ public abstract class PageViewModel(string title, string glyph) : ViewModelBase
     public string Title { get; } = title;
 
     public string Glyph { get; } = glyph;
+
+    /// <summary>Called when the page becomes the selected one.</summary>
+    public virtual void OnShown()
+    {
+    }
+
+    /// <summary>Called when another page is selected.</summary>
+    public virtual void OnHidden()
+    {
+    }
 }

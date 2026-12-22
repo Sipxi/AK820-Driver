@@ -14,6 +14,20 @@ public static class Rgb565
     public static ushort Pack(RgbColor color) =>
         (ushort)(((color.Red & 0xF8) << 8) | ((color.Green & 0xFC) << 3) | (color.Blue >> 3));
 
+    /// <summary>
+    /// Unpacks 16 bits back to 24-bit color, repeating the top bits into the bottom ones so white stays
+    /// white. Shows how a color will look after packing.
+    /// </summary>
+    /// <param name="packed">A packed color.</param>
+    /// <returns>The color.</returns>
+    public static RgbColor Unpack(ushort packed)
+    {
+        var red = packed >> 11;
+        var green = (packed >> 5) & 0x3F;
+        var blue = packed & 0x1F;
+        return new RgbColor((byte)(red << 3 | red >> 2), (byte)(green << 2 | green >> 4), (byte)(blue << 3 | blue >> 2));
+    }
+
     /// <summary>Writes the packed color big-endian, as the driver sends it.</summary>
     /// <param name="color">The color to write.</param>
     /// <param name="destination">At least <see cref="BytesPerColor"/> bytes.</param>

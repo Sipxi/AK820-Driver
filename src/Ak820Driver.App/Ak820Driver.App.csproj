@@ -23,5 +23,6 @@
     <ProjectReference Include="..\Ak820Driver.Device\Ak820Driver.Device.csproj" />
     <ProjectReference Include="..\Ak820Driver.Audio\Ak820Driver.Audio.csproj" />
     <ProjectReference Include="..\Ak820Driver.Effects\Ak820Driver.Effects.csproj" />
+    <ProjectReference Include="..\Ak820Driver.Imaging\Ak820Driver.Imaging.csproj" />
   </ItemGroup>
 </Project>

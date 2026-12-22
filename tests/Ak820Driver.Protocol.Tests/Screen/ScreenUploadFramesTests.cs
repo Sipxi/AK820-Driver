@@ -39,4 +39,15 @@ public sealed class ScreenUploadFramesTests
         Assert.Equal(new Core.Lighting.RgbColor(255, 255, 255), pixels[128 * 128 - 1]);
         Assert.Equal(new Core.Lighting.RgbColor(0, 0, 0), pixels[80 * 128 + 64]);
     }
+
+    [Theory]
+    [InlineData(1, 9)]
+    [InlineData(8, 65)]
+    [InlineData(132, 1057)]
+    public void Report_count_matches_the_encoded_upload(int frameCount, int expectedReports)
+    {
+        var contentLength = ScreenAnimationEncoder.HeaderLength + frameCount * ScreenAnimationEncoder.FrameLength;
+
+        Assert.Equal(expectedReports, ScreenUploadFrames.CountReports(contentLength));
+    }
 }

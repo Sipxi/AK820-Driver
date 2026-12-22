@@ -14,13 +14,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ThemeSwitchGlyph))]
     private bool isLightTheme;
 
-    public MainWindowViewModel(KeyboardService keyboard, MusicController music, LightingController lighting, LivePageViewModel livePage, DevicePageViewModel devicePage, SettingsPageViewModel settingsPage, bool isLightTheme)
+    public MainWindowViewModel(KeyboardService keyboard, MusicController music, LightingController lighting, LivePageViewModel livePage, ScreenPageViewModel screenPage, DevicePageViewModel devicePage, SettingsPageViewModel settingsPage, bool isLightTheme)
     {
         Keyboard = keyboard;
         SettingsPage = settingsPage;
         LivePage = livePage;
         MusicPage = new MusicPageViewModel(music, keyboard);
-        Pages = [MusicPage, livePage, new LightingPageViewModel(lighting, music, livePage.Live, keyboard), devicePage, settingsPage];
+        Pages = [MusicPage, livePage, new LightingPageViewModel(lighting, music, livePage.Live, keyboard), screenPage, devicePage, settingsPage];
         selectedPage = Pages[0];
         IsLightTheme = isLightTheme;
     }
@@ -37,6 +37,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>Shows what the switch turns on: a sun in dark mode, a moon in light mode.</summary>
     public string ThemeSwitchGlyph => IsLightTheme ? "☾" : "☀";
+
+    partial void OnSelectedPageChanged(PageViewModel? oldValue, PageViewModel newValue)
+    {
+        oldValue?.OnHidden();
+        newValue.OnShown();
+    }
 
     partial void OnIsLightThemeChanged(bool value)
     {

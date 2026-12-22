@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ak820Driver.App.ViewModels"
+             x:Class="Ak820Driver.App.Views.ScreenPageView"
+             x:DataType="vm:ScreenPageViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="PageTitle" Text="{Binding Title}" />
+        <TextBlock Classes="Muted" Text="Put your own picture or GIF on the keyboard screen." />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="Auto,20,*">
+        <Border Grid.Column="0" Classes="Card">
+          <StackPanel Spacing="14">
+            <TextBlock Classes="SectionTitle" Text="Preview" />
+            <Border Width="256" Height="256" CornerRadius="10" ClipToBounds="True"
+                    Background="{DynamicResource KeyboardPlateBrush}">
+              <Panel>
+                <Image Source="{Binding Preview.CurrentFrame}" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None" />
+                <TextBlock Classes="Muted" Text="No picture yet" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding !HasImage}" />
+                <ProgressBar IsIndeterminate="True" VerticalAlignment="Bottom" Margin="16" IsVisible="{Binding IsLoading}" />
+              </Panel>
+            </Border>
+            <DockPanel>
+              <ListBox DockPanel.Dock="Right" Classes="PalettePicker" AutoScrollToSelectedItem="False"
+                       ItemsSource="{Binding FitOptions}" SelectedItem="{Binding SelectedFit}" IsEnabled="{Binding IsIdle}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ScreenFitOption">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Shape" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2" Spacing="18">
+          <Border Classes="Card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="SectionTitle" Text="Picture" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Choose file…" Click="OnChooseFileClicked" IsEnabled="{Binding IsIdle}" />
+                <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ImageSummary}" />
+              <TextBlock Text="{Binding Problem}" IsVisible="{Binding HasProblem}" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="Card">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="SectionTitle" Text="Upload" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Ellipse Classes="StatusDot" Classes.Connected="{Binding Watcher.IsCableConnected}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Watcher.StatusText}" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="420" />
+              </StackPanel>
+              <TextBlock Classes="Muted" FontSize="12" TextWrapping="Wrap"
+                         Text="Uploading replaces the picture stored on the keyboard. The old one can't be read back, so keep its file if you want it again. While the cable is in, live lighting and music pause: for now the app streams over the 2.4G dongle only." />
+              <DockPanel>
+                <Button DockPanel.Dock="Left" Content="Upload to keyboard" Command="{Binding UploadCommand}" Margin="0,0,12,0" />
+                <TextBlock Classes="Muted" FontSize="12" Text="{Binding UploadEstimate}" VerticalAlignment="Center" />
+              </DockPanel>
+              <ProgressBar Minimum="0" Maximum="100" Value="{Binding UploadPercent}" IsVisible="{Binding IsUploading}"
+                           Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{Binding UploadStatus}" IsVisible="{Binding HasUploadStatus}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

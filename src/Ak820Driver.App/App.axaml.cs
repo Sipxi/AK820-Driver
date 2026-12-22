@@ -1,12 +1,16 @@
 using Ak820Driver.App.Services;
 using Ak820Driver.App.Services.Hotkeys;
 using Ak820Driver.App.Services.Live;
+using Ak820Driver.App.Services.Screen;
 using Ak820Driver.App.ViewModels;
 using Ak820Driver.App.Views;
 using Ak820Driver.Core.Layouts;
 using Ak820Driver.Core.Settings;
 using Ak820Driver.Device.Backup;
 using Ak820Driver.Device.Discovery;
+using Ak820Driver.Device.Logging;
+using Ak820Driver.Device.Screen;
+using Ak820Driver.Device.Transport;
 using Ak820Driver.Effects;
 using Ak820Driver.Effects.Live;
 using Ak820Driver.Effects.Music;
@@ -56,7 +60,8 @@ public sealed class App : Application
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
             var lighting = new LightingController(keyboard, music, new BackupStore(AppDataPaths.BackupDirectory));
             var devicePage = new DevicePageViewModel(keyboard, new ScreenClockController(keyboard, TimeProvider.System));
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
+            var screenPage = new ScreenPageViewModel(new WiredScreenWatcher(CreateWiredScreen()));
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };
@@ -75,6 +80,12 @@ public sealed class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static WiredScreen CreateWiredScreen()
+    {
+        var enumerator = new HidSharpCollectionEnumerator();
+        return new WiredScreen(new ControlCollectionLocator(enumerator), new ScreenCollectionLocator(enumerator), new GuardedHidTransportOpener(NullPacketLog.Instance));
     }
 
     private static void CopyLegacyData()

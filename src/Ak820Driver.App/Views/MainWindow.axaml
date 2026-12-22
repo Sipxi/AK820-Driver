@@ -17,6 +17,7 @@
     <DataTemplate DataType="vm:MusicPageViewModel"><views:MusicPageView /></DataTemplate>
     <DataTemplate DataType="vm:LivePageViewModel"><views:LivePageView /></DataTemplate>
     <DataTemplate DataType="vm:LightingPageViewModel"><views:LightingPageView /></DataTemplate>
+    <DataTemplate DataType="vm:ScreenPageViewModel"><views:ScreenPageView /></DataTemplate>
     <DataTemplate DataType="vm:DevicePageViewModel"><views:DevicePageView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsPageViewModel"><views:SettingsPageView /></DataTemplate>
   </Window.DataTemplates>
