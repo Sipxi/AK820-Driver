@@ -373,3 +373,5 @@ Read from `ZCe` / `tj` / `nj` in the bundle (docs/driver-excerpts/README.md, lin
 - RAM or flash: not stated anywhere. Hints for RAM: streamed at 20 FPS by the vendor, named GET_LED_DATA,
   same scheme as 0x3C, which is verified RAM-only. **Verify like 0x3C**: hold a color for a few
   seconds, stop, the stored effect must come back, and stay after a replug.
+- **VERIFIED 2026-12-22** (PROTOCOL_VERIFIED.md, "GET_LED_DATA (0x32)"): framing as above, every chunk
+  answered with `55 32`, RAM only.

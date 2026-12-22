@@ -298,3 +298,25 @@ Conclusions:
 - Keyboard did: showed and played the GIF.
 - Conclusion: the app's upload path (Imaging → WiredScreen → ScreenUploader) works end to end.
   Still not measured: how long the last frame stays before the loop restarts.
+
+## GET_LED_DATA (0x32): live per-key frames over the USB cable
+- Date: 2026-12-22
+- Connection: USB cable `0C45:880D`, control collection 0xFF68 (64-byte reports), firmware 1.20;
+  device info over the cable: product 70, lighting version 1, frame version 0. Dongle also plugged in.
+- Tool: `ak820 frame --color FF0000 --cable --debug`, then the same with `--hold 5` (twice each)
+- Frame: 81 lit keys as `[led index, R, G, B]` in key-list order (the layout's `ledIndex`), 324 bytes in
+  six chunks: `AA 32 38 00 00 00 00 00` … `AA 32 2C 18 01 00 01 00` (byte 5 = level 0, byte 6 = last-packet
+  flag on the final chunk only). First data bytes `00 FF 00 00 01 FF 00 00`.
+
+| Test | Keyboard answered | Keyboard did |
+|---|---|---|
+| One frame, waiting up to 200 ms per chunk, no resend | `55 32` for every chunk with its length and address; whole frame 12.3 ms | all keys flashed red, then back to the stored effect |
+| `--hold 5`: full frame every 50 ms, 50 ms per chunk, no resend | 101 of 101 frames answered, 0 dropped; 12.5 ms average, 13.8 ms slowest | solid red for 5 s, then back to the stored effect |
+| Cable unplugged for 3-5 s and plugged back in | - | the stored effect, no red |
+
+Conclusions:
+- **0x32 is the live per-key path over the cable.** Unlike 0x3C on the dongle, the keyboard answers
+  every chunk (about 2 ms each), so frames can be paced by the answers.
+- The stream lives in RAM: the stored effect comes back when frames stop and after a replug. Safe for
+  continuous streaming (safety rule 8).
+- About 12.5 ms per frame leaves room for 30 and 60 FPS; not measured yet.

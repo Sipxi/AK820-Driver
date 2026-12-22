@@ -35,7 +35,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [x] Restore-from-backup command for the LED effect (`effect restore`); keys and macros later.
 - [x] Find the live, RAM-only per-key path (see open question 3). One test frame first,
       all keys red, then a moving column, then measure FPS.
-      Found: 2.4G `0x3C` RGB565. LED order verified, smooth at 20/30/60 FPS. USB `0x32` not tested yet.
+      Found: 2.4G `0x3C` RGB565. LED order verified, smooth at 20/30/60 FPS. USB `0x32` verified 2026-12-22: answers every chunk, RAM only, about 12.5 ms per frame.
 - [x] Layout file for the board (`layouts/ak820pro-ansi.json`, LED order verified; x/y positions still to add): key name ↔ LED index ↔ row/col
       ↔ physical position (x, y in key units) for nice spatial effects.
 
