@@ -35,6 +35,7 @@ public sealed partial class WiredScreenWatcher : ObservableObject
         Screen = screen;
         this.keyboard = keyboard;
         timer = new DispatcherTimer(CheckInterval, DispatcherPriority.Background, async (_, _) => await CheckAsync());
+        timer.Stop();
     }
 
     public WiredScreen Screen { get; }
