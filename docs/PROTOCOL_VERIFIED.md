@@ -337,3 +337,13 @@ Conclusions:
   running about 2 s later (one search interval).
 - Oddity: device info read right after plugging the cable in reported battery **0%**; the first cable
   connection of the session had reported 93%. Probably not known yet at that moment. Not investigated.
+
+## Now Playing on the screen (SET_TFT_USER_ANIMATION 0x50, one still frame)
+- Date: 2026-12-22
+- Connection: USB cable, firmware 1.20
+- Tool: AK820 Pro Driver, Screen page, Now Playing on; track from the Windows media session with its cover
+- Sent: one 128x128 frame (cover full screen, darkened bottom, title and artist), 9 reports on 0xFF67,
+  5 s after the track started.
+- Keyboard did: showed the cover; title and artist readable on the real screen.
+- Conclusion: works. Every update is a stored-picture write, so the app limits updates (5 s of play,
+  same track never twice, at most every 30 s to 5 min).

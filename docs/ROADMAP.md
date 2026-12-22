@@ -91,7 +91,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] **Per-app profiles**: switch lighting when the focused app changes (IDE, game, browser).
 - [x] **Key ripples** from real keypresses (hook only while the mode is on, nothing logged). A software
       dark-on-press was built and removed: not worth it. A heatmap is still open.
-- [ ] **TFT Now Playing**: track + cover from Windows media session (GSMTC API).
+- [x] **TFT Now Playing**: track + cover from the Windows media session, cover full screen, rare updates to spare the flash. Verified 2026-12-22.
 - [x] **System monitors on keys**: CPU on the F-row, memory on the digits, GPU on Q to P.
 - [x] **Pomodoro / timer** on the F-row. Showing it on the TFT is still open.
 - [ ] **Notifications flash** (optional): pulse a key on new notification.
