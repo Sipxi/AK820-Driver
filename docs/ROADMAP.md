@@ -103,7 +103,8 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 ## Phase 7: Polish
 - [ ] Installer or single-file publish (`dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`).
 - [x] README with screenshots/GIFs, MIT license, credits (AJAZZ driver research, ak820pro-modder).
-- [ ] Crash-safe: on exit/crash restore the board's previous lighting mode.
+- [x] Crash-safe: the keyboard goes back to its stored lighting by itself when frames stop (streams are RAM only,
+      verified for `0x3C` and `0x32`), so an exit or crash needs no restore code.
 
 ## Maybe later
 - [ ] Dim LED color calibration: on dim keys yellow looks greenish, purple bluish and turquoise greenish.

@@ -12,7 +12,7 @@ public sealed record StreamPermissions(IReadOnlySet<Opcode> Dongle, IReadOnlySet
     /// <summary>Live frames only: device info, the stored effect and the stream.</summary>
     public static StreamPermissions LiveFramesOnly { get; } = new(OpcodeAllowlists.LiveFrameStream, OpcodeAllowlists.WiredLiveFrameStream);
 
-    /// <summary>Everything the desktop app needs; no key, macro or Fn-layer writes.</summary>
+    /// <summary>Everything the desktop app needs, including key, Fn-layer and macro writes the user confirms.</summary>
     public static StreamPermissions DesktopApp { get; } = new(OpcodeAllowlists.DesktopApp, OpcodeAllowlists.DesktopAppWired);
 
     /// <summary>The set for one connection.</summary>
