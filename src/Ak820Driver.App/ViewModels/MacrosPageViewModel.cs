@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Ak820Driver.App.Services;
 using Ak820Driver.Core.Layouts;
@@ -8,16 +9,39 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Ak820Driver.App.ViewModels;
 
-/// <summary>A macro in the list.</summary>
-/// <param name="Id">Slot.</param>
-/// <param name="Title">Name.</param>
-/// <param name="Summary">Steps, keys bound to it, unsaved state.</param>
-public sealed record MacroItem(int Id, string Title, string Summary);
+/// <summary>A macro in the list. It stays the same object while its texts change, so the list keeps its selection.</summary>
+/// <param name="id">Slot.</param>
+public sealed partial class MacroItem(int id) : ObservableObject
+{
+    /// <summary>Name.</summary>
+    [ObservableProperty]
+    private string title = string.Empty;
 
-/// <summary>A step in the editor.</summary>
-/// <param name="Position">Index in the macro.</param>
-/// <param name="Text">What it does and how long it waits.</param>
-public sealed record MacroStepItem(int Position, string Text);
+    /// <summary>Steps, keys bound to it, unsaved state.</summary>
+    [ObservableProperty]
+    private string summary = string.Empty;
+
+    /// <summary>Slot.</summary>
+    public int Id { get; } = id;
+
+    /// <summary>What screen readers say for the row.</summary>
+    public override string ToString() => $"{Title}, {Summary}";
+}
+
+/// <summary>A step in the editor. It stays the same object while its text changes, so the list keeps its selection.</summary>
+/// <param name="position">Index in the macro.</param>
+public sealed partial class MacroStepItem(int position) : ObservableObject
+{
+    /// <summary>What it does and how long it waits.</summary>
+    [ObservableProperty]
+    private string text = string.Empty;
+
+    /// <summary>Index in the macro.</summary>
+    public int Position { get; } = position;
+
+    /// <summary>What screen readers say for the row.</summary>
+    public override string ToString() => Text;
+}
 
 public sealed partial class MacrosPageViewModel : PageViewModel
 {
@@ -35,12 +59,6 @@ public sealed partial class MacrosPageViewModel : PageViewModel
     [NotifyCanExecuteChangedFor(nameof(RemoveStepCommand), nameof(MoveStepUpCommand), nameof(MoveStepDownCommand))]
     [NotifyPropertyChangedFor(nameof(InsertHint))]
     private MacroStepItem? selectedStep;
-
-    [ObservableProperty]
-    private IReadOnlyList<MacroItem> macroItems = [];
-
-    [ObservableProperty]
-    private IReadOnlyList<MacroStepItem> steps = [];
 
     [ObservableProperty]
     private IReadOnlyList<string> changeLines = [];
@@ -94,6 +112,15 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         Refresh();
     }
 
+    /// <summary>
+    /// Updated in place: replacing the list drops the selection for a moment, which hides the editor and takes
+    /// the keyboard focus from the box being typed in.
+    /// </summary>
+    public ObservableCollection<MacroItem> MacroItems { get; } = [];
+
+    /// <summary>The steps of the selected macro, updated in place like <see cref="MacroItems"/>.</summary>
+    public ObservableCollection<MacroStepItem> Steps { get; } = [];
+
     public MacrosController Macros { get; }
 
     public KeysController Keys { get; }
@@ -142,8 +169,7 @@ public sealed partial class MacrosPageViewModel : PageViewModel
     }
 
     /// <summary>
-    /// The list is rebuilt after every edit, so the same macro comes back as a new item; the name box and the
-    /// delete warning are reset only when a different macro is chosen, or typing a space would be undone.
+    /// The name box and the delete warning are reset only when a different macro is chosen.
     /// </summary>
     partial void OnSelectedMacroChanged(MacroItem? oldValue, MacroItem? newValue)
     {
@@ -165,8 +191,7 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         }
     }
 
-    partial void OnSelectedStepChanged(MacroStepItem? value) =>
-        SelectedStepDelay = value is not null && CurrentSteps() is { } current ? current[value.Position].DelayMilliseconds : null;
+    partial void OnSelectedStepChanged(MacroStepItem? value) => ShowSelectedStepDelay();
 
     partial void OnSelectedStepDelayChanged(decimal? value)
     {
@@ -385,13 +410,7 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         OnPropertyChanged(nameof(HasChanges));
         OnPropertyChanged(nameof(SpaceText));
         OnPropertyChanged(nameof(CanSave));
-        var selectedId = SelectedMacro?.Id;
-        MacroItems = Macros.Draft?.Macros.Select(Describe).ToArray() ?? [];
-        var stillThere = MacroItems.FirstOrDefault(item => item.Id == selectedId);
-        if (stillThere != SelectedMacro)
-        {
-            SelectedMacro = stillThere;
-        }
+        RefreshMacroItems();
 
         RefreshSteps();
         ChangeLines = Macros.Draft is { } draft ? draft.ChangedIds.Select(id => DescribeChange(draft, id)).ToArray() : [];
@@ -401,18 +420,68 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         }
     }
 
+    private void RefreshMacroItems()
+    {
+        var macros = Macros.Draft?.Macros ?? [];
+        foreach (var gone in MacroItems.Where(item => macros.All(macro => macro.Id != item.Id)).ToArray())
+        {
+            MacroItems.Remove(gone);
+        }
+
+        for (var index = 0; index < macros.Count; index++)
+        {
+            if (index == MacroItems.Count || MacroItems[index].Id != macros[index].Id)
+            {
+                MacroItems.Insert(index, new MacroItem(macros[index].Id));
+            }
+
+            MacroItems[index].Title = Macros.NameOf(macros[index].Id);
+            MacroItems[index].Summary = Summarize(macros[index]);
+        }
+
+        if (SelectedMacro is { } selected && !MacroItems.Contains(selected))
+        {
+            SelectedMacro = null;
+        }
+    }
+
     private void RefreshSteps()
     {
-        var position = SelectedStep?.Position;
-        Steps = CurrentSteps()?.Select((step, index) => new MacroStepItem(index, DescribeStep(step))).ToArray() ?? [];
-        SelectedStep = position is { } kept && kept < Steps.Count ? Steps[kept] : null;
+        var current = CurrentSteps() ?? [];
+        while (Steps.Count > current.Count)
+        {
+            Steps.RemoveAt(Steps.Count - 1);
+        }
+
+        for (var position = 0; position < current.Count; position++)
+        {
+            if (position == Steps.Count)
+            {
+                Steps.Add(new MacroStepItem(position));
+            }
+
+            Steps[position].Text = DescribeStep(current[position]);
+        }
+
+        if (SelectedStep is { } selected && !Steps.Contains(selected))
+        {
+            SelectedStep = null;
+        }
+
+        ShowSelectedStepDelay();
+        MoveStepDownCommand.NotifyCanExecuteChanged();
         var held = MacroEditing.HeldAtEnd(CurrentSteps() ?? []);
         HeldWarning = held.Count == 0 ? string.Empty
             : $"{string.Join(", ", held.Select(NameOf))} would stay pressed after this macro. Add a release before saving.";
         OnPropertyChanged(nameof(HasHeldWarning));
     }
 
-    private MacroItem Describe(Macro macro)
+    private void ShowSelectedStepDelay() =>
+        SelectedStepDelay = SelectedStep is { } step && CurrentSteps() is { } current && step.Position < current.Count
+            ? current[step.Position].DelayMilliseconds
+            : null;
+
+    private string Summarize(Macro macro)
     {
         var bound = BoundKeys(macro.Id);
         var summary = $"{macro.Actions.Count} step(s)" + (bound.Count > 0 ? $" · on {string.Join(", ", bound)}" : string.Empty);
@@ -421,7 +490,7 @@ public sealed partial class MacrosPageViewModel : PageViewModel
             summary += " · not saved";
         }
 
-        return new MacroItem(macro.Id, Macros.NameOf(macro.Id), summary);
+        return summary;
     }
 
     private string DescribeChange(MacroDraft draft, int id) =>
