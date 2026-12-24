@@ -104,7 +104,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 - [ ] Effect presets import/export (share JSON).
 
 ## Phase 7: Polish
-- [ ] Installer or single-file publish (`dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`).
+- [x] Single-file publish: `scripts/publish.ps1` (every release since 0.1.0 is one self-contained exe). No installer.
 - [x] README with screenshots/GIFs, MIT license, credits (AJAZZ driver research, ak820pro-modder).
 - [x] Crash-safe: the keyboard goes back to its stored lighting by itself when frames stop (streams are RAM only,
       verified for `0x3C` and `0x32`), so an exit or crash needs no restore code.
