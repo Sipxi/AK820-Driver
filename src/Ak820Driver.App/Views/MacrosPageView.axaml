@@ -8,7 +8,7 @@
       <StackPanel Spacing="4">
         <TextBlock Classes="PageTitle" Text="{Binding Title}" />
         <TextBlock Classes="Muted" TextWrapping="Wrap"
-                   Text="Record key sequences the keyboard plays by itself. Put them on a key on the Keys page." />
+                   Text="Record or build sequences the keyboard plays by itself. Put them on a key on the Keys page." />
       </StackPanel>
 
       <Border Classes="Card">
@@ -48,7 +48,7 @@
             <StackPanel Spacing="12">
               <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsIdle}" />
-                <TextBox Text="{Binding SelectedName}" Watermark="Name" Margin="0,0,10,0" IsEnabled="{Binding IsIdle}" />
+                <TextBox Text="{Binding SelectedName}" PlaceholderText="Name" Margin="0,0,10,0" IsEnabled="{Binding IsIdle}" />
               </DockPanel>
               <TextBlock Text="{Binding DeleteWarning}" IsVisible="{Binding HasDeleteWarning}" TextWrapping="Wrap"
                          Foreground="{DynamicResource AccentBrush}" />
@@ -76,12 +76,31 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
+              <StackPanel Spacing="8" IsVisible="{Binding HasHeldWarning}" IsEnabled="{Binding IsIdle}">
+                <TextBlock Text="{Binding HeldWarning}" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
+                <Button Content="Release at the end" Command="{Binding ReleaseHeldCommand}" />
+              </StackPanel>
+              <StackPanel Spacing="6" IsEnabled="{Binding IsIdle}">
+                <TextBlock Text="Add a step" FontWeight="Medium" />
+                <WrapPanel Orientation="Horizontal">
+                  <ComboBox Width="170" Margin="0,0,8,8" PlaceholderText="Key or mouse button"
+                            ItemsSource="{Binding InputOptions}" SelectedItem="{Binding NewStepInput}" />
+                  <Button Margin="0,0,8,8" Content="Tap" Command="{Binding AddTapCommand}" ToolTip.Tip="Press and release" />
+                  <Button Margin="0,0,8,8" Content="Press" Command="{Binding AddPressCommand}" />
+                  <Button Margin="0,0,8,8" Content="Release" Command="{Binding AddReleaseCommand}" />
+                </WrapPanel>
+                <TextBlock Classes="Muted" FontSize="12" Text="{Binding InsertHint}" />
+              </StackPanel>
               <WrapPanel Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,8">
                   <TextBlock Text="Wait after this step" VerticalAlignment="Center" />
                   <NumericUpDown Value="{Binding SelectedStepDelay}" Minimum="0" Maximum="65535" Increment="5"
                                  FormatString="0" Width="130" IsEnabled="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Classes="Muted" Text="ms" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,18,8">
+                  <Button Content="↑" ToolTip.Tip="Move up" Command="{Binding MoveStepUpCommand}" />
+                  <Button Content="↓" ToolTip.Tip="Move down" Command="{Binding MoveStepDownCommand}" />
                   <Button Content="Remove step" Command="{Binding RemoveStepCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">

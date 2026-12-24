@@ -21,18 +21,19 @@ public sealed record MacroStepItem(int Position, string Text);
 
 public sealed partial class MacrosPageViewModel : PageViewModel
 {
-    private const int DefaultEvenDelay = 20;
+    private const int DefaultDelay = 20;
 
     private readonly Stopwatch recordingClock = new();
     private MacroRecorder? recorder;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
-    [NotifyCanExecuteChangedFor(nameof(DeleteCommand), nameof(StartRecordingCommand), nameof(EvenDelaysCommand), nameof(RemoveStepCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand), nameof(StartRecordingCommand), nameof(EvenDelaysCommand), nameof(RemoveStepCommand), nameof(AddTapCommand), nameof(AddPressCommand), nameof(AddReleaseCommand))]
     private MacroItem? selectedMacro;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveStepCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveStepCommand), nameof(MoveStepUpCommand), nameof(MoveStepDownCommand))]
+    [NotifyPropertyChangedFor(nameof(InsertHint))]
     private MacroStepItem? selectedStep;
 
     [ObservableProperty]
@@ -48,7 +49,14 @@ public sealed partial class MacrosPageViewModel : PageViewModel
     private string selectedName = string.Empty;
 
     [ObservableProperty]
-    private decimal evenDelay = DefaultEvenDelay;
+    [NotifyCanExecuteChangedFor(nameof(AddTapCommand), nameof(AddPressCommand), nameof(AddReleaseCommand))]
+    private MacroInputOption? newStepInput;
+
+    [ObservableProperty]
+    private string heldWarning = string.Empty;
+
+    [ObservableProperty]
+    private decimal evenDelay = DefaultDelay;
 
     [ObservableProperty]
     private decimal? selectedStepDelay;
@@ -73,6 +81,7 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         Keys = keys;
         Keyboard = keyboard;
         Layout = layout;
+        InputOptions = MacroInputOption.Create(layout);
         macros.Changed += Refresh;
         macros.PropertyChanged += (_, eventArgs) =>
         {
@@ -93,6 +102,13 @@ public sealed partial class MacrosPageViewModel : PageViewModel
 
     public KeyboardLayout Layout { get; }
 
+    /// <summary>Everything a step can press.</summary>
+    public IReadOnlyList<MacroInputOption> InputOptions { get; }
+
+    public string InsertHint => SelectedStep is null
+        ? $"Goes to the end with a wait of {DefaultDelay} ms. Select a step to add after it."
+        : $"Goes after the selected step with a wait of {DefaultDelay} ms.";
+
     public bool IsReady => Macros.Draft is not null;
 
     public bool HasSelection => SelectedMacro is not null;
@@ -101,13 +117,15 @@ public sealed partial class MacrosPageViewModel : PageViewModel
 
     public bool IsIdle => !IsRecording;
 
+    public bool HasHeldWarning => HeldWarning.Length > 0;
+
     public bool HasDeleteWarning => DeleteWarning.Length > 0;
 
     public string SpaceText => Macros.Draft is { } draft
         ? $"{draft.BytesUsed} of {draft.BytesAvailable} bytes used" + (draft.Fits ? string.Empty : ": too much, remove steps before saving")
         : string.Empty;
 
-    public bool CanSave => Macros.Draft is { HasChanges: true, Fits: true } && !IsRecording;
+    public bool CanSave => Macros.Draft is { HasChanges: true, Fits: true } draft && !IsRecording && !LeavesInputHeld(draft);
 
     /// <summary>Called by the view for every key that goes down while recording.</summary>
     public void RecordPress(byte hidUsage)
@@ -243,6 +261,57 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         SetSteps(current.Where((_, position) => position != step.Position).ToArray(), keepStep: null);
     }
 
+    [RelayCommand(CanExecute = nameof(CanAddStep))]
+    private void AddTap() => AddSteps((input, delay) => [input.Press(delay), input.Release(delay)]);
+
+    [RelayCommand(CanExecute = nameof(CanAddStep))]
+    private void AddPress() => AddSteps((input, delay) => [input.Press(delay)]);
+
+    [RelayCommand(CanExecute = nameof(CanAddStep))]
+    private void AddRelease() => AddSteps((input, delay) => [input.Release(delay)]);
+
+    private bool CanAddStep() => SelectedMacro is not null && NewStepInput is not null;
+
+    /// <summary>Selects the last added step, so the next one goes after it.</summary>
+    private void AddSteps(Func<MacroInput, int, MacroAction[]> createSteps)
+    {
+        if (NewStepInput is not { } option || CurrentSteps() is not { } current)
+        {
+            return;
+        }
+
+        var added = createSteps(option.Input, DefaultDelay);
+        var insertAfter = SelectedStep?.Position ?? current.Count - 1;
+        SetSteps(MacroEditing.Insert(current, insertAfter, added), keepStep: insertAfter + added.Length);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMoveStepUp))]
+    private void MoveStepUp() => MoveStep(-1);
+
+    [RelayCommand(CanExecute = nameof(CanMoveStepDown))]
+    private void MoveStepDown() => MoveStep(1);
+
+    private bool CanMoveStepUp() => SelectedStep is { Position: > 0 };
+
+    private bool CanMoveStepDown() => SelectedStep is { } step && step.Position < Steps.Count - 1;
+
+    private void MoveStep(int offset)
+    {
+        if (SelectedStep is { } step && CurrentSteps() is { } current)
+        {
+            SetSteps(MacroEditing.Move(current, step.Position, offset), keepStep: step.Position + offset);
+        }
+    }
+
+    [RelayCommand]
+    private void ReleaseHeld()
+    {
+        if (CurrentSteps() is { } current)
+        {
+            SetSteps(MacroEditing.ReleaseHeld(current), keepStep: null);
+        }
+    }
+
     private bool CanRemoveStep() => SelectedMacro is not null && SelectedStep is not null;
 
     [RelayCommand]
@@ -264,6 +333,10 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         Macros.Draft?.Discard();
         Macros.NotifyEdited();
     }
+
+    /// <summary>Only edited macros count: one stored by the official driver must not block saving others.</summary>
+    private static bool LeavesInputHeld(MacroDraft draft) =>
+        draft.ChangedIds.Any(id => draft.Steps(id) is { } steps && MacroEditing.HeldAtEnd(steps).Count > 0);
 
     private IReadOnlyList<MacroAction>? CurrentSteps() => SelectedMacro is { } macro ? Macros.Draft?.Steps(macro.Id) : null;
 
@@ -333,6 +406,10 @@ public sealed partial class MacrosPageViewModel : PageViewModel
         var position = SelectedStep?.Position;
         Steps = CurrentSteps()?.Select((step, index) => new MacroStepItem(index, DescribeStep(step))).ToArray() ?? [];
         SelectedStep = position is { } kept && kept < Steps.Count ? Steps[kept] : null;
+        var held = MacroEditing.HeldAtEnd(CurrentSteps() ?? []);
+        HeldWarning = held.Count == 0 ? string.Empty
+            : $"{string.Join(", ", held.Select(NameOf))} would stay pressed after this macro. Add a release before saving.";
+        OnPropertyChanged(nameof(HasHeldWarning));
     }
 
     private MacroItem Describe(Macro macro)
@@ -354,9 +431,9 @@ public sealed partial class MacrosPageViewModel : PageViewModel
 
     private string DescribeStep(MacroAction step)
     {
-        var name = step.Kind == MacroActionKind.Keyboard
-            ? Layout.Keys.FirstOrDefault(key => key.HidUsage == step.Code)?.Name ?? HidUsageNames.Find(step.Code) ?? $"HID 0x{step.Code:X2}"
-            : $"{step.Kind} 0x{step.Code:X2}";
-        return $"{(step.IsPress ? "↓" : "↑")} {name}   {step.DelayMilliseconds} ms";
+        return $"{(step.IsPress ? "↓" : "↑")} {NameOf(new MacroInput(step.Kind, step.Code))}   {step.DelayMilliseconds} ms";
     }
+
+    private string NameOf(MacroInput input) =>
+        InputOptions.FirstOrDefault(option => option.Input == input)?.Title ?? $"{input.Kind} 0x{input.Code:X2}";
 }
