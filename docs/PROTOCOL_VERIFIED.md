@@ -493,3 +493,14 @@ Conclusions:
   "привет" typed on a Russian layout), so the text depends on the Windows layout at playback, as with
   any key.
 - Afterwards: `ak820 macros show` reports exactly the 12 recorded steps; Fn+T is T again.
+
+## Mouse steps in a macro, and writing an empty macro set
+- Date: 2026-12-24
+- Connection: 2.4G dongle, firmware 1.20
+- Tool: AK820 Pro Driver, Macros page (step editor) and Keys page (Macro category, Once, Fn+T)
+- What ran: macro 1 = left button tapped twice, steps `14 00 01 90`, `14 00 01 10` two times (20 ms waits),
+  stored at offset 452 next to macro 0; the bytes are in `backup-20261224-222933-FEFA.json`.
+- Keyboard did: Fn+T over a word selected it, as a double click does. Only the left button was tried.
+- Afterwards: the Fn layer was restored with `ak820 keys restore … --fn` (one slot differed, read back
+  equal), then both macros were deleted on the Macros page. SET_MACRO with no macros works: the keyboard
+  reads back 0 macros, 0 of 512 bytes.
