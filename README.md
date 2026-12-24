@@ -25,6 +25,8 @@ high-quality, audio-reactive lighting.
   screen clock set to the PC time on connect.
 - **Live modes**: keys follow the screen colors, show CPU, memory and GPU load, count down a focus
   timer, or send ripples out from every key press.
+- **Per-app profiles**: pick a music effect, a live mode or the keyboard's own lighting for a program. It
+  switches when the program comes to the front, and your usual lighting returns afterwards.
 - **Key remapping**: make any key, alone or with Fn, send another key (with modifiers), a media or
   mouse action, or one of the keyboard's own functions. Changes are listed and confirmed before they are
   written, with a full backup first; factory reset and connection switching are never offered.

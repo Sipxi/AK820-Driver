@@ -88,7 +88,10 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
 
 ## Phase 6: New features (beyond the official driver)
 - [x] **Lo-fi palette** for music effects, with a background glow (warm tones, darker over brighter backgrounds).
-- [ ] **Per-app profiles**: switch lighting when the focused app changes (IDE, game, browser).
+- [ ] **Per-app profiles**: switch lighting when the focused app changes (IDE, game, browser). Built on 2026-12-24:
+      Profiles page, music / live / stored lighting per program, never writes to flash. Switching checked in the app
+      log over 2.4G; still to be checked by eye on the keyboard. Open: Store apps (they all report as
+      ApplicationFrameHost), own brightness per profile.
 - [x] **Key ripples** from real keypresses (hook only while the mode is on, nothing logged). A software
       dark-on-press was built and removed: not worth it. A heatmap is still open.
 - [x] **TFT Now Playing**: track + cover from the Windows media session, cover full screen, rare updates to spare the flash. Verified 2026-12-22.
