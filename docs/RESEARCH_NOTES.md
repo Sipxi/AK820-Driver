@@ -420,3 +420,14 @@ at ~130010/130519/130793.
 puts **function 1 (factory reset) on Fn+Space**. Unused slots hold a hidden numpad layer on Fn.
 - **VERIFIED 2026-12-22:** macro key slot `[6, macro id, mode, count]`: mode 0 once, mode 1 count times,
   mode 2 toggle (repeat until pressed again). See PROTOCOL_VERIFIED.md.
+
+## 14. Game mode block (2026-12-24, from the driver, not verified by writing)
+
+- GET_GAME_MODE 0x11 / SET_GAME_MODE 0x21, 56 bytes; the driver always writes the whole block (search `isDisableWinKey`).
+- Byte 1: bit 0 lock Win, bit 1 lock Alt+Tab, bit 2 lock Alt+F4. 2 fnSwitch, 3 sleep in minutes (the page offers
+  1-30, 0 = off), 4 key delay (1-5, unit not checked), 5 report rate (3 = 1000, 4 = 2000, 5 = 4000, 6 = 8000 Hz),
+  6 system mode, 7 TFT time format, 15 single key wake-up, 17 NKRO, 18-19 wireless report rate, 20 power mode.
+- This board holds `00 00 00 05 02 06`, then zeros.
+- For the AK820 Pro (cable 34829 and dongle 1-70) the settings page shows only the key delay, and sleep on the
+  dongle. The three locks and the report rate are hidden, so the firmware may not support them.
+- The factory Fn layer has function 22 "Lock Win key" on Fn+Win (slot 81). Whether it changes byte 1 is not known.

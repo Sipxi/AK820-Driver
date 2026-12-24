@@ -80,7 +80,7 @@ Each phase ends with: working code, tests green, a short demo, a commit, and not
       plugged in (about 2 s). Open: battery reads 0% right after plugging in.
 - [ ] Bluetooth support (later, after USB).
 - [ ] Profiles (`SET_PROFILE`).
-- [ ] Game mode.
+- [ ] Game mode. Layout read from the official driver (RESEARCH_NOTES §14); nothing written yet.
 - [x] Key remap + Fn layer (backup + explicit confirmation). Keys page verified 2026-12-22 (key table; Fn layer written by the CLI, not yet from the page).
 - [x] Macros (backup + explicit confirmation). Macros page and Macro keys verified 2026-12-22; step editor with mouse buttons built 2026-12-24, left button verified on the keyboard.
 - [x] Battery level display (Keyboard page).
