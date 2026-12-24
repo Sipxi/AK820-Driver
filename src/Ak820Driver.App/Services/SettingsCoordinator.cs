@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using Ak820Driver.App.Services.Live;
+using Ak820Driver.App.Services.Profiles;
 using Ak820Driver.App.Services.Screen;
 using Ak820Driver.App.ViewModels;
+using Ak820Driver.Core.Profiles;
 using Ak820Driver.Core.Settings;
 using Ak820Driver.Effects.Music;
 using Avalonia.Threading;
@@ -38,6 +40,7 @@ public sealed class SettingsCoordinator
         mainWindow.ScreenPage.NowPlaying.PropertyChanged += OnNowPlayingChanged;
         mainWindow.ScreenPage.PropertyChanged += OnScreenPageChanged;
         mainWindow.MacrosPage.Macros.PropertyChanged += OnMacrosChanged;
+        mainWindow.ProfilesPage.Profiles.PropertyChanged += OnProfilesChanged;
     }
 
     /// <summary>Puts stored music settings into the controller. Music is switched on last.</summary>
@@ -112,6 +115,14 @@ public sealed class SettingsCoordinator
         }
     }
 
+    private void OnProfilesChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(ProfilesController.IsEnabled) or nameof(ProfilesController.Rules))
+        {
+            ScheduleSave();
+        }
+    }
+
     private void ScheduleSave()
     {
         saveTimer.Stop();
@@ -124,35 +135,39 @@ public sealed class SettingsCoordinator
         store.Save(Capture());
     }
 
-    private AppSettings Capture() => new(
+    /// <summary>Saves the usual lighting, not the one a profile shows for the moment.</summary>
+    private AppSettings Capture() => Capture(mainWindow.ProfilesPage.Profiles.UsualSelection);
+
+    private AppSettings Capture(LightingSelection usual) => new(
         mainWindow.IsLightTheme ? "Light" : "Dark",
         mainWindow.SettingsPage.StartWithWindows,
         mainWindow.SettingsPage.StartMinimized,
         new MusicSettings(
-            music.IsEnabled,
-            music.SelectedEffect.Name,
+            usual.Source == LightingSource.Music,
+            usual.MusicEffect,
             music.Sensitivity,
             music.ReleaseMilliseconds,
             music.Brightness,
             music.FramesPerSecond,
-            music.Palette.Name,
+            usual.MusicPalette,
             music.Background))
     {
         Hotkeys = mainWindow.SettingsPage.Hotkeys.Settings,
-        Live = CaptureLive(mainWindow.LivePage),
+        Live = CaptureLive(mainWindow.LivePage, usual),
         Screen = new ScreenSettings(
             mainWindow.ScreenPage.NowPlaying.IsEnabled,
             mainWindow.ScreenPage.NowPlaying.IntervalSeconds,
             mainWindow.ScreenPage.LastPicturePath,
             mainWindow.ScreenPage.LastPictureFit.ToString()),
         Macros = mainWindow.MacrosPage.Macros.Settings,
+        Profiles = mainWindow.ProfilesPage.Profiles.Settings,
     };
 
-    private static LiveSettings CaptureLive(LivePageViewModel page) => new(
-        page.Live.IsEnabled,
-        page.Live.SelectedMode.Name,
+    private static LiveSettings CaptureLive(LivePageViewModel page, LightingSelection usual) => new(
+        usual.Source == LightingSource.Live,
+        usual.LiveMode,
         page.Live.Brightness,
-        page.Live.Palette.Name,
+        usual.LivePalette,
         (int)Math.Round(page.Pomodoro.FocusMinutes),
         (int)Math.Round(page.Pomodoro.BreakMinutes));
 }

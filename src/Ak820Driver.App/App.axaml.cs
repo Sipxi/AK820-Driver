@@ -1,6 +1,7 @@
 using Ak820Driver.App.Services;
 using Ak820Driver.App.Services.Hotkeys;
 using Ak820Driver.App.Services.Live;
+using Ak820Driver.App.Services.Profiles;
 using Ak820Driver.App.Services.Screen;
 using Ak820Driver.App.ViewModels;
 using Ak820Driver.App.Views;
@@ -28,6 +29,7 @@ public sealed class App : Application
     private MusicController? music;
     private HotkeyController? hotkeys;
     private LiveController? live;
+    private ProfilesController? profiles;
     private SettingsCoordinator? settingsCoordinator;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -56,6 +58,8 @@ public sealed class App : Application
             var pomodoro = new PomodoroController(new PomodoroTimer(TimeProvider.System), settings.Live);
             live = new LiveController(keyboard, music, layout, LiveModes.Create(layout, pomodoro.Timer), settings.Live);
             var livePage = new LivePageViewModel(live, pomodoro, keyboard);
+            profiles = new ProfilesController(music, live, TimeProvider.System, settings.Profiles);
+            var profilesPage = new ProfilesPageViewModel(profiles, ProfileLightingOption.Create(EffectOption.Describe(effects), live.Modes));
             hotkeys = new HotkeyController(music, settings.Hotkeys);
             var settingsPage = new SettingsPageViewModel(startsWithWindows, settings.StartMinimized, hotkeys);
             var sessionBackup = new SessionBackup(new BackupStore(AppDataPaths.BackupDirectory));
@@ -68,7 +72,7 @@ public sealed class App : Application
             var macros = new MacrosController(keyboard, sessionBackup, settings.Macros);
             var keysPage = new KeysPageViewModel(keys, macros, keyboard, layout);
             var macrosPage = new MacrosPageViewModel(macros, keys, keyboard, layout);
-            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, keysPage, macrosPage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
+            var mainViewModel = new MainWindowViewModel(keyboard, music, lighting, livePage, profilesPage, keysPage, macrosPage, screenPage, devicePage, settingsPage, isLightTheme: settings.Theme == "Light");
             settingsCoordinator = new SettingsCoordinator(store, music, mainViewModel);
 
             mainWindow = new MainWindow { DataContext = mainViewModel };
@@ -113,6 +117,7 @@ public sealed class App : Application
     private void ShutDownServices()
     {
         settingsCoordinator?.Flush();
+        profiles?.Dispose();
         hotkeys?.Dispose();
         live?.Dispose();
         music?.Dispose();

@@ -14,15 +14,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(ThemeSwitchGlyph))]
     private bool isLightTheme;
 
-    public MainWindowViewModel(KeyboardService keyboard, MusicController music, LightingController lighting, LivePageViewModel livePage, KeysPageViewModel keysPage, MacrosPageViewModel macrosPage, ScreenPageViewModel screenPage, DevicePageViewModel devicePage, SettingsPageViewModel settingsPage, bool isLightTheme)
+    public MainWindowViewModel(KeyboardService keyboard, MusicController music, LightingController lighting, LivePageViewModel livePage, ProfilesPageViewModel profilesPage, KeysPageViewModel keysPage, MacrosPageViewModel macrosPage, ScreenPageViewModel screenPage, DevicePageViewModel devicePage, SettingsPageViewModel settingsPage, bool isLightTheme)
     {
         Keyboard = keyboard;
         SettingsPage = settingsPage;
         LivePage = livePage;
+        ProfilesPage = profilesPage;
         ScreenPage = screenPage;
         MacrosPage = macrosPage;
         MusicPage = new MusicPageViewModel(music, keyboard);
-        Pages = [MusicPage, livePage, new LightingPageViewModel(lighting, music, livePage.Live, keyboard), keysPage, macrosPage, screenPage, devicePage, settingsPage];
+        Pages = [MusicPage, livePage, new LightingPageViewModel(lighting, music, livePage.Live, keyboard), profilesPage, keysPage, macrosPage, screenPage, devicePage, settingsPage];
         selectedPage = Pages[0];
         IsLightTheme = isLightTheme;
     }
@@ -30,6 +31,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public MusicPageViewModel MusicPage { get; }
 
     public LivePageViewModel LivePage { get; }
+
+    public ProfilesPageViewModel ProfilesPage { get; }
 
     public ScreenPageViewModel ScreenPage { get; }
 
