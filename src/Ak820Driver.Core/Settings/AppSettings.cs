@@ -21,6 +21,9 @@ public sealed record AppSettings(string Theme, bool StartWithWindows, bool Start
 
     /// <summary>Macro names.</summary>
     public MacroSettings Macros { get; init; } = MacroSettings.Default;
+
+    /// <summary>Lighting per program.</summary>
+    public AppProfileSettings Profiles { get; init; } = AppProfileSettings.Default;
 }
 
 /// <summary>Music mode settings.</summary>

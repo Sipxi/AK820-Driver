@@ -1,3 +1,4 @@
+using Ak820Driver.Core.Profiles;
 using Ak820Driver.Core.Settings;
 
 namespace Ak820Driver.Core.Tests.Settings;
@@ -26,6 +27,7 @@ public sealed class SettingsStoreTests : IDisposable
             Hotkeys = new HotkeySettings(Enabled: false, ToggleMusic: "Ctrl+Win+F9"),
             Live = new LiveSettings(Enabled: true, Mode: "timer", FocusMinutes: 50),
             Macros = new MacroSettings(new Dictionary<int, string> { [0] = "Q W E", [5] = "Подпись" }),
+            Profiles = new AppProfileSettings(true, [new AppProfileRule("game", new ProfileLighting(LightingSource.Live, "ripples", "lofi"))]),
         };
 
         store.Save(settings);
@@ -68,5 +70,6 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("vu", settings.Music.Effect);
         Assert.Equal(HotkeySettings.Default, settings.Hotkeys);
         Assert.Equal(LiveSettings.Default, settings.Live);
+        Assert.Equal(AppProfileSettings.Default, settings.Profiles);
     }
 }
