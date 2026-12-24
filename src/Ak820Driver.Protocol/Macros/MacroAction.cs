@@ -3,7 +3,7 @@ namespace Ak820Driver.Protocol.Macros;
 /// <summary>What a macro step presses (bits 6–4 of its flags byte, RESEARCH_NOTES §13).</summary>
 public enum MacroActionKind : byte
 {
-    /// <summary>A mouse button; the code is the button bit (1 left, 2 right, 4 middle).</summary>
+    /// <summary>A mouse button; the code is the button bit (1 left, 2 right, 4 middle, 8 back, 16 forward).</summary>
     Mouse = 1,
 
     /// <summary>Used by the driver for some text macros; written with the same flags as <see cref="Mouse"/>.</summary>

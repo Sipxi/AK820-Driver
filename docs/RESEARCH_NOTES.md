@@ -412,6 +412,9 @@ at ~130010/130519/130793.
   (0 = empty), blocks from offset 400: `[count×2 (LE16), 0, 0]` then per action `[delay LE16, keyCode,
   flags]`, flags 0xB0/0x30 keyboard press/release, 0x90/0x10 for action types 1 and 2 (mouse). The index
   is written without the last-packet flag, then all blocks in one transfer with it.
+- **Mouse steps (2026-12-24, search `mouse_text7`):** the driver's macro editor adds them as action type 1 with
+  the button bit as key code: 1 left, 2 right, 4 middle, 8 back, 16 forward. It offers no wheel steps. It inserts a
+  press and a release with 10 ms each and keeps delays between 5 and 60000 ms.
 
 **Read over the cable (2026-12-22, `ak820 keys show`):** see PROTOCOL_VERIFIED.md. The factory Fn layer
 puts **function 1 (factory reset) on Fn+Space**. Unused slots hold a hidden numpad layer on Fn.
